@@ -2,7 +2,7 @@
 
 Milestone 2, Step 4. Written on 14 December 2026.
 
-Three new files in `supabase/migrations`. **None is applied** to the live project or the test project: [applying the migrations](applying-migrations.md) says how, once they're approved. Each is applied as one transaction: all of it or none of it.
+Three new files in `supabase/migrations`. **Applied to the live project on 14 December 2026,** with your approval, after they were validated on the separate test project: see [the testing report](testing-report.md#on-the-live-project). [Applying the migrations](applying-migrations.md) says how it was done. Each is applied as one transaction: all of it or none of it.
 
 | Order | File                                                | What it does                                                                                                                                   |
 | ----: | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |

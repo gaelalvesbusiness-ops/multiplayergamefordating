@@ -122,7 +122,7 @@ Added in Milestone 2, Step 3. [Its database guide](milestone-2/step-3/database-m
 
 ### Interactions
 
-Added in Milestone 2, Step 4, and **not applied to the live project yet**. [Its database guide](milestone-2/step-4/database-migrations.md) has every column.
+Added in Milestone 2, Step 4, and applied to the live project on 14 December 2026. Nobody can use them while discovery is switched off. [Its database guide](milestone-2/step-4/database-migrations.md) has every column.
 
 | Table                  | What it holds                                                                                         |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -196,7 +196,7 @@ Requests that fail don't count.
 Players do this themselves, on the Profile screen. They have to enter their password, and the database checks that they did so in the last five minutes. Then:
 
 1. Their open rooms are closed, so friends' apps hear about it.
-2. The account is deleted, along with their profile and settings, the invitations they sent, their rooms, and every game in those rooms. So are their discovery settings, likes, skips, matches, blocks, age checks and suspensions, and, once Step 4 is applied, their interactions, with every message in them.
+2. The account is deleted, along with their profile and settings, the invitations they sent, their rooms, and every game in those rooms. So are their discovery settings, likes, skips, matches, blocks, age checks and suspensions, and their interactions, with every message in them.
 
 Invitations that they accepted belong to the friend who sent them. Those stay, without any link to the deleted account. So do reports they made or that were made about them, for moderators. Nothing else of theirs is left in the app's tables, and it can't be undone.
 
@@ -234,31 +234,31 @@ Triggers send messages over private Supabase Realtime channels. They only say th
 
 ## Migrations
 
-| File                                 | What it adds                                                                                                                    |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `create_profiles`                    | Profiles, made automatically for each account                                                                                   |
-| `restrict_profile_reads`             | Players can only see their own                                                                                                  |
-| `screen_age_at_sign_up`              | The check that players are 18 or over                                                                                           |
-| `add_avatars_and_reserved_usernames` |                                                                                                                                 |
-| `create_invitations_and_rooms`       |                                                                                                                                 |
-| `send_live_updates_privately`        | Private Realtime channels                                                                                                       |
-| `create_card_game`                   | Games and their rules                                                                                                           |
-| `add_cards`                          | The 24 cards                                                                                                                    |
-| `show_friends_in_rooms`              | `get_friend`                                                                                                                    |
-| `limit_game_actions`                 | The limit on moves                                                                                                              |
-| `keep_new_objects_private`           | New tables and functions start out private                                                                                      |
-| `delete_accounts`                    | `delete_account`                                                                                                                |
-| `limit_profile_edits`                | Profile edits count towards the limit                                                                                           |
-| `delete_old_records`                 | The nightly clean-up. Turns on the `pg_cron` extension.                                                                         |
-| `translate_cards_to_portuguese`      | The same 24 cards, in Brazilian Portuguese                                                                                      |
-| `add_player_preferences`             | Language, country and availability                                                                                              |
-| `translate_cards`                    | The cards in English and Spanish                                                                                                |
-| `add_eligibility_checks`             | The discovery switch, age checks, suspensions and bans, and their limits. Applied to the live project on 14 December 2026.      |
-| `add_discovery_and_matching`         | Discovery, likes, skips and matches. Applied to the live project on 14 December 2026.                                           |
-| `add_blocking_and_reports`           | Blocking and reporting. Applied to the live project on 14 December 2026.                                                        |
-| `restrict_suspended_players`         | Suspended and banned players kept out of invitations and games. Applied to the live project on 14 December 2026.                |
-| `add_message_catalog`                | The 53 predefined messages and gestures. **Not applied yet**: see [applying them](milestone-2/step-4/applying-migrations.md).   |
-| `add_interactions`                   | Interactions, their messages, and rooms from a game interaction. **Not applied yet.**                                           |
-| `connect_interactions_to_safety`     | Blocks, removed matches, suspensions and deleted accounts close interactions; reports from a conversation. **Not applied yet.** |
+| File                                 | What it adds                                                                                                                                                |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_profiles`                    | Profiles, made automatically for each account                                                                                                               |
+| `restrict_profile_reads`             | Players can only see their own                                                                                                                              |
+| `screen_age_at_sign_up`              | The check that players are 18 or over                                                                                                                       |
+| `add_avatars_and_reserved_usernames` |                                                                                                                                                             |
+| `create_invitations_and_rooms`       |                                                                                                                                                             |
+| `send_live_updates_privately`        | Private Realtime channels                                                                                                                                   |
+| `create_card_game`                   | Games and their rules                                                                                                                                       |
+| `add_cards`                          | The 24 cards                                                                                                                                                |
+| `show_friends_in_rooms`              | `get_friend`                                                                                                                                                |
+| `limit_game_actions`                 | The limit on moves                                                                                                                                          |
+| `keep_new_objects_private`           | New tables and functions start out private                                                                                                                  |
+| `delete_accounts`                    | `delete_account`                                                                                                                                            |
+| `limit_profile_edits`                | Profile edits count towards the limit                                                                                                                       |
+| `delete_old_records`                 | The nightly clean-up. Turns on the `pg_cron` extension.                                                                                                     |
+| `translate_cards_to_portuguese`      | The same 24 cards, in Brazilian Portuguese                                                                                                                  |
+| `add_player_preferences`             | Language, country and availability                                                                                                                          |
+| `translate_cards`                    | The cards in English and Spanish                                                                                                                            |
+| `add_eligibility_checks`             | The discovery switch, age checks, suspensions and bans, and their limits. Applied to the live project on 14 December 2026.                                  |
+| `add_discovery_and_matching`         | Discovery, likes, skips and matches. Applied to the live project on 14 December 2026.                                                                       |
+| `add_blocking_and_reports`           | Blocking and reporting. Applied to the live project on 14 December 2026.                                                                                    |
+| `restrict_suspended_players`         | Suspended and banned players kept out of invitations and games. Applied to the live project on 14 December 2026.                                            |
+| `add_message_catalog`                | The 53 predefined messages and gestures. Applied to the live project on 14 December 2026: see [applying them](milestone-2/step-4/applying-migrations.md).   |
+| `add_interactions`                   | Interactions, their messages, and rooms from a game interaction. Applied to the live project on 14 December 2026.                                           |
+| `connect_interactions_to_safety`     | Blocks, removed matches, suspensions and deleted accounts close interactions; reports from a conversation. Applied to the live project on 14 December 2026. |
 
 Never edit one that has been applied. [The README](../README.md#database-changes) explains how to add one, and [the deployment guide](deployment.md#applying-migrations) how to set up a new project.

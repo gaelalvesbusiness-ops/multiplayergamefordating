@@ -4,7 +4,7 @@ Milestone 2, Step 4. Written on 14 December 2026, for whoever applies the migrat
 
 This puts Step 4's three migrations on a Supabase project, checks that they worked, and updates the app's database types. A short test with two real accounts follows. Allow about an hour, plus the backup.
 
-**Not applied to the live project yet.** On 14 December 2026, with approval, this whole guide was followed on the separate test project, as [validating on a test project](test-project-validation.md) describes, and every step gave what it says here: see [the testing report](testing-report.md#on-the-real-supabase-test-project). Apply them to the live project only once you approve it. Every SQL query below was also run on a throwaway Postgres 17 database set up the way Supabase is, applied by a role that isn't a superuser: see [the testing report](testing-report.md#the-guides-sql).
+**Applied to the live project on 14 December 2026,** by the developer, with your approval, following this guide. The backup was made and restored, and every check below passed: see [the testing report](testing-report.md#on-the-live-project). Before that, the whole guide was followed on the separate test project, as [validating on a test project](test-project-validation.md) describes, and every step gave what it says here: see [its results](testing-report.md#on-the-real-supabase-test-project). The guide stays as the record of how it was done, and for any other project. Every SQL query below was also run on a throwaway Postgres 17 database set up the way Supabase is, applied by a role that isn't a superuser: see [the testing report](testing-report.md#the-guides-sql).
 
 **Discovery stays switched off** after this, and nothing here switches it on or records an age check. With it off, nobody on the live project can use interactions, and players see no difference at all.
 
@@ -420,7 +420,7 @@ Open **Advisors > Security Advisor** and refresh it. What to expect, as the test
 
 ## Regenerate the database types
 
-`src/types/database.ts` was edited by hand to match the new migrations. Once they're live, generate it from the project, as in Step 3. In PowerShell, from the project folder:
+`src/types/database.ts` was edited by hand to match the new migrations. Once they're live, generate it from the project, as in Step 3. Done on 14 December 2026, from the live project: only one line's wrapping changed. In PowerShell, from the project folder:
 
 ```powershell
 [Console]::OutputEncoding = [Text.Encoding]::UTF8

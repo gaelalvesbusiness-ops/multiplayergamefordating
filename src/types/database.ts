@@ -817,10 +817,7 @@ export type Database = {
         Args: { session_id: string; turn: number }
         Returns: undefined
       }
-      end_interaction: {
-        Args: { interaction_id: string }
-        Returns: undefined
-      }
+      end_interaction: { Args: { interaction_id: string }; Returns: undefined }
       finish_game: { Args: { session_id: string }; Returns: undefined }
       get_blocked_players: {
         Args: Record<PropertyKey, never>

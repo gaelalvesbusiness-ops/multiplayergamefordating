@@ -13,7 +13,7 @@ Exactly who may use discovery and matches, checked by the database on every requ
 
 **Discovery is switched off on the live project, and stays off.** So today nobody there can ask for, accept, send, or even read an interaction, whatever they send to the API: every such function answers `discovery_unavailable`. The new screens can't be reached either: a match's address says the match isn't available.
 
-**Age.** No age verification provider exists yet ([D5](../step-1/decisions-required.md#d5-age-assurance-method-and-provider)). Players can't mark themselves verified, through the settings or any other way: the tests try. An unverified player can't use interactions, even with a match. Synthetic age checks were recorded only in throwaway test databases, for made-up players. None was recorded for any real player, and none on the live or test project for this step.
+**Age.** No age verification provider exists yet ([D5](../step-1/decisions-required.md#d5-age-assurance-method-and-provider)). Players can't mark themselves verified, through the settings or any other way: the tests try. An unverified player can't use interactions, even with a match. Made-up age checks were recorded only for made-up players: in throwaway test databases, and on the separate test project, where they're marked `made-up-for-testing`. None was recorded for any real player, or on the live project.
 
 ## No free text
 
@@ -127,7 +127,7 @@ The full list is in [the testing report](testing-report.md#security-review). The
 
 **Found and fixed in the review:** the secret key could call the nine new functions, through Supabase's default rights. It's now taken away. And four deadlocks, found by the concurrency tests: [interactions](interaction-system.md#taking-turns) explains the lock order that fixed them.
 
-**On the real Supabase test project**, on 14 December 2026: the apply guide's access test (28 checks), the Security Advisor (51 findings, all of the three expected kinds, each looked at), 172 checks through the API as players could call it, the races, and every live update Realtime stored, which were all `{}` apart from Realtime's own id. See [the testing report](testing-report.md#on-the-real-supabase-test-project). Not yet on the live project.
+**On the real Supabase test project**, on 14 December 2026: the apply guide's access test (28 checks), the Security Advisor (51 findings, all of the three expected kinds, each looked at), 172 checks through the API as players could call it, the races, and every live update Realtime stored, which were all `{}` apart from Realtime's own id. See [the testing report](testing-report.md#on-the-real-supabase-test-project). **On the live project**, the same day, after applying the migrations: the same access test, 28 of 28, with nothing saved, and the Security Advisor, with the same 51 findings as the test project. See [the testing report](testing-report.md#on-the-live-project).
 
 ## Still open
 
