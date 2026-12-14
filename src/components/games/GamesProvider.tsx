@@ -47,8 +47,13 @@ export function GamesProvider({ children }: { children: ReactNode }) {
 
       const known = knownRooms.current
       const isNew = (id: string) => known?.userId === userId && !known.ids.includes(id)
+      // A room from a game interaction is announced with the interaction (InteractionNotice).
       const newRoom = rooms.data.find(
-        (room) => room.status === 'active' && room.playerOneId === userId && isNew(room.id),
+        (room) =>
+          room.status === 'active' &&
+          room.playerOneId === userId &&
+          room.invitationId !== null &&
+          isNew(room.id),
       )
       knownRooms.current = { userId, ids: rooms.data.map((room) => room.id) }
 

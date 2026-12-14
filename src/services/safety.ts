@@ -14,8 +14,8 @@ export const REPORT_REASONS = [
 
 export type ReportReason = (typeof REPORT_REASONS)[number]
 
-/** Where the reporter saw the player. */
-export type ReportContext = 'discovery' | 'match' | 'profile'
+/** Where the reporter saw the player. From a conversation, moderators can read its messages. */
+export type ReportContext = 'discovery' | 'match' | 'profile' | 'conversation'
 
 export type ReportStatus = 'open' | 'reviewing' | 'actioned' | 'dismissed'
 

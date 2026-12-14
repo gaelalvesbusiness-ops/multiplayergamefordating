@@ -11,6 +11,13 @@ export function formatDateTime(date: string): string {
   })
 }
 
+/** The time alone if it was today, such as "14:05", or else the date and time. */
+export function formatMessageTime(date: string, now: number): string {
+  const when = new Date(date)
+  if (when.toDateString() !== new Date(now).toDateString()) return formatDateTime(date)
+  return when.toLocaleTimeString(getFormattingLocale(), { timeStyle: 'short' })
+}
+
 /** For example, "10 de dezembro de 2026" in Portuguese, or "December 10, 2026" in English. */
 export function formatDate(date: string): string {
   return new Date(date).toLocaleDateString(getFormattingLocale(), { dateStyle: 'long' })

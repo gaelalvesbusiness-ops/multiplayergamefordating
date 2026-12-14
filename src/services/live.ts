@@ -6,11 +6,11 @@ export type FriendPresence = 'connecting' | 'unavailable' | 'away' | 'here'
 
 /**
  * What the database tells a player about: `changed` for their invitations and rooms, `matches`
- * for their matches.
+ * for their matches, and `interactions` for their interactions and the messages in them.
  */
-export type PlayerEvent = 'changed' | 'matches'
+export type PlayerEvent = 'changed' | 'matches' | 'interactions'
 
-const PLAYER_EVENTS: PlayerEvent[] = ['changed', 'matches']
+const PLAYER_EVENTS: PlayerEvent[] = ['changed', 'matches', 'interactions']
 
 interface PlayerListeners {
   /** Something the listener is watching has changed. */

@@ -213,6 +213,15 @@ export async function createDatabase({ before }: { before?: string } = {}) {
     return player
   }
 
+  /** Two members who like each other, which makes a match. Discovery must be open. Returns its id. */
+  async function makeMatch(one: string, two: string): Promise<string> {
+    await as(one, 'select * from like_player($1)', [two])
+    const [{ match_id }] = await as<{ match_id: string }>(two, 'select * from like_player($1)', [
+      one,
+    ])
+    return match_id
+  }
+
   async function latestGame(room: string): Promise<Game> {
     const [game] = await owner<Game>(
       'select * from game_sessions where room_id = $1 order by created_at desc limit 1',
@@ -232,6 +241,7 @@ export async function createDatabase({ before }: { before?: string } = {}) {
     recordAgeCheck,
     updateDiscovery,
     addMember,
+    makeMatch,
     invite,
     accept,
     openRoom,

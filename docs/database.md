@@ -120,6 +120,18 @@ Added in Milestone 2, Step 3. [Its database guide](milestone-2/step-3/database-m
 | `age_verifications`     | Results from a trusted age verification service. Written only with the secret key. Never any documents or ids. |
 | `moderation_actions`    | Suspensions and bans                                                                                           |
 
+### Interactions
+
+Added in Milestone 2, Step 4, and **not applied to the live project yet**. [Its database guide](milestone-2/step-4/database-migrations.md) has every column.
+
+| Table                  | What it holds                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `predefined_messages`  | The 53 message and gesture ids players can send. The texts are in the app.                            |
+| `interactions`         | Requests between two matched players, for a conversation, gestures or a game, and what became of each |
+| `interaction_messages` | Each message sent: who sent it, and its id from `predefined_messages`. Never any text.                |
+
+`game_rooms` gains `interaction_id`, for a room opened by a game interaction, and `player_reports` gains `interaction_id`, for a report from a conversation.
+
 ### `private` tables
 
 Players can't reach the `private` schema: only the database's own functions use it. The secret key can't read or change the two Step 3 tables either.
@@ -143,6 +155,7 @@ Row level security is on for every table. Nobody who's logged out can read or ch
 | `game_sessions`         | The ones they're in                              | Nothing                                                    |
 | `game_cards`            | Only the card that's in play in a game of theirs | Nothing                                                    |
 | The seven Step 3 tables | Nothing                                          | Nothing                                                    |
+| The three Step 4 tables | Nothing                                          | Nothing                                                    |
 
 Everything else goes through these functions. Each one works out who's asking from their session.
 
@@ -165,6 +178,8 @@ Everything else goes through these functions. Each one works out who's asking fr
 
 Discovery, matching, blocking and reporting have 14 more functions, from `get_discovery_status()` to `get_my_reports()`: see [Step 3's list](milestone-2/step-3/database-migrations.md#the-functions-players-call). They refuse anything to do with discovery while it's switched off, or for players who aren't verified adults in good standing. Blocking and reporting work regardless. A suspended or banned player also can't make, open or accept invitations, or make moves: `create_invitation`, `check_invitation`, `accept_invitation`, `decline_invitation`, `get_friend` and the moves in a game refuse them, and their rooms close when the suspension is recorded. A suspension starts when it's recorded: one set to start later is refused. See [suspensions and bans](milestone-2/step-3/security-and-privacy.md#suspensions-and-bans).
 
+Interactions have 9 more, from `request_interaction()` to `mark_interactions_read()`: see [Step 4's list](milestone-2/step-4/database-migrations.md#the-functions-players-call). They are for the same players as discovery, and only between two players with an active match and no block.
+
 ### Limits
 
 | What                                                                | How many                                                                                                                      |
@@ -172,6 +187,7 @@ Discovery, matching, blocking and reporting have 14 more functions, from `get_di
 | Invitations                                                         | 20 in 24 hours for each player                                                                                                |
 | Moves in a game, and changes to profiles and settings, put together | 120 a minute and 2,000 a day for each player                                                                                  |
 | Discovery, matching, blocking and reporting                         | Separate limits for each kind: see [discovery](milestone-2/step-3/discovery-system.md#limits). Reports: 3 a minute, 10 a day. |
+| Interactions (Step 4)                                               | Separate limits for asking, sending and reading: see [interactions](milestone-2/step-4/interaction-system.md#the-rules).      |
 
 Requests that fail don't count.
 
@@ -180,7 +196,7 @@ Requests that fail don't count.
 Players do this themselves, on the Profile screen. They have to enter their password, and the database checks that they did so in the last five minutes. Then:
 
 1. Their open rooms are closed, so friends' apps hear about it.
-2. The account is deleted, along with their profile and settings, the invitations they sent, their rooms, and every game in those rooms. So are their discovery settings, likes, skips, matches, blocks, age checks and suspensions.
+2. The account is deleted, along with their profile and settings, the invitations they sent, their rooms, and every game in those rooms. So are their discovery settings, likes, skips, matches, blocks, age checks and suspensions, and, once Step 4 is applied, their interactions, with every message in them.
 
 Invitations that they accepted belong to the friend who sent them. Those stay, without any link to the deleted account. So do reports they made or that were made about them, for moderators. Nothing else of theirs is left in the app's tables, and it can't be undone.
 
@@ -190,17 +206,20 @@ Supabase keeps its own logs and backups for a while. See your plan for how long.
 
 `private.delete_old_records()` runs every night at 03:30 UTC:
 
-| What                                                 | Deleted                   |
-| ---------------------------------------------------- | ------------------------- |
-| Invitations that were declined, cancelled or expired | 30 days after that        |
-| Closed rooms, with their invitations and games       | 30 days after they close  |
-| Earlier games in a room that's still open            | 30 days after they finish |
-| Counts of moves, and of discovery requests           | The next day              |
-| Skips                                                | After 30 days             |
-| Likes that didn't lead to a match                    | After 180 days            |
-| Reports, once a moderator has closed them            | 2 years after that        |
+| What                                                         | Deleted                   |
+| ------------------------------------------------------------ | ------------------------- |
+| Invitations that were declined, cancelled or expired         | 30 days after that        |
+| Closed rooms, with their invitations and games               | 30 days after they close  |
+| Earlier games in a room that's still open                    | 30 days after they finish |
+| Counts of moves, and of discovery requests                   | The next day              |
+| Skips                                                        | After 30 days             |
+| Likes that didn't lead to a match                            | After 180 days            |
+| Reports, once a moderator has closed them                    | 2 years after that        |
+| Interaction requests declined, cancelled or expired (Step 4) | 30 days after that        |
+| Ended interactions, and messages (Step 4)                    | After a year              |
+| Interactions of a match that ended (Step 4)                  | 30 days after it ended    |
 
-It never deletes open rooms, games in progress, the latest game in an open room, or invitations that can still be answered. Matches, including ended ones, and blocks are kept while both accounts exist: they stop two players meeting again. Accounts are kept until their owner deletes them.
+It never deletes open rooms, games in progress, the latest game in an open room, or invitations that can still be answered. Nor does it delete interactions or messages between two players while a report between them is open or being reviewed. Matches, including ended ones, and blocks are kept while both accounts exist: they stop two players meeting again. Accounts are kept until their owner deletes them.
 
 Dates of birth aren't kept at all: they're checked when someone registers, then discarded.
 
@@ -208,35 +227,38 @@ Dates of birth aren't kept at all: they're checked when someone registers, then 
 
 Triggers send messages over private Supabase Realtime channels. They only say that something has changed, and the app then reads it again.
 
-| Channel       | Who can listen     | What it carries                                                                                                   |
-| ------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `player:<id>` | That player        | `changed`: their invitations or rooms have changed. `matches`: their matches have, or a match partner's settings. |
-| `room:<id>`   | The room's players | Its game has changed, and which of them is in the room now                                                        |
+| Channel       | Who can listen     | What it carries                                                                                                                                                                 |
+| ------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `player:<id>` | That player        | `changed`: their invitations or rooms have changed. `matches`: their matches have, or a match partner's settings. `interactions` (Step 4): their interactions or messages have. |
+| `room:<id>`   | The room's players | Its game has changed, and which of them is in the room now                                                                                                                      |
 
 ## Migrations
 
-| File                                 | What it adds                                                                                                               |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `create_profiles`                    | Profiles, made automatically for each account                                                                              |
-| `restrict_profile_reads`             | Players can only see their own                                                                                             |
-| `screen_age_at_sign_up`              | The check that players are 18 or over                                                                                      |
-| `add_avatars_and_reserved_usernames` |                                                                                                                            |
-| `create_invitations_and_rooms`       |                                                                                                                            |
-| `send_live_updates_privately`        | Private Realtime channels                                                                                                  |
-| `create_card_game`                   | Games and their rules                                                                                                      |
-| `add_cards`                          | The 24 cards                                                                                                               |
-| `show_friends_in_rooms`              | `get_friend`                                                                                                               |
-| `limit_game_actions`                 | The limit on moves                                                                                                         |
-| `keep_new_objects_private`           | New tables and functions start out private                                                                                 |
-| `delete_accounts`                    | `delete_account`                                                                                                           |
-| `limit_profile_edits`                | Profile edits count towards the limit                                                                                      |
-| `delete_old_records`                 | The nightly clean-up. Turns on the `pg_cron` extension.                                                                    |
-| `translate_cards_to_portuguese`      | The same 24 cards, in Brazilian Portuguese                                                                                 |
-| `add_player_preferences`             | Language, country and availability                                                                                         |
-| `translate_cards`                    | The cards in English and Spanish                                                                                           |
-| `add_eligibility_checks`             | The discovery switch, age checks, suspensions and bans, and their limits. Applied to the live project on 14 December 2026. |
-| `add_discovery_and_matching`         | Discovery, likes, skips and matches. Applied to the live project on 14 December 2026.                                      |
-| `add_blocking_and_reports`           | Blocking and reporting. Applied to the live project on 14 December 2026.                                                   |
-| `restrict_suspended_players`         | Suspended and banned players kept out of invitations and games. Applied to the live project on 14 December 2026.           |
+| File                                 | What it adds                                                                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `create_profiles`                    | Profiles, made automatically for each account                                                                                   |
+| `restrict_profile_reads`             | Players can only see their own                                                                                                  |
+| `screen_age_at_sign_up`              | The check that players are 18 or over                                                                                           |
+| `add_avatars_and_reserved_usernames` |                                                                                                                                 |
+| `create_invitations_and_rooms`       |                                                                                                                                 |
+| `send_live_updates_privately`        | Private Realtime channels                                                                                                       |
+| `create_card_game`                   | Games and their rules                                                                                                           |
+| `add_cards`                          | The 24 cards                                                                                                                    |
+| `show_friends_in_rooms`              | `get_friend`                                                                                                                    |
+| `limit_game_actions`                 | The limit on moves                                                                                                              |
+| `keep_new_objects_private`           | New tables and functions start out private                                                                                      |
+| `delete_accounts`                    | `delete_account`                                                                                                                |
+| `limit_profile_edits`                | Profile edits count towards the limit                                                                                           |
+| `delete_old_records`                 | The nightly clean-up. Turns on the `pg_cron` extension.                                                                         |
+| `translate_cards_to_portuguese`      | The same 24 cards, in Brazilian Portuguese                                                                                      |
+| `add_player_preferences`             | Language, country and availability                                                                                              |
+| `translate_cards`                    | The cards in English and Spanish                                                                                                |
+| `add_eligibility_checks`             | The discovery switch, age checks, suspensions and bans, and their limits. Applied to the live project on 14 December 2026.      |
+| `add_discovery_and_matching`         | Discovery, likes, skips and matches. Applied to the live project on 14 December 2026.                                           |
+| `add_blocking_and_reports`           | Blocking and reporting. Applied to the live project on 14 December 2026.                                                        |
+| `restrict_suspended_players`         | Suspended and banned players kept out of invitations and games. Applied to the live project on 14 December 2026.                |
+| `add_message_catalog`                | The 53 predefined messages and gestures. **Not applied yet**: see [applying them](milestone-2/step-4/applying-migrations.md).   |
+| `add_interactions`                   | Interactions, their messages, and rooms from a game interaction. **Not applied yet.**                                           |
+| `connect_interactions_to_safety`     | Blocks, removed matches, suspensions and deleted accounts close interactions; reports from a conversation. **Not applied yet.** |
 
 Never edit one that has been applied. [The README](../README.md#database-changes) explains how to add one, and [the deployment guide](deployment.md#applying-migrations) how to set up a new project.

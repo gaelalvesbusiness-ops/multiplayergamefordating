@@ -198,7 +198,8 @@ export type Database = {
           closed_at: string | null
           created_at: string
           id: string
-          invitation_id: string
+          interaction_id: string | null
+          invitation_id: string | null
           player_one_id: string
           player_two_id: string
           status: string
@@ -208,7 +209,8 @@ export type Database = {
           closed_at?: string | null
           created_at?: string
           id?: string
-          invitation_id: string
+          interaction_id?: string | null
+          invitation_id?: string | null
           player_one_id: string
           player_two_id: string
           status?: string
@@ -217,12 +219,20 @@ export type Database = {
           closed_at?: string | null
           created_at?: string
           id?: string
-          invitation_id?: string
+          interaction_id?: string | null
+          invitation_id?: string | null
           player_one_id?: string
           player_two_id?: string
           status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'game_rooms_interaction_id_fkey'
+            columns: ['interaction_id']
+            isOneToOne: true
+            referencedRelation: 'interactions'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'game_rooms_invitation_id_fkey'
             columns: ['invitation_id']
@@ -299,6 +309,137 @@ export type Database = {
             isOneToOne: false
             referencedRelation: 'game_rooms'
             referencedColumns: ['id', 'player_one_id', 'player_two_id']
+          },
+        ]
+      }
+      interaction_messages: {
+        Row: {
+          client_id: string
+          created_at: string
+          id: string
+          interaction_id: string
+          message_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          id?: string
+          interaction_id: string
+          message_id: string
+          sender_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: string
+          interaction_id?: string
+          message_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'interaction_messages_interaction_id_fkey'
+            columns: ['interaction_id']
+            isOneToOne: false
+            referencedRelation: 'interactions'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'interaction_messages_message_id_fkey'
+            columns: ['message_id']
+            isOneToOne: false
+            referencedRelation: 'predefined_messages'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'interaction_messages_sender_id_fkey'
+            columns: ['sender_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      interactions: {
+        Row: {
+          accepted_at: string | null
+          closed_at: string | null
+          closed_by: string | null
+          closed_reason: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          kind: string
+          match_id: string
+          recipient_id: string
+          recipient_read_at: string | null
+          requester_id: string
+          requester_read_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          closed_reason?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          kind: string
+          match_id: string
+          recipient_id: string
+          recipient_read_at?: string | null
+          requester_id: string
+          requester_read_at?: string | null
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          closed_reason?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kind?: string
+          match_id?: string
+          recipient_id?: string
+          recipient_read_at?: string | null
+          requester_id?: string
+          requester_read_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'interactions_closed_by_fkey'
+            columns: ['closed_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'interactions_match_id_fkey'
+            columns: ['match_id']
+            isOneToOne: false
+            referencedRelation: 'matches'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'interactions_recipient_id_fkey'
+            columns: ['recipient_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'interactions_requester_id_fkey'
+            columns: ['requester_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -462,6 +603,7 @@ export type Database = {
           created_at: string
           details: string | null
           id: string
+          interaction_id: string | null
           moderator_note: string | null
           reason: string
           reported_id: string | null
@@ -475,6 +617,7 @@ export type Database = {
           created_at?: string
           details?: string | null
           id?: string
+          interaction_id?: string | null
           moderator_note?: string | null
           reason: string
           reported_id?: string | null
@@ -487,6 +630,7 @@ export type Database = {
           created_at?: string
           details?: string | null
           id?: string
+          interaction_id?: string | null
           moderator_note?: string | null
           reason?: string
           reported_id?: string | null
@@ -495,6 +639,13 @@ export type Database = {
           status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'player_reports_interaction_id_fkey'
+            columns: ['interaction_id']
+            isOneToOne: false
+            referencedRelation: 'interactions'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'player_reports_reported_id_fkey'
             columns: ['reported_id']
@@ -510,6 +661,37 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      predefined_messages: {
+        Row: {
+          category: string
+          content_rating: string
+          created_at: string
+          id: string
+          interaction_kind: string
+          is_active: boolean
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          content_rating?: string
+          created_at?: string
+          id: string
+          interaction_kind: string
+          is_active?: boolean
+          sort_order: number
+        }
+        Update: {
+          category?: string
+          content_rating?: string
+          created_at?: string
+          id?: string
+          interaction_kind?: string
+          is_active?: boolean
+          sort_order?: number
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -586,8 +768,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_interaction: {
+        Args: { interaction_id: string }
+        Returns: {
+          room_id: string
+          status: string
+        }[]
+      }
       accept_invitation: { Args: { invitation_token: string }; Returns: string }
       block_player: { Args: { target: string }; Returns: undefined }
+      cancel_interaction: {
+        Args: { interaction_id: string }
+        Returns: undefined
+      }
       cancel_invitation: { Args: { invitation_id: string }; Returns: undefined }
       check_invitation: {
         Args: { invitation_token: string }
@@ -611,6 +804,10 @@ export type Database = {
           token: string
         }[]
       }
+      decline_interaction: {
+        Args: { interaction_id: string }
+        Returns: undefined
+      }
       decline_invitation: {
         Args: { invitation_token: string }
         Returns: undefined
@@ -618,6 +815,10 @@ export type Database = {
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined }
       draw_card: {
         Args: { session_id: string; turn: number }
+        Returns: undefined
+      }
+      end_interaction: {
+        Args: { interaction_id: string }
         Returns: undefined
       }
       finish_game: { Args: { session_id: string }; Returns: undefined }
@@ -659,6 +860,40 @@ export type Database = {
         Returns: {
           avatar_id: string
           username: string
+        }[]
+      }
+      get_interaction_messages: {
+        Args: {
+          after_id?: string
+          before_id?: string
+          kind: string
+          match_id: string
+          page_size?: number
+        }
+        Returns: {
+          created_at: string
+          id: string
+          interaction_id: string
+          is_mine: boolean
+          message_id: string
+        }[]
+      }
+      get_my_interactions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_at: string
+          closed_at: string
+          closed_by_me: boolean
+          created_at: string
+          expires_at: string
+          interaction_id: string
+          is_mine: boolean
+          kind: string
+          last_message_at: string
+          match_id: string
+          room_id: string
+          status: string
+          unread_count: number
         }[]
       }
       get_my_matches: {
@@ -705,6 +940,10 @@ export type Database = {
           outcome: string
         }[]
       }
+      mark_interactions_read: {
+        Args: { kind: string; match_id: string }
+        Returns: undefined
+      }
       mark_match_seen: { Args: { match_id: string }; Returns: undefined }
       remove_match: { Args: { match_id: string }; Returns: undefined }
       report_player: {
@@ -716,7 +955,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      request_interaction: {
+        Args: { kind: string; match_id: string }
+        Returns: {
+          interaction_id: string
+          room_id: string
+          status: string
+        }[]
+      }
       restart_game: { Args: { session_id: string }; Returns: undefined }
+      send_interaction_message: {
+        Args: { client_id: string; interaction_id: string; message_id: string }
+        Returns: {
+          created_at: string
+          id: string
+        }[]
+      }
       set_ready: {
         Args: { ready: boolean; room_id: string }
         Returns: undefined

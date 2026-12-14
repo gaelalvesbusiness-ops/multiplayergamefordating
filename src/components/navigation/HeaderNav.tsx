@@ -12,7 +12,7 @@ import { NewMatchesBadge } from './NewMatchesBadge'
  */
 export function HeaderNav() {
   const { t } = useTranslation()
-  const { items, newMatches } = useMainNavigation()
+  const { items, newMatches, matchUpdates } = useMainNavigation()
   const compact = items.length > 4
 
   return (
@@ -43,6 +43,7 @@ export function HeaderNav() {
                   {to === paths.matches && (
                     <NewMatchesBadge
                       count={newMatches}
+                      updates={matchUpdates}
                       className={compact ? 'absolute -top-1 -right-1 lg:static' : undefined}
                     />
                   )}

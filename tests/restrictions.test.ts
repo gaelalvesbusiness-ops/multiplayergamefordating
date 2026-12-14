@@ -314,6 +314,22 @@ test('every function players can call has been decided for suspended players', a
   const { room, game } = await db.startGame(sam, bo)
   const fromAna = await db.invite(ana)
   const fromSam = await db.invite(sam)
+  // A conversation with Ana, a request each way, and a gesture Sam was asked for.
+  const ask = async (player: string, kind: string) =>
+    (
+      await db.as<{ interaction_id: string }>(player, 'select * from request_interaction($1, $2)', [
+        match,
+        kind,
+      ])
+    )[0].interaction_id
+  const talking = await ask(sam, 'conversation')
+  await db.as(ana, 'select * from accept_interaction($1)', [talking])
+  await db.as(ana, 'select * from send_interaction_message($1, $2, gen_random_uuid())', [
+    talking,
+    'greetings.hello',
+  ])
+  const samAsked = await ask(sam, 'game')
+  const anaAsked = await ask(ana, 'social')
   await restrict(sam)
 
   // Refused, whatever the app asks.
@@ -336,6 +352,27 @@ test('every function players can call has been decided for suspended players', a
     'get_my_matches()': ['select * from get_my_matches()', [], /discovery_unavailable/],
     'like_player(uuid)': ['select * from like_player($1)', [ana], /discovery_unavailable/],
     'skip_player(uuid)': ['select skip_player($1)', [bo], /discovery_unavailable/],
+    'request_interaction(uuid,text)': [
+      'select * from request_interaction($1, $2)',
+      [match, 'conversation'],
+      /discovery_unavailable/,
+    ],
+    'accept_interaction(uuid)': [
+      'select * from accept_interaction($1)',
+      [anaAsked],
+      /discovery_unavailable/,
+    ],
+    'send_interaction_message(uuid,text,uuid)': [
+      'select * from send_interaction_message($1, $2, gen_random_uuid())',
+      [talking, 'greetings.hello'],
+      /discovery_unavailable/,
+    ],
+    'get_my_interactions()': ['select * from get_my_interactions()', [], /discovery_unavailable/],
+    'get_interaction_messages(uuid,text,uuid,uuid,integer)': [
+      'select * from get_interaction_messages($1, $2)',
+      [match, 'conversation'],
+      /discovery_unavailable/,
+    ],
   }
   // Answers, but shows nobody.
   const hidden = ['get_friend(uuid)']
@@ -350,13 +387,18 @@ test('every function players can call has been decided for suspended players', a
     'get_blocked_players()',
     'get_my_reports()',
     'delete_account()',
+    'cancel_interaction(uuid)',
+    'mark_interactions_read(uuid,text)',
   ]
-  // Keeping safe works for everyone: blocking, reporting and removing a match.
+  // Keeping safe works for everyone: blocking, reporting, removing a match, and saying no to,
+  // or stopping, an interaction.
   const safety = [
     'block_player(uuid)',
     'unblock_player(uuid)',
     'report_player(uuid,text,text,text)',
     'remove_match(uuid)',
+    'decline_interaction(uuid)',
+    'end_interaction(uuid)',
   ]
 
   // A function added later fails here until it's been decided.
@@ -391,6 +433,22 @@ test('every function players can call has been decided for suspended players', a
   await db.closeRoom(sam, room)
   await db.as(sam, 'select * from get_blocked_players()')
   await db.as(sam, 'select * from get_my_reports()')
+  // The suspension closed Sam's interactions, so there's nothing left to cancel, read or end.
+  await db.as(sam, 'select cancel_interaction($1)', [samAsked])
+  await db.as(sam, 'select mark_interactions_read($1, $2)', [match, 'conversation'])
+  await db.as(sam, 'select end_interaction($1)', [talking])
+  await assert.rejects(
+    db.as(sam, 'select decline_interaction($1)', [anaAsked]),
+    /interaction_cancelled/,
+  )
+  const closed = await db.owner<{ status: string }>(
+    'select status from interactions where id in ($1, $2, $3) order by status',
+    [talking, samAsked, anaAsked],
+  )
+  assert.deepEqual(
+    closed.map(({ status }) => status),
+    ['cancelled', 'cancelled', 'ended'],
+  )
   const told = await db.owner<{ topic: string }>('select distinct topic from realtime.messages')
   assert.deepEqual(
     told.filter(({ topic }) => topic !== `player:${sam}`),
@@ -405,6 +463,7 @@ test('every function players can call has been decided for suspended players', a
     )
   }
   assert.deepEqual(await db.as(ana, 'select match_id from get_my_matches()'), [])
+  assert.deepEqual(await db.as(ana, 'select * from get_my_interactions()'), [])
 })
 
 test('direct requests can’t lift a suspension, see it, or reopen a room', async () => {

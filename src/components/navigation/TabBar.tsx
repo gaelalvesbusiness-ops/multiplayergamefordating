@@ -8,7 +8,7 @@ import { NewMatchesBadge } from './NewMatchesBadge'
 /** Bottom navigation for phones: a floating bar, with the current screen lit up. */
 export function TabBar() {
   const { t } = useTranslation()
-  const { items, newMatches } = useMainNavigation()
+  const { items, newMatches, matchUpdates } = useMainNavigation()
 
   return (
     <nav
@@ -42,7 +42,11 @@ export function TabBar() {
                       )}
                     />
                     {to === paths.matches && (
-                      <NewMatchesBadge count={newMatches} className="absolute -top-1.5 left-3.5" />
+                      <NewMatchesBadge
+                        count={newMatches}
+                        updates={matchUpdates}
+                        className="absolute -top-1.5 left-3.5"
+                      />
                     )}
                   </span>
                   <span className="text-xs font-semibold">{t(label)}</span>

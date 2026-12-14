@@ -1,4 +1,5 @@
 // Screens for playing. They're downloaded together: see screens.ts.
+export { ConversationPage, GesturesPage } from '@/pages/TalkPage'
 export { DiscoverPage } from '@/pages/DiscoverPage'
 export { FriendsPage } from '@/pages/FriendsPage'
 export { InvitationsPage } from '@/pages/InvitationsPage'

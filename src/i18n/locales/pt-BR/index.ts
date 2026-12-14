@@ -7,7 +7,9 @@ import discover from './discover.ts'
 import failures from './failures.ts'
 import games from './games.ts'
 import home from './home.ts'
+import interactions from './interactions.ts'
 import matches from './matches.ts'
+import messages from './messages.ts'
 import nav from './nav.ts'
 import profile from './profile.ts'
 import safety from './safety.ts'
@@ -22,7 +24,9 @@ export default {
   failures,
   games,
   home,
+  interactions,
   matches,
+  messages,
   nav,
   profile,
   safety,

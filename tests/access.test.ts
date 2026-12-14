@@ -14,10 +14,13 @@ const TABLES = [
   'game_invitations',
   'game_rooms',
   'game_sessions',
+  'interaction_messages',
+  'interactions',
   'matches',
   'moderation_actions',
   'player_blocks',
   'player_reports',
+  'predefined_messages',
   'profiles',
   'public_profiles',
 ]
@@ -58,8 +61,9 @@ test('every function players can run needs a login, and has a fixed search path'
        coalesce('search_path=""' = any (proconfig), false) as fixed
      from pg_proc where pronamespace = 'public'::regnamespace`,
   )
-  // 14 from Milestone 1 and Step 2, and 14 for discovery, matching, blocking and reporting.
-  assert.equal(functions.length, 28)
+  // 14 from Milestone 1 and Step 2, 14 for discovery, matching, blocking and reporting, and 9 for
+  // interactions.
+  assert.equal(functions.length, 37)
   for (const { name, anyone, fixed } of functions) {
     assert.equal(anyone, false, name)
     assert.equal(fixed, true, name)
@@ -75,6 +79,12 @@ test('players cannot run the functions behind the scenes', async () => {
   await assert.rejects(db.as(player, `update private.feature_switches set enabled = true`), DENIED)
   await assert.rejects(db.as(player, 'select private.find_candidates($1)', [player]), DENIED)
   await assert.rejects(db.as(player, 'select private.is_verified_adult($1)', [player]), DENIED)
+  await assert.rejects(
+    db.as(player, 'select * from private.interactions_for($1)', [player]),
+    DENIED,
+  )
+  await assert.rejects(db.as(player, 'select private.lock_players($1, $1)', [player]), DENIED)
+  await assert.rejects(db.as(player, 'select private.under_report($1, $1)', [player]), DENIED)
 })
 
 test('a table or function that a migration adds starts out private', async () => {

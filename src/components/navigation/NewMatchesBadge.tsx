@@ -1,10 +1,21 @@
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/cn'
 
-/** A count of new matches beside the Matches link. Screen readers hear it with the link's name. */
-export function NewMatchesBadge({ count, className }: { count: number; className?: string }) {
+interface NewMatchesBadgeProps {
+  /** New matches. */
+  count: number
+  /** Requests waiting for an answer, and conversations with unread messages. */
+  updates?: number
+  className?: string
+}
+
+/**
+ * A count of what's new in Matches, beside its link. Screen readers hear it with the link's name.
+ */
+export function NewMatchesBadge({ count, updates = 0, className }: NewMatchesBadgeProps) {
   const { t } = useTranslation()
-  if (count === 0) return null
+  const total = count + updates
+  if (total === 0) return null
 
   return (
     <span
@@ -13,8 +24,10 @@ export function NewMatchesBadge({ count, className }: { count: number; className
         className,
       )}
     >
-      <span aria-hidden>{count > 9 ? '9+' : count}</span>
-      <span className="sr-only">{t('nav.newMatches', { count })}</span>
+      <span aria-hidden>{total > 9 ? '9+' : total}</span>
+      <span className="sr-only">
+        {updates === 0 ? t('nav.newMatches', { count }) : t('nav.matchesUpdates', { count: total })}
+      </span>
     </span>
   )
 }

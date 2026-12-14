@@ -1,12 +1,14 @@
 import { ArrowLeft, Flag } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { MatchGone } from '@/components/discovery/MatchGone'
 import { PlayerFacts } from '@/components/discovery/PlayerFacts'
+import { InteractionOptions } from '@/components/interactions/InteractionOptions'
 import { LoadingScreen } from '@/components/LoadingScreen'
 import { PlayerCard } from '@/components/profile/PlayerCard'
 import { ReportForm } from '@/components/safety/ReportForm'
 import { Alert } from '@/components/ui/Alert'
-import { Button, ButtonLink } from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ConfirmButton } from '@/components/ui/ConfirmButton'
 import { SuccessNotice } from '@/components/ui/SuccessNotice'
@@ -40,24 +42,8 @@ export function MatchPage() {
         <ArrowLeft aria-hidden className="size-5" />
         {t('matches.back')}
       </Link>
-      <div className="mt-4">{match ? <MatchDetails match={match} /> : <Gone />}</div>
+      <div className="mt-4">{match ? <MatchDetails match={match} /> : <MatchGone />}</div>
     </div>
-  )
-}
-
-/** Removed, blocked, or never theirs: all look the same. */
-function Gone() {
-  const { t } = useTranslation()
-  return (
-    <Card className="grid max-w-xl gap-4">
-      <div>
-        <h1 className="font-display text-2xl font-bold">{t('matches.notFound.title')}</h1>
-        <p className="mt-1 text-ink-muted">{t('matches.notFound.text')}</p>
-      </div>
-      <ButtonLink to={paths.matches} className="sm:justify-self-start">
-        {t('matches.back')}
-      </ButtonLink>
-    </Card>
   )
 }
 
@@ -119,6 +105,8 @@ function MatchDetails({ match }: { match: Match }) {
           </p>
           <PlayerFacts player={player} tone="dark" className="mt-3" />
         </div>
+
+        <InteractionOptions match={match} />
 
         {reporting ? (
           <ReportForm

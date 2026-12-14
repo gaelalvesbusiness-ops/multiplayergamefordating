@@ -40,6 +40,17 @@ export default {
     already_reported: 'Você já denunciou esse jogador. Vamos analisar.',
     too_many_reports:
       'Você enviou muitas denúncias seguidas. Espere um pouco antes de enviar outra.',
+    interaction_not_found: 'Não encontramos esse pedido.',
+    interaction_pending: 'Isso ainda não foi aceito.',
+    interaction_accepted: 'Isso já começou.',
+    interaction_declined: 'Esse pedido foi recusado.',
+    interaction_cancelled: 'Esse pedido foi retirado.',
+    interaction_expired: 'Esse pedido expirou.',
+    interaction_ended: 'Isso já terminou.',
+    own_request: 'Você não pode responder ao seu próprio pedido.',
+    request_cooldown: 'A pessoa disse que agora não. Espere uma hora antes de pedir de novo.',
+    invalid_message: 'Essa mensagem não está disponível. Escolha outra.',
+    too_many_messages: 'Você está mandando mensagens rápido demais. Espere um pouco.',
   },
   auth: {
     invalid_credentials: 'O e-mail e a senha não conferem. Confira e tente de novo.',

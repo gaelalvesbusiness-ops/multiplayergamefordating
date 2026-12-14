@@ -11,6 +11,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { SuccessNotice } from '@/components/ui/SuccessNotice'
 import { useDiscovery } from '@/hooks/useDiscovery'
+import { useInteractions } from '@/hooks/useInteractions'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useTranslation } from '@/hooks/useTranslation'
 import { findAvatar } from '@/lib/avatars'
@@ -83,6 +84,7 @@ export function MatchesPage() {
 function MatchList({ matches }: { matches: Match[] }) {
   const { t } = useTranslation()
   const { markSeen } = useDiscovery()
+  const interactions = useInteractions()
   const unseenKey = matches
     .filter((match) => match.isNew)
     .map((match) => match.id)
@@ -120,6 +122,15 @@ function MatchList({ matches }: { matches: Match[] }) {
     <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {matches.map((match) => {
         const isNew = newIds.ids.includes(match.id) || match.isNew
+        // What's waiting for this player in the match: requests to answer, and unread messages.
+        const theirs =
+          interactions.state.status === 'ready'
+            ? interactions.state.interactions.filter((found) => found.matchId === match.id)
+            : []
+        const requests = theirs.filter(
+          (found) => found.status === 'pending' && !found.isMine,
+        ).length
+        const unread = theirs.reduce((total, found) => total + found.unreadCount, 0)
         return (
           <li key={match.id}>
             <Card className="flex h-full gap-4 p-4 sm:p-4">
@@ -137,6 +148,20 @@ function MatchList({ matches }: { matches: Match[] }) {
                     </span>
                   )}
                 </div>
+                {(requests > 0 || unread > 0) && (
+                  <ul className="flex flex-wrap gap-1.5">
+                    {requests > 0 && (
+                      <li className="rounded-full bg-velvet-900 px-2.5 py-0.5 text-xs font-bold text-white">
+                        {t('interactions.list.requests', { count: requests })}
+                      </li>
+                    )}
+                    {unread > 0 && (
+                      <li className="rounded-full bg-champagne px-2.5 py-0.5 text-xs font-bold text-velvet-950">
+                        {t('interactions.list.unread', { count: unread })}
+                      </li>
+                    )}
+                  </ul>
+                )}
                 <PlayerFacts player={match.player} tone="light" />
                 <p className="text-sm text-ink-muted">
                   {t('matches.since', { date: formatDate(match.createdAt) })}

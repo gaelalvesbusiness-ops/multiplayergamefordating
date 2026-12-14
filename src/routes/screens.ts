@@ -11,7 +11,9 @@ export const screens = {
   register: async () => ({ Component: (await account()).RegisterPage }),
   resetPassword: async () => ({ Component: (await account()).ResetPasswordPage }),
 
+  conversation: async () => ({ Component: (await player()).ConversationPage }),
   discover: async () => ({ Component: (await player()).DiscoverPage }),
+  gestures: async () => ({ Component: (await player()).GesturesPage }),
   friends: async () => ({ Component: (await player()).FriendsPage }),
   invitations: async () => ({ Component: (await player()).InvitationsPage }),
   invite: async () => ({ Component: (await player()).InvitePage }),

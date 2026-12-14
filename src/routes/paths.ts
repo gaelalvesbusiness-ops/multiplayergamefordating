@@ -5,6 +5,10 @@ export const paths = {
   discover: '/discover',
   matches: '/matches',
   match: '/matches/:matchId',
+  /** A match's predefined conversation. */
+  conversation: '/matches/:matchId/conversation',
+  /** A match's friendly gestures. */
+  gestures: '/matches/:matchId/gestures',
   play: '/play',
   friends: '/friends',
   profile: '/profile',
@@ -26,4 +30,12 @@ export function roomPath(roomId: string): string {
 
 export function matchPath(matchId: string): string {
   return paths.match.replace(':matchId', matchId)
+}
+
+/** Where a match's conversation or gestures are. */
+export function talkPath(matchId: string, kind: 'conversation' | 'social'): string {
+  return (kind === 'conversation' ? paths.conversation : paths.gestures).replace(
+    ':matchId',
+    matchId,
+  )
 }

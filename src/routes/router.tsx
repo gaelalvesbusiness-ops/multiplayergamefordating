@@ -47,6 +47,8 @@ export const router = createBrowserRouter([
               { path: paths.discover, lazy: screens.discover },
               { path: paths.matches, lazy: screens.matches },
               { path: paths.match, lazy: screens.match },
+              { path: paths.conversation, lazy: screens.conversation },
+              { path: paths.gestures, lazy: screens.gestures },
               { path: paths.play, lazy: screens.play },
               { path: paths.friends, lazy: screens.friends },
               { path: paths.profile, lazy: screens.profile },

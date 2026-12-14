@@ -5,8 +5,12 @@ import type { Profile } from './profiles'
 /** A private room for two. Players can only ever see rooms they're in. */
 export interface Room {
   id: string
-  invitationId: string
-  /** The player who sent the invitation. */
+  /**
+   * The invitation link it came from, or null if it came from a game interaction between two
+   * matched players.
+   */
+  invitationId: string | null
+  /** The player who sent the invitation, or asked to play. */
   playerOneId: string
   status: 'active' | 'closed'
   createdAt: string
