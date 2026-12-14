@@ -464,7 +464,7 @@ Full-page screenshots of pages taller than the screen show the bottom navigation
 - **A real AI provider.** No account, key or call. How good Rubi's replies are, how accurate the classifier is, how long replies take and what they really cost are unknown until one is tried, on the test project first.
 - **Physical devices**, and the Android and iOS apps.
 - **A screen reader.**
-- **Two physical devices for one player.** It was simulated once, with a second browser session.
+- **Two physical devices for one player.** It was simulated in one browser scenario, a second browser session of one player, run six times.
 - **An account deleted during a game, in the browser.** Tested in the database, and at the same instant.
 - **Signing up**, in the browser, on this build.
 - **Firefox, Safari and Google Translate** on the new screens.
