@@ -4,7 +4,9 @@ Milestone 2, Step 3. Written on 14 December 2026, for whoever applies the migrat
 
 This puts Step 3's four migrations on a Supabase project, checks that they worked, and updates the app's database types. A short test with two real accounts follows. Allow about an hour, plus the backup.
 
-**Not applied anywhere yet.** Apply them only once the developer's work has been reviewed and approved, and **first on a separate test project**, as [validating on a test project](test-project-validation.md) describes. Every SQL query below was run first on a throwaway Postgres 17 database set up the way Supabase is, applied by a role that isn't a superuser: see [the testing report](testing-report.md#the-guides-sql).
+**Not applied to the live project yet.** Apply them only once the developer's work has been reviewed and approved, and **first on a separate test project**, as [validating on a test project](test-project-validation.md) describes. Every SQL query below was run first on a throwaway Postgres 17 database set up the way Supabase is, applied by a role that isn't a superuser: see [the testing report](testing-report.md#the-guides-sql).
+
+**Rehearsed on a test project on 14 December 2026.** Every step below, from 1 to 12, was carried out on a separate Supabase project, `multifulgame-test`, with made-up players and a game in progress. The backup was taken and restored, undoing was rehearsed, and the types were generated. Everything worked as written here except step 12, whose expectation has been corrected. See [the testing report](testing-report.md#on-a-real-supabase-test-project).
 
 **Discovery stays switched off** after this. Players see no difference, except two new sections in Profile. Nothing here switches it on, or records an age check for anyone: that's [a separate decision](security-and-privacy.md#switching-discovery-on), for once age verification exists.
 
@@ -92,7 +94,7 @@ The migrations change no existing row, and each is all or nothing, so this is a 
 
 1. In the SQL editor, run `show server_version;`. You need `pg_dump` of that major version or newer: for `17.x`, version 17.
 2. Get it, once: download the Windows x86-64 **zip** of that version from EnterpriseDB's [PostgreSQL binaries page](https://www.enterprisedb.com/download-postgresql-binaries), and extract it to `C:\pgsql-tools`, so that `C:\pgsql-tools\pgsql\bin\pg_dump.exe` exists. Nothing is installed, and no database server runs.
-3. In the dashboard, click **Connect**, and copy the **Session pooler** connection string. Take out `:[YOUR-PASSWORD]`, so it looks like `postgresql://postgres.<project-id>@aws-0-<region>.pooler.supabase.com:5432/postgres`. `pg_dump` then asks for the password, and it doesn't end up in a file or your command history.
+3. In the dashboard, click **Connect**, and copy the **Session pooler** connection string. Take out `:[YOUR-PASSWORD]`, so it looks like `postgresql://postgres.<project-id>@aws-<n>-<region>.pooler.supabase.com:5432/postgres`. The number `<n>` varies: copy the string, don't type it. `pg_dump` then asks for the password, and it doesn't end up in a file or your command history.
 4. Run this, with that string. It asks for the database password once.
 
 ```powershell
@@ -107,7 +109,7 @@ The last line should print one line, ending `TABLE DATA public profiles postgres
 
 **The dump holds players' personal data.** It's kept outside the project folder, so it can never be committed. Don't share or upload it, and delete it once Step 3 has been working for a while, say 30 days. To restore from it, ask the developer: it's done with `pg_restore`, table by table, never over a working database without a plan.
 
-This dump wasn't tried against a Supabase project from the developer's computer, which has no `pg_dump` and doesn't connect to your project. Try it on the test project first: [validating on a test project](test-project-validation.md) includes it.
+**Tried on the test project.** This dump was made there with `pg_dump` 17.12 from that zip, through the Session pooler, in 16 seconds. `pg_restore --list` found the line. Restored into an empty Postgres 17, it gave back every row of all its tables exactly. The only error was "schema public already exists", which is expected, because every database has that schema. One difference from what you'll do: that test connected with the CLI's temporary login rather than the `postgres` user, so typing the password at the prompt wasn't itself tried.
 
 ### 6. See what would run
 
@@ -477,8 +479,13 @@ Expect a message starting **"Finished: 38 passed, 0 failed. Nothing was saved."*
 
 Open **Advisors > Security Advisor** and refresh it.
 
-- **Expected:** an information notice, "RLS Enabled No Policy", for some or all of the seven new tables. That's intended: row level security is on, and players have no rights on them at all, so there's nothing for a rule to allow. Everything goes through the functions.
-- **Not expected:** anything else naming the new tables or functions, such as a mutable search path, or a table without row level security. Send those to the developer.
+On the test project, it showed three kinds of finding, all expected:
+
+- **"RLS Enabled No Policy"**, an information notice, for up to ten tables: the seven new public ones, the two new private ones (`feature_switches` and `request_counts`), and Step 2's `private.game_action_counts`. That's intended. Row level security is on and players have no rights on them at all, so there's nothing for a rule to allow. Everything goes through the functions.
+- **"Signed-In Users Can Execute SECURITY DEFINER Function"**, a warning, for each function players call: 28 of them, 14 from before Step 3 and 14 new. That's intended too. These functions are how players reach the tables, and each one checks who's calling and what they may do. None of them can be called by someone logged out, so no warning names `anon`.
+- **"Leaked Password Protection Disabled"**, a warning, if that Authentication setting is off. It isn't from the migrations. [The deployment guide](../../deployment.md) recommends turning it on if your plan includes it.
+
+**Not expected:** anything else naming the new tables or functions, such as a mutable search path, a table without row level security, or a function that logged-out visitors can call. Send those to the developer.
 
 Warnings that were there before aren't from these migrations.
 
@@ -554,7 +561,7 @@ A file that fails is rolled back on its own: nothing of it stays, and it isn't r
 
 Each file starts with the steps that reverse it. Don't edit the files: ask the developer for a new migration that reverses them, as the [deployment guide](../../deployment.md#the-database) says. Undo them in reverse order: `restrict_suspended_players`, then `add_blocking_and_reports`, then `add_discovery_and_matching`, then `add_eligibility_checks`. The app keeps working without them, as it does today. Players lose their discovery settings, and any blocks, reports, suspensions and age checks.
 
-Those steps were carried out exactly as written, as `postgres`, on a throwaway copy with all four applied. Afterwards its tables, columns, rights, functions, rules, triggers, constraints and indexes were identical to a copy that never had Step 3: see [the testing report](testing-report.md#undoing-step-3).
+Those steps were carried out exactly as written, as `postgres`, on a throwaway copy with all four applied. Afterwards its tables, columns, rights, functions, rules, triggers, constraints and indexes were identical to a copy that never had Step 3: see [the testing report](testing-report.md#undoing-step-3). They were rehearsed on the test project too, inside a transaction that was then cancelled. Inside it, the database matched its snapshot from before Step 3 exactly.
 
 ## When you're done
 

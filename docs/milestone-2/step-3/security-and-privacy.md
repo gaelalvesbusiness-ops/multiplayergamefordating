@@ -245,11 +245,13 @@ At any time, for example if something goes wrong. It takes effect on the next re
 update private.feature_switches set enabled = false, updated_at = now() where name = 'discovery';
 ```
 
-Neither the app nor the secret key can change the switch. Both commands were tested on a copy of the database. Switching it on doesn't create any age check: until real checks are recorded, nobody can use discovery even when it's on.
+Neither the app nor the secret key can change the switch. Both commands were tested on a copy of the database, and on the Supabase test project. Switching it on doesn't create any age check: until real checks are recorded, nobody can use discovery even when it's on.
 
 ## The review
 
 The four migrations were read again after the last change, and applied the way Supabase does, on a throwaway Postgres 17 server: by `postgres`, which isn't a superuser, with Supabase's default rights. Every check ran as the role it's about: logged out (`anon`), a player (`authenticated`), the secret key (`service_role`), and the owner. The results are in [the testing report](testing-report.md#security-review).
+
+**Then on a real Supabase project,** made only for testing, on 14 December 2026: the four migrations applied with the CLI, the guide's 38-check access test, and requests through Supabase's own API and Realtime as a logged-out visitor, a player, a player without an age check, a suspended player and a forged login. All refused what they should. Its Security Advisor raised nothing about the migrations. It warns that players can call functions that run as their owner, which is how the design works: each of those functions takes the player from `auth.uid()` and checks what they may do, and none can be called by someone logged out. See [the testing report](testing-report.md#on-a-real-supabase-test-project).
 
 | Area                              | What was checked                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Result |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
