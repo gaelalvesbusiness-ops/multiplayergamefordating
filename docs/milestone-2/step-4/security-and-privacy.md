@@ -41,7 +41,7 @@ Nothing records when a player last looked at a conversation for anyone but thems
 
 ## Live updates
 
-Changes reach the app over each player's existing private channel, `player:<id>`, which only that player can join. The message is always empty, `{}`. Its event, `interactions`, tells the app to ask the database again, through the functions above. No message id, name, status or interaction id ever travels on a channel. Only the two players in an interaction are told; when a player reads, only they are, for their other devices. [Live updates](realtime-integration.md) has more.
+Changes reach the app over each player's existing private channel, `player:<id>`, which only that player can join. The message is always empty, `{}`, apart from the random `id` Supabase Realtime gives every message, which names nothing. Its event, `interactions`, tells the app to ask the database again, through the functions above. No message id, name, status or interaction id ever travels on a channel. Only the two players in an interaction are told; when a player reads, only they are, for their other devices. [Live updates](realtime-integration.md) has more.
 
 ## When something ends
 
@@ -64,7 +64,7 @@ The database records why it closed an interaction (`closed_reason`: `removed`, `
 
 ## Reports from a conversation
 
-The Report button on the conversation and gestures screens opens Step 3's form, with its six reasons. The report records `context = 'conversation'` and the latest conversation or gestures between the two players (`player_reports.interaction_id`), so a moderator can read what was sent. Reports are still limited to 3 a minute and 10 a day, and a player can't report the same player twice while a report is open.
+The Report button on the conversation and gestures screens opens Step 3's form, with its six reasons. The report records `context = 'conversation'` and the latest conversation or gestures between the two players (`player_reports.interaction_id`), so a moderator can read what was sent. "Latest" is the most recently asked for, of either kind, however it ended: if one of them had just asked for gestures and withdrawn it, the report points at that request, which has no messages. Query 7 below therefore reads the match's whole conversation and gesture history from it, not only that one request. (The test project found this: the first version of the query read only the same kind, and returned nothing.) Reports are still limited to 3 a minute and 10 a day, and a player can't report the same player twice while a report is open.
 
 **What a moderator can read** is predefined messages: ids such as `greetings.hello`, never free text, because there is none. So a report from a conversation reveals what the two chose from the list, and when.
 
@@ -75,7 +75,8 @@ The Report button on the conversation and gestures screens opens Step 3's form, 
 Step 3's [moderator workflow](../step-3/security-and-privacy.md#the-moderator-workflow) is unchanged: the queue, taking a report, suspending or banning, closing it. A suspension or ban now also closes the player's requests and interactions, at once. One query is added, for reports made from a conversation:
 
 ```sql
--- 7. The messages of the conversation or gestures a report was made from, oldest first.
+-- 7. The conversation and the gestures between the two players of the match a report
+-- was made from, oldest first.
 -- Only for a report you're handling. Each message is an id: what it says is in
 -- docs/milestone-2/step-4/message-catalog.md. Reads only.
 select msg.created_at,
@@ -84,7 +85,7 @@ select msg.created_at,
        msg.message_id
 from public.player_reports r
 join public.interactions reported_on on reported_on.id = r.interaction_id
-join public.interactions i on i.match_id = reported_on.match_id and i.kind = reported_on.kind
+join public.interactions i on i.match_id = reported_on.match_id and i.kind in ('conversation', 'social')
 join public.interaction_messages msg on msg.interaction_id = i.id
 where r.id = '<report id>'
 order by msg.created_at, msg.id
@@ -118,7 +119,7 @@ The three migrations were applied to a throwaway Postgres 17.12 database set up 
 - **Rights.** Players gain exactly the 9 functions, and nothing else; the secret key gains reading the 3 new tables, and nothing else; logged-out visitors gain nothing; nothing was taken away from anyone. Row level security is on for every table, including the new ones, which have no rules, so no role reaches a row except through the functions.
 - **Functions.** All 87 functions in `public` and `private` have an empty, fixed search path. The 9 new ones run as their owner, `postgres`, which isn't a superuser. All 24 new functions name every table with its schema. No private function can be called by a player or a visitor.
 - **Refusals.** Direct reads and writes of the new tables, by players, visitors and the secret key; changing where a room came from; free text, unknown ids and the wrong kind of message; another match; pages over 50; unverified players, who also can't verify themselves; everything while discovery is off.
-- **Realtime.** Every update is `{}`, on the players' own channels, to the two players only.
+- **Realtime.** Every update is `{}` (apart from Realtime's own random message `id`), on the players' own channels, to the two players only.
 - **Safety.** A report keeps its conversation. A block ends the conversation and hides it. A suspension ends the game and closes its room, and stops asking and being asked. Deleting an account leaves nothing of its interactions, messages or rooms.
 - **Undoing.** [`rollback.sql`](rollback.sql) undoes all three, keeping invitation rooms and reports. Afterwards the database's tables, columns, rights, functions, rules, triggers, constraints and indexes are exactly as before Step 4, and Step 4 applies again cleanly.
 
@@ -126,7 +127,7 @@ The full list is in [the testing report](testing-report.md#security-review). The
 
 **Found and fixed in the review:** the secret key could call the nine new functions, through Supabase's default rights. It's now taken away. And four deadlocks, found by the concurrency tests: [interactions](interaction-system.md#taking-turns) explains the lock order that fixed them.
 
-**Not reviewed on a real Supabase project.** These checks ran locally. The [test project procedure](test-project-validation.md) repeats them on a real Supabase project, including its dashboard's Security Advisor, once you approve it.
+**On the real Supabase test project**, on 14 December 2026: the apply guide's access test (28 checks), the Security Advisor (51 findings, all of the three expected kinds, each looked at), 172 checks through the API as players could call it, the races, and every live update Realtime stored, which were all `{}` apart from Realtime's own id. See [the testing report](testing-report.md#on-the-real-supabase-test-project). Not yet on the live project.
 
 ## Still open
 

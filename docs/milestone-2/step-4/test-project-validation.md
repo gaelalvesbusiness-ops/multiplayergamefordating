@@ -6,7 +6,7 @@ Before Step 4's migrations go on the live project, this rehearses the whole of [
 
 It checks what the developer's tests couldn't, because they ran on Postgres on one computer: Supabase's own roles and settings, the CLI's push, the dashboard's SQL editor and Security Advisor, live updates through Supabase's Realtime, generated types, and the backup. Allow about two hours.
 
-**Not done yet.** The brief said not to touch the test project without your approval. Nothing here has been carried out: this is the procedure, for when you approve it.
+**Carried out on 14 December 2026**, with your approval, on `multifulgame-test` only: every part below, by the developer, through the CLI, the database and two browsers, with made-up players. The results, and the tests added to it, are in [the testing report](testing-report.md#on-the-real-supabase-test-project). Running it corrected four things in the guides, all now fixed: step 11 of [the apply guide](applying-migrations.md) reports 28 checks, not 27; part 6 below makes a request run out by moving only when it expires; "What's stored" allows for the id Supabase Realtime adds to every message; and [query 7](security-and-privacy.md#for-moderators) reads both conversations and gestures. None needed a change to the migrations or the app.
 
 ## Rules
 
@@ -14,7 +14,7 @@ It checks what the developer's tests couldn't, because they ran on Postgres on o
 - **Made-up accounts only,** with addresses ending `@example.com`, as in Step 3. Never copy real players, or anything from the live project, into it.
 - **Age checks and the switch, only here.** Part 6 records age checks for made-up accounts and switches discovery on. That's only ever for this project. It refuses to run on a project with any account whose address doesn't end `@example.com`, as the live project's do.
 - **Its password is its own,** in your password manager. Never the live project's.
-- **Keep it afterwards,** as you asked. Part 9 switches discovery off again.
+- **Keep it afterwards,** as you asked. Part 7 switches discovery off again.
 
 ## 1. Where the test project is
 
@@ -157,13 +157,14 @@ Then, with the app running in test mode, Player 1 and Player 2 in two browser se
 - [ ] While Player 2 is in the room, Player 1 sends a message from the conversation: Player 2 isn't interrupted, and sees the count after leaving the room.
 - [ ] Player 1 ends the game from the match screen: the room closes for both.
 
-**Running out of time.** In the SQL editor, make a request look 25 hours old. First Player 2 asks Player 1 to swap gestures, and nobody answers. Then:
+**Running out of time.** In the SQL editor, make a waiting request run out. First Player 2 invites Player 1 to play the card game again, and nobody answers. (Not gestures: Player 1 said **Not now** to those, so Player 2 can't ask for them again for about an hour.) Wait a few seconds, then:
 
 ```sql
--- TEST PROJECT ONLY: makes every waiting request look 25 hours old, so it has expired.
+-- TEST PROJECT ONLY: makes every waiting request look as if its time ran out a moment ago.
+-- Only the expiry moves: moving when it was made would put it behind earlier ones.
 update public.interactions
-set created_at = now() - interval '25 hours', expires_at = now() - interval '1 hour'
-where status = 'pending';
+set expires_at = now() - interval '1 second'
+where status = 'pending' and created_at < now() - interval '2 seconds';
 ```
 
 - [ ] After a reload, both see that the request expired, and either can ask again.
@@ -178,12 +179,13 @@ select i.kind,
        string_agg(distinct m.message_id, ', ') as message_ids
 from public.interactions i left join public.interaction_messages m on m.interaction_id = i.id
 group by i.id order by min(i.created_at);
-select event, payload::text as payload, count(*)
+select event, payload - 'id' as payload_without_its_id,
+       bool_and(payload ->> 'id' = id::text) as id_is_the_message_own, count(*)
 from realtime.messages where event = 'interactions' group by 1, 2;
 ```
 
 - [ ] `message_ids` are ids such as `greetings.hello`, never text.
-- [ ] The second result has one row, with `payload` `{}`. (Realtime keeps its messages for a few days only.)
+- [ ] The second result has one row, with `payload_without_its_id` `{}` and `id_is_the_message_own` `true`. Supabase Realtime gives every message it stores an `id` of its own, a random one, the same as the message's row; it names no player, match or interaction. (Realtime keeps its messages for a few days only.)
 
 **Safety.**
 

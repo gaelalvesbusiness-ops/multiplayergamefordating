@@ -4,7 +4,7 @@ Milestone 2, Step 4. Written on 14 December 2026, for whoever applies the migrat
 
 This puts Step 4's three migrations on a Supabase project, checks that they worked, and updates the app's database types. A short test with two real accounts follows. Allow about an hour, plus the backup.
 
-**Not applied anywhere yet.** As the brief said, the migrations haven't been applied to the live project or the test project. Apply them only once the work has been reviewed and approved, and **first on the separate test project**, as [validating on a test project](test-project-validation.md) describes. Every SQL query below was run first on a throwaway Postgres 17 database set up the way Supabase is, applied by a role that isn't a superuser: see [the testing report](testing-report.md#the-guides-sql).
+**Not applied to the live project yet.** On 14 December 2026, with approval, this whole guide was followed on the separate test project, as [validating on a test project](test-project-validation.md) describes, and every step gave what it says here: see [the testing report](testing-report.md#on-the-real-supabase-test-project). Apply them to the live project only once you approve it. Every SQL query below was also run on a throwaway Postgres 17 database set up the way Supabase is, applied by a role that isn't a superuser: see [the testing report](testing-report.md#the-guides-sql).
 
 **Discovery stays switched off** after this, and nothing here switches it on or records an age check. With it off, nobody on the live project can use interactions, and players see no difference at all.
 
@@ -406,15 +406,15 @@ end;
 $$;
 ```
 
-Expect a message starting **"Finished: 27 passed, 0 failed. Nothing was saved."** Any line starting `FAIL` is a problem: send the message to the developer. To confirm nothing was saved, run `select count(*) from public.player_reports;` and `select count(*) from public.game_invitations;`: both should be as in step 1.
+Expect a message starting **"Finished: 28 passed, 0 failed. Nothing was saved."** Any line starting `FAIL` is a problem: send the message to the developer. To confirm nothing was saved, run `select count(*) from public.player_reports;` and `select count(*) from public.game_invitations;`: both should be as in step 1.
 
 ### 12. The dashboard's advisor
 
-Open **Advisors > Security Advisor** and refresh it. What to expect, from what Step 3 found on the test project. [Validating on a test project](test-project-validation.md) checks this before the live project.
+Open **Advisors > Security Advisor** and refresh it. What to expect, as the test project showed after Step 4's migrations on 14 December 2026: **51 findings**, all of these three kinds. The information notices are only listed when information-level findings are shown.
 
-- **"RLS Enabled No Policy"**, an information notice, now also for the three new tables. That's intended: row level security is on and players have no rights on them, so there's nothing for a rule to allow. Everything goes through the functions.
+- **"RLS Enabled No Policy"**, an information notice, for 13 tables: now also the three new ones. That's intended: row level security is on and players have no rights on them, so there's nothing for a rule to allow. Everything goes through the functions.
 - **"Signed-In Users Can Execute SECURITY DEFINER Function"**, a warning, for each function players call: 37 of them, 9 more than before. Intended too: these functions are how players reach the tables, and each checks who's calling and what they may do. None names `anon`.
-- **"Leaked Password Protection Disabled"**, if that setting is still off. Not from the migrations.
+- **"Leaked Password Protection Disabled"**, once, if that setting is still off. Not from the migrations.
 
 **Not expected:** anything else naming the new tables or functions, such as a mutable search path, a table without row level security, or a function logged-out visitors can call. Send those to the developer.
 
