@@ -1,6 +1,4 @@
 // Generated from the database by the Supabase CLI. Don't edit by hand; see README.md.
-// Step 3's tables and functions were added by hand until its migrations are on the live project.
-// Generate this file again then: see docs/milestone-2/step-3/applying-migrations.md.
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
@@ -710,7 +708,12 @@ export type Database = {
       mark_match_seen: { Args: { match_id: string }; Returns: undefined }
       remove_match: { Args: { match_id: string }; Returns: undefined }
       report_player: {
-        Args: { context?: string; details?: string; reason: string; target: string }
+        Args: {
+          context?: string
+          details?: string
+          reason: string
+          target: string
+        }
         Returns: undefined
       }
       restart_game: { Args: { session_id: string }; Returns: undefined }

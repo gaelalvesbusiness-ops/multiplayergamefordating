@@ -4,7 +4,9 @@ Milestone 2, Step 3. Written on 14 December 2026, for whoever applies the migrat
 
 This puts Step 3's four migrations on a Supabase project, checks that they worked, and updates the app's database types. A short test with two real accounts follows. Allow about an hour, plus the backup.
 
-**Not applied to the live project yet.** Apply them only once the developer's work has been reviewed and approved, and **first on a separate test project**, as [validating on a test project](test-project-validation.md) describes. Every SQL query below was run first on a throwaway Postgres 17 database set up the way Supabase is, applied by a role that isn't a superuser: see [the testing report](testing-report.md#the-guides-sql).
+**Applied to the live project on 14 December 2026,** by the developer, with your approval, following this guide. The backup was made and restored, and every check below passed: see [the testing report](testing-report.md#on-the-live-project). The guide stays as the record of how it was done, and for any other project.
+
+Apply them only once the developer's work has been reviewed and approved, and **first on a separate test project**, as [validating on a test project](test-project-validation.md) describes. Every SQL query below was run first on a throwaway Postgres 17 database set up the way Supabase is, applied by a role that isn't a superuser: see [the testing report](testing-report.md#the-guides-sql).
 
 **Rehearsed on a test project on 14 December 2026.** Every step below, from 1 to 12, was carried out on a separate Supabase project, `multifulgame-test`, with made-up players and a game in progress. The backup was taken and restored, undoing was rehearsed, and the types were generated. Everything worked as written here except step 12, whose expectation has been corrected. See [the testing report](testing-report.md#on-a-real-supabase-test-project).
 
@@ -481,7 +483,7 @@ Open **Advisors > Security Advisor** and refresh it.
 
 On the test project, it showed three kinds of finding, all expected:
 
-- **"RLS Enabled No Policy"**, an information notice, for up to ten tables: the seven new public ones, the two new private ones (`feature_switches` and `request_counts`), and Step 2's `private.game_action_counts`. That's intended. Row level security is on and players have no rights on them at all, so there's nothing for a rule to allow. Everything goes through the functions.
+- **"RLS Enabled No Policy"**, an information notice, for up to ten tables: the seven new public ones, the two new private ones (`feature_switches` and `request_counts`), and Milestone 1's `private.game_action_counts`. That's intended. Row level security is on and players have no rights on them at all, so there's nothing for a rule to allow. Everything goes through the functions.
 - **"Signed-In Users Can Execute SECURITY DEFINER Function"**, a warning, for each function players call: 28 of them, 14 from before Step 3 and 14 new. That's intended too. These functions are how players reach the tables, and each one checks who's calling and what they may do. None of them can be called by someone logged out, so no warning names `anon`.
 - **"Leaked Password Protection Disabled"**, a warning, if that Authentication setting is off. It isn't from the migrations. [The deployment guide](../../deployment.md) recommends turning it on if your plan includes it.
 
@@ -491,7 +493,7 @@ Warnings that were there before aren't from these migrations.
 
 ## Regenerate the database types
 
-`src/types/database.ts` was edited by hand to match the new migrations. Once they're live, generate it from the project, as in Step 2. In PowerShell, from the project folder:
+`src/types/database.ts` was edited by hand to match the new migrations. Once they're live, generate it from the project, as in Step 2. Done on 14 December 2026, from the live project: only the file's header and one line's wrapping changed. In PowerShell, from the project folder:
 
 ```powershell
 [Console]::OutputEncoding = [Text.Encoding]::UTF8

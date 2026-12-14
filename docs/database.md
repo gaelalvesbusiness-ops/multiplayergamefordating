@@ -215,28 +215,28 @@ Triggers send messages over private Supabase Realtime channels. They only say th
 
 ## Migrations
 
-| File                                 | What it adds                                                                                                   |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `create_profiles`                    | Profiles, made automatically for each account                                                                  |
-| `restrict_profile_reads`             | Players can only see their own                                                                                 |
-| `screen_age_at_sign_up`              | The check that players are 18 or over                                                                          |
-| `add_avatars_and_reserved_usernames` |                                                                                                                |
-| `create_invitations_and_rooms`       |                                                                                                                |
-| `send_live_updates_privately`        | Private Realtime channels                                                                                      |
-| `create_card_game`                   | Games and their rules                                                                                          |
-| `add_cards`                          | The 24 cards                                                                                                   |
-| `show_friends_in_rooms`              | `get_friend`                                                                                                   |
-| `limit_game_actions`                 | The limit on moves                                                                                             |
-| `keep_new_objects_private`           | New tables and functions start out private                                                                     |
-| `delete_accounts`                    | `delete_account`                                                                                               |
-| `limit_profile_edits`                | Profile edits count towards the limit                                                                          |
-| `delete_old_records`                 | The nightly clean-up. Turns on the `pg_cron` extension.                                                        |
-| `translate_cards_to_portuguese`      | The same 24 cards, in Brazilian Portuguese                                                                     |
-| `add_player_preferences`             | Language, country and availability                                                                             |
-| `translate_cards`                    | The cards in English and Spanish                                                                               |
-| `add_eligibility_checks`             | The discovery switch, age checks, suspensions and bans, and their limits. Not applied to the live project yet. |
-| `add_discovery_and_matching`         | Discovery, likes, skips and matches. Not applied to the live project yet.                                      |
-| `add_blocking_and_reports`           | Blocking and reporting. Not applied to the live project yet.                                                   |
-| `restrict_suspended_players`         | Suspended and banned players kept out of invitations and games. Not applied to the live project yet.           |
+| File                                 | What it adds                                                                                                               |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `create_profiles`                    | Profiles, made automatically for each account                                                                              |
+| `restrict_profile_reads`             | Players can only see their own                                                                                             |
+| `screen_age_at_sign_up`              | The check that players are 18 or over                                                                                      |
+| `add_avatars_and_reserved_usernames` |                                                                                                                            |
+| `create_invitations_and_rooms`       |                                                                                                                            |
+| `send_live_updates_privately`        | Private Realtime channels                                                                                                  |
+| `create_card_game`                   | Games and their rules                                                                                                      |
+| `add_cards`                          | The 24 cards                                                                                                               |
+| `show_friends_in_rooms`              | `get_friend`                                                                                                               |
+| `limit_game_actions`                 | The limit on moves                                                                                                         |
+| `keep_new_objects_private`           | New tables and functions start out private                                                                                 |
+| `delete_accounts`                    | `delete_account`                                                                                                           |
+| `limit_profile_edits`                | Profile edits count towards the limit                                                                                      |
+| `delete_old_records`                 | The nightly clean-up. Turns on the `pg_cron` extension.                                                                    |
+| `translate_cards_to_portuguese`      | The same 24 cards, in Brazilian Portuguese                                                                                 |
+| `add_player_preferences`             | Language, country and availability                                                                                         |
+| `translate_cards`                    | The cards in English and Spanish                                                                                           |
+| `add_eligibility_checks`             | The discovery switch, age checks, suspensions and bans, and their limits. Applied to the live project on 14 December 2026. |
+| `add_discovery_and_matching`         | Discovery, likes, skips and matches. Applied to the live project on 14 December 2026.                                      |
+| `add_blocking_and_reports`           | Blocking and reporting. Applied to the live project on 14 December 2026.                                                   |
+| `restrict_suspended_players`         | Suspended and banned players kept out of invitations and games. Applied to the live project on 14 December 2026.           |
 
 Never edit one that has been applied. [The README](../README.md#database-changes) explains how to add one, and [the deployment guide](deployment.md#applying-migrations) how to set up a new project.

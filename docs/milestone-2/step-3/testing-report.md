@@ -1,8 +1,8 @@
 # Testing report
 
-Milestone 2, Step 3. 14 December 2026, updated the same day after the review, after the final review (see [the final correction](#the-final-correction)), and after the migrations were validated on a separate Supabase test project (see [on a real Supabase test project](#on-a-real-supabase-test-project)).
+Milestone 2, Step 3. 14 December 2026, updated the same day after the review, after the final review (see [the final correction](#the-final-correction)), after the migrations were validated on a separate Supabase test project (see [on a real Supabase test project](#on-a-real-supabase-test-project)), and after they were applied to the live project (see [on the live project](#on-the-live-project)).
 
-Until the test-project validation, everything here ran on one Windows computer, with Node 26.13.1 and Chrome 159, using the production build. The browser tests used a stand-in for Supabase, which runs the project's own migrations on Postgres, in memory, and answers the app's requests the way Supabase's API, login and live updates do. The concurrency and security tests used a throwaway Postgres 17 server on the same computer, with Supabase's roles, deleted afterwards. The test-project validation then ran against a real Supabase project made only for testing. **Nothing touched the live Supabase project.** Every player was made up. No real accounts were made, no emails were sent, and no real player's data was read or changed.
+Until the test-project validation, everything here ran on one Windows computer, with Node 26.13.1 and Chrome 159, using the production build. The browser tests used a stand-in for Supabase, which runs the project's own migrations on Postgres, in memory, and answers the app's requests the way Supabase's API, login and live updates do. The concurrency and security tests used a throwaway Postgres 17 server on the same computer, with Supabase's roles, deleted afterwards. The test-project validation then ran against a real Supabase project made only for testing. **Until the migrations were applied, nothing touched the live Supabase project**, and applying them changed no player's data: see [on the live project](#on-the-live-project). Every player in the tests was made up. No real accounts were made, no emails were sent, and no real player's data was read or changed.
 
 ## Where things stand
 
@@ -10,7 +10,7 @@ Until the test-project validation, everything here ran on one Windows computer, 
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Tested locally**                         | Discovery, opting in, filters, the random pick, liking and skipping three ways, matching, the pop-up, live updates, the Matches screens, removing, blocking, reporting, the Safety lists, moderation, suspensions in games, the switch. By keyboard alone. Requests at the same instant, on a real Postgres server. In all three languages, at phone, tablet and desktop sizes. Milestone 1 and Step 2, again.                                      |
 | **Tested on a real Supabase test project** | The 17 earlier migrations, then the four Step 3 ones, applied with the CLI exactly as the [apply guide](applying-migrations.md) says, with a backup and a real restore. Every check in the guide, undoing Step 3, the generated types, and the Security Advisor. The app, with discovery off and then on, through Supabase's own API, login and Realtime, with six made-up players in three languages. [Details](#on-a-real-supabase-test-project). |
-| **Tested on the live project**             | Nothing. The migrations haven't been applied. The [apply guide](applying-migrations.md) has the checks to run there.                                                                                                                                                                                                                                                                                                                                |
+| **Tested on the live project**             | The four migrations were applied on 14 December 2026, after a backup that was restored and checked. Every database check in the [apply guide](applying-migrations.md) passed there, and every existing row was unchanged. The app hasn't been used against it yet: [the two-account test](applying-migrations.md#test-it-with-two-accounts) is still to do. [Details](#on-the-live-project).                                                        |
 | **Tested on devices**                      | Nothing. No phone or tablet, and neither native app. Sizes were simulated in desktop Chrome, with touch dragging simulated by the mouse.                                                                                                                                                                                                                                                                                                            |
 | **Not tested**                             | [Listed below](#not-tested)                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
@@ -33,6 +33,41 @@ Until the test-project validation, everything here ran on one Windows computer, 
 | [On a real Supabase test project](#on-a-real-supabase-test-project) | The apply guide, the backup and a restore, undoing Step 3, the generated types, the Security Advisor, and the app with discovery off and on, through Supabase's own API, login and Realtime                                                                                        | 234, reruns included | None in the app: [see there](#the-checks-that-failed) |
 
 All of them were run on the final code and build, after the final correction. Only `npm run check` and `npm test` are part of the project. The rest are scripts written for this report, kept outside it. `npm run check`, `npm test` and `npm run build` were run again after the test-project validation: all passed, 147 of 147 tests.
+
+## On the live project
+
+14 December 2026, from 12:07 to 12:20 UTC, after your approval. Only the database changed: no web or mobile build was deployed, no setting was changed, and discovery stays off.
+
+**Before applying.**
+
+- **The target.** `.env.local`, this folder's link and the account's project list all named the live project, and the test project's ID is different. Every command went through a script that checked this before each call, and allowed only the commands this needed.
+- **The history.** 17 migrations, the same as this folder's first 17, with the four Step 3 ones only here. The SQL recorded for those 17 is identical to the files, and to what the test project recorded. The four Step 3 files are identical to those applied on the test project, and unchanged since the checkpoint commit.
+- **A quiet moment.** No game, room or invitation was open, nobody was using the API, and the last login was 15 hours earlier. This was checked again just before applying.
+- **The counts** (step 1): 2 accounts, 2 profiles, 2 public profiles, 2 with usernames, 1 invitation, 1 room, 1 game and 24 cards. Also a snapshot of every object in the app's schemas, and a fingerprint of every row of 9 tables, accounts included.
+- **The backup.** `pg_dump` 17.12, through the Session pooler, with the CLI's temporary login, so no password was needed. It took 25 seconds, and has 182 entries (87 KB), with data for all 7 of the app's tables. It was **restored** into a throwaway Postgres 17 on this computer. The only error was the expected "schema public already exists". All 7 tables came back identical, row for row, with the same numbers of functions, rules, constraints and indexes. The throwaway copy was deleted. The backup and the snapshots are in `Documents\multifulgame-backups`, outside the project, readable only by this computer's account.
+- **The dry run** listed exactly the four, in order.
+
+**Applying:** `db push`, in 7.7 seconds, with no errors.
+
+**After applying.**
+
+| Check                     | Result                                                                                                                                                                                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| History                   | 21 in both columns, and a second dry run had nothing to apply. The SQL recorded for all 21 is identical to the files.                                                                                                                                                                      |
+| Checklist (step 9)        | 18 of 18 rows true.                                                                                                                                                                                                                                                                        |
+| Nothing lost (step 10)    | The same counts. Every row of the 9 tables is identical, accounts included. No existing column, right, rule, index or constraint changed or went. Added: 9 tables, 66 columns, 29 functions, 55 constraints, 23 indexes and 3 triggers. Replaced: exactly the 7 functions the guide lists. |
+| Who can do what (step 11) | "Finished: 38 passed, 0 failed. Nothing was saved." Afterwards, everything was identical to before it ran.                                                                                                                                                                                 |
+| Discovery                 | Off. No age check, suspension, report, block, like, match or discovery setting recorded, and nobody discoverable.                                                                                                                                                                          |
+| Security Advisor          | Exactly as on the test project: 39 findings, of the three expected kinds (below).                                                                                                                                                                                                          |
+| Types                     | Generated from the live project. Only the file's two temporary header lines and one line's wrapping changed. `npm run check`, `npm test` (147 of 147) and `npm run build` passed.                                                                                                          |
+
+**The Security Advisor, finding by finding.**
+
+- **"RLS Enabled No Policy", 10 notices.** These cover the 9 new tables and Milestone 1's `private.game_action_counts`. Nobody has rights on them, so there's nothing for a rule to allow.
+- **"Signed-In Users Can Execute SECURITY DEFINER Function", 28 warnings.** 14 of these functions are from before Step 3: `accept_invitation`, `cancel_invitation`, `check_invitation`, `close_room`, `complete_turn`, `create_invitation`, `decline_invitation`, `delete_account`, `draw_card`, `finish_game`, `get_friend`, `restart_game`, `set_ready` and `update_public_profile`. The other 14 are the new ones. Players reach the tables only through them, and each one checks who's calling. None can be called by someone logged out.
+- **"Leaked Password Protection Disabled", 1 warning.** An Authentication setting. It wasn't changed, as you asked.
+
+**Unexpected:** minutes after the PostgreSQL tools for the backup were extracted on the developer's computer, something deleted most of them. A fresh copy worked, and the backup was made and restored with it. The cause is unresolved: see [known limitations](known-limitations.md#technical). What's still to test, and what stays restricted on the live project, is listed there too, under [after the live migration](known-limitations.md#after-the-live-migration).
 
 ## On a real Supabase test project
 
@@ -69,7 +104,7 @@ All of them were run on the final code and build, after the final correction. On
 
 **Step 12, the Security Advisor.** It was read with `supabase db advisors`, which runs the same checks as the dashboard. It gave 39 findings, none showing a problem in the migrations:
 
-- **10 notices, "RLS Enabled No Policy".** They cover the 7 new public tables, the 2 new private ones (`feature_switches` and `request_counts`) and Step 2's `private.game_action_counts`. This is intended: nobody has rights on these tables, so there's nothing for a rule to allow.
+- **10 notices, "RLS Enabled No Policy".** They cover the 7 new public tables, the 2 new private ones (`feature_switches` and `request_counts`) and Milestone 1's `private.game_action_counts`. This is intended: nobody has rights on these tables, so there's nothing for a rule to allow.
 - **28 warnings, "Signed-In Users Can Execute SECURITY DEFINER Function".** They cover every function players call: 14 from before Step 3 and the 14 new ones. This is intended too. Players reach these tables only through those functions, which check who's calling and what they may do. Logged-out visitors can call none of them, which is why no such warning names `anon`.
 - **1 warning, "Leaked Password Protection Disabled".** This is an Authentication setting, not something the migrations did. [The deployment guide](../../deployment.md) recommends turning it on if the plan includes it.
 
@@ -454,7 +489,8 @@ Part 4's screenshots of the test project before Step 3 were lost when this compu
 
 ## Not tested
 
-- **Anything on the live project.** The migrations, their checks and the two-account test are all waiting for approval to apply. They passed on [the test project](#on-a-real-supabase-test-project).
+- **The app on the live project.** The migrations and every database check passed there ([on the live project](#on-the-live-project)), but nobody has used the app against it since. That needs [the two-account test](applying-migrations.md#test-it-with-two-accounts) with your own accounts, which also tries live updates through its Realtime server.
+- **An older build against the migrated database.** The web app hasn't been deployed, but an earlier Android build may be installed. No existing right was removed, the replaced functions kept their names, arguments and results, and the app names the columns it reads, so it should keep working. It wasn't tried.
 - **Most of the concurrency and security tests on Supabase.** The 12 concurrency checks and the 83-check security review ran on Postgres 17 with Supabase's roles, on this computer. On the test project, only likes were sent at the same instant (three pairs), alongside the guide's 38-check access test and the API checks above.
 - **Real phones and tablets, and the native apps.** Dragging was tested with a mouse, not a finger.
 - **Firefox and Safari.** This step used Chrome only.
