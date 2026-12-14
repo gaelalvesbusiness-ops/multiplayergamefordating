@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Multiplayergame for dating</string>
+    <string name="title_activity_main">Multiplayergame for dating</string>
+    <string name="package_name">com.multiplayergamefordating.app</string>
+    <string name="custom_url_scheme">com.multiplayergamefordating.app</string>
+</resources>

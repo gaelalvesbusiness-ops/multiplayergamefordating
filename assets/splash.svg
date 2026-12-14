@@ -1,0 +1,73 @@
+<!-- Start-up screen: the logo glowing on the app's ruby background. Phones crop the edges, so keep everything near the middle. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
+  <defs>
+    <radialGradient id="sky" cx=".5" cy=".48" r=".5">
+      <stop offset="0" stop-color="#b0124f" />
+      <stop offset=".42" stop-color="#5a1034" />
+      <stop offset="1" stop-color="#2a0616" />
+    </radialGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ff4f79" stop-opacity=".7" />
+      <stop offset="1" stop-color="#ff4f79" stop-opacity="0" />
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="60" />
+    </filter>
+  </defs>
+  <rect width="2732" height="2732" fill="url(#sky)" />
+  <circle cx="1366" cy="1366" r="620" fill="url(#halo)" />
+  <path transform="translate(936 1036) scale(2.6666666666666665) translate(-12 -12)" d="M12 0C13 7 17 11 24 12 17 13 13 17 12 24 11 17 7 13 0 12 7 11 11 7 12 0Z" fill="#ffd38a" fill-opacity="0.95" />
+  <path transform="translate(1766 966) scale(1.8333333333333333) translate(-12 -12)" d="M12 0C13 7 17 11 24 12 17 13 13 17 12 24 11 17 7 13 0 12 7 11 11 7 12 0Z" fill="#ffd38a" fill-opacity="0.8" />
+  <path transform="translate(1836 1616) scale(2.3333333333333335) translate(-12 -12)" d="M12 0C13 7 17 11 24 12 17 13 13 17 12 24 11 17 7 13 0 12 7 11 11 7 12 0Z" fill="#ffd38a" fill-opacity="0.9" />
+  <path transform="translate(1006 1746) scale(1.5833333333333333) translate(-12 -12)" d="M12 0C13 7 17 11 24 12 17 13 13 17 12 24 11 17 7 13 0 12 7 11 11 7 12 0Z" fill="#ffd38a" fill-opacity="0.7" />
+  <path transform="translate(1456 846) scale(1.25) translate(-12 -12)" d="M12 0C13 7 17 11 24 12 17 13 13 17 12 24 11 17 7 13 0 12 7 11 11 7 12 0Z" fill="#ffd38a" fill-opacity="0.6" />
+  <path transform="translate(826 1406) rotate(-14) scale(2.3333333333333335) translate(-12 -12)" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="#ff4f79" fill-opacity="0.55" />
+  <path transform="translate(1926 1276) rotate(12) scale(1.8333333333333333) translate(-12 -12)" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="#ff4f79" fill-opacity="0.5" />
+  <path transform="translate(1546 1886) rotate(8) scale(1.5) translate(-12 -12)" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="#ff4f79" fill-opacity="0.4" />
+  <rect x="1086" y="1126" width="560" height="560" rx="140" fill="#f01450" fill-opacity=".75" filter="url(#glow)" />
+  <svg x="1086" y="1086" width="560" height="560" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4f79" />
+      <stop offset=".5" stop-color="#e0004a" />
+      <stop offset="1" stop-color="#b0124f" />
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".38" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="venus" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#ffe0e8" />
+    </linearGradient>
+    <linearGradient id="mars" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffc46b" />
+      <stop offset="1" stop-color="#ffe9bf" />
+    </linearGradient>
+    <clipPath id="nearA"><circle cx="34.8" cy="35.8" r="5.6" /></clipPath>
+    <clipPath id="nearB"><circle cx="27.2" cy="24.2" r="5.6" /></clipPath>
+    <!-- Where Mars passes over Venus, a gap is cut in Venus, and the other way round. -->
+    <mask id="venusGap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff" />
+      <circle cx="37" cy="26" r="10" fill="none" stroke="#000" stroke-width="9" clip-path="url(#nearA)" />
+    </mask>
+    <mask id="marsGap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff" />
+      <circle cx="25" cy="34" r="10" fill="none" stroke="#000" stroke-width="9" clip-path="url(#nearB)" />
+    </mask>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#tile)" />
+  <path d="M0 16A16 16 0 0 1 16 0h32a16 16 0 0 1 16 16v14H0Z" fill="url(#shine)" />
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5" />
+  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="url(#mars)" mask="url(#marsGap)">
+      <circle cx="37" cy="26" r="10" />
+      <path d="M44.1 18.9 52 11M44 11h8v8" />
+    </g>
+    <g stroke="url(#venus)" mask="url(#venusGap)">
+      <circle cx="25" cy="34" r="10" />
+      <path d="M25 44v12M19 51h12" />
+    </g>
+  </g>
+</svg>
+</svg>

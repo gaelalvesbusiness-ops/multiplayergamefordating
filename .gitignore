@@ -1,0 +1,40 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+*.local
+*.tsbuildinfo
+
+# Environment variables: only the example file is committed
+.env
+.env.*
+!.env.example
+
+# Signing keys, wherever they end up: Android (also in android/.gitignore) and Apple
+*.jks
+*.keystore
+keystore.properties
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+
+# Database backups: they hold players' personal data. Keep them outside the folder anyway.
+*.dump
+*.backup
+backups/
+
+# Supabase CLI working files
+supabase/.temp
+supabase/.branches
+
+# Logs
+*.log
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db

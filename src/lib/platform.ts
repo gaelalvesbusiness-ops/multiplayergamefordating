@@ -1,0 +1,28 @@
+import { Capacitor } from '@capacitor/core'
+import { APP_LINK_START } from '@/lib/appLink'
+
+/** Whether this is the Android or iOS app, rather than a web browser. */
+export const isNativeApp = Capacitor.isNativePlatform()
+
+/** Sent when the player comes back to the native app. useAutoRefresh listens for it. */
+export const APP_RESUMED_EVENT = 'app-resumed'
+
+/**
+ * Where an email link should bring the player back to: this site on the web,
+ * and the app itself in the Android and iOS apps.
+ */
+export function returnLink(path: string): string {
+  return (isNativeApp ? APP_LINK_START : window.location.origin) + path
+}
+
+/**
+ * A link to give to someone else, who may not have the app. The native apps
+ * have no web address of their own, so they use the web app's, if
+ * VITE_PUBLIC_APP_URL says where it is. Without it, the link only works for
+ * someone who has the app installed.
+ */
+export function shareableLink(path: string): string {
+  if (!isNativeApp) return window.location.origin + path
+  const site = import.meta.env.VITE_PUBLIC_APP_URL?.trim().replace(/\/+$/, '')
+  return (site || APP_LINK_START) + path
+}

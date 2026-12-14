@@ -1,0 +1,166 @@
+// What players can see and change, whatever their app asks for.
+import assert from 'node:assert/strict'
+import { after, test } from 'node:test'
+import { createDatabase } from './database.ts'
+
+const db = await createDatabase()
+after(() => db.close())
+
+const TABLES = [
+  'age_verifications',
+  'discovery_actions',
+  'discovery_preferences',
+  'game_cards',
+  'game_invitations',
+  'game_rooms',
+  'game_sessions',
+  'matches',
+  'moderation_actions',
+  'player_blocks',
+  'player_reports',
+  'profiles',
+  'public_profiles',
+]
+const DENIED = /permission denied/
+
+test('every table has row level security', async () => {
+  const tables = await db.owner(
+    `select relname, relrowsecurity from pg_class
+     where relnamespace = 'public'::regnamespace and relkind = 'r' order by relname`,
+  )
+  assert.deepEqual(
+    tables,
+    TABLES.map((relname) => ({ relname, relrowsecurity: true })),
+  )
+})
+
+test('nobody who is logged out can read or change a table', async () => {
+  for (const table of TABLES) {
+    await assert.rejects(db.as(null, `select id from ${table}`), DENIED)
+    await assert.rejects(db.as(null, `insert into ${table} (id) values (default)`), DENIED)
+    await assert.rejects(db.as(null, `delete from ${table}`), DENIED)
+  }
+})
+
+test('players can only add, change or remove the things their app needs to', async () => {
+  const player = await db.addPlayer()
+  for (const table of TABLES) {
+    await assert.rejects(db.as(player, `insert into ${table} (id) values (default)`), DENIED)
+    await assert.rejects(db.as(player, `update ${table} set id = id`), DENIED)
+    await assert.rejects(db.as(player, `delete from ${table}`), DENIED)
+    await assert.rejects(db.as(player, `truncate ${table}`), DENIED)
+  }
+})
+
+test('every function players can run needs a login, and has a fixed search path', async () => {
+  const functions = await db.owner<{ name: string; anyone: boolean; fixed: boolean }>(
+    `select oid::regprocedure::text as name, has_function_privilege('anon', oid, 'execute') as anyone,
+       coalesce('search_path=""' = any (proconfig), false) as fixed
+     from pg_proc where pronamespace = 'public'::regnamespace`,
+  )
+  // 14 from Milestone 1 and Step 2, and 14 for discovery, matching, blocking and reporting.
+  assert.equal(functions.length, 28)
+  for (const { name, anyone, fixed } of functions) {
+    assert.equal(anyone, false, name)
+    assert.equal(fixed, true, name)
+  }
+})
+
+test('players cannot run the functions behind the scenes', async () => {
+  const player = await db.addPlayer()
+  await assert.rejects(db.as(player, 'select private.delete_old_records()'), DENIED)
+  await assert.rejects(db.as(player, 'select * from private.game_action_counts'), DENIED)
+  await assert.rejects(db.as(player, 'select * from private.request_counts'), DENIED)
+  await assert.rejects(db.as(player, 'select * from private.feature_switches'), DENIED)
+  await assert.rejects(db.as(player, `update private.feature_switches set enabled = true`), DENIED)
+  await assert.rejects(db.as(player, 'select private.find_candidates($1)', [player]), DENIED)
+  await assert.rejects(db.as(player, 'select private.is_verified_adult($1)', [player]), DENIED)
+})
+
+test('a table or function that a migration adds starts out private', async () => {
+  await db.owner('create table new_table (id int)')
+  await db.owner(`create function new_function() returns int language sql as 'select 1'`)
+  const player = await db.addPlayer()
+  for (const someone of [player, null]) {
+    await assert.rejects(db.as(someone, 'select * from new_table'), DENIED)
+    await assert.rejects(db.as(someone, 'truncate new_table'), DENIED)
+    await assert.rejects(db.as(someone, 'select new_function()'), DENIED)
+  }
+  await db.owner('drop table new_table')
+  await db.owner('drop function new_function()')
+})
+
+test('players can only see and edit their own profile', async () => {
+  const [me, someone] = [await db.addPlayer('Ada'), await db.addPlayer('Grace')]
+  assert.deepEqual(await db.as(me, 'select id, username from profiles'), [
+    { id: me, username: 'Ada' },
+  ])
+
+  await db.as(me, `update profiles set avatar_id = 'luna'`)
+  const profiles = await db.owner('select id, avatar_id from profiles where id in ($1, $2)', [
+    me,
+    someone,
+  ])
+  assert.equal(profiles.find(({ id }) => id === me)?.avatar_id, 'luna')
+  assert.equal(profiles.find(({ id }) => id === someone)?.avatar_id, 'koa')
+})
+
+test('usernames are unique, and some are reserved', async () => {
+  await db.addPlayer('Taken')
+  const player = await db.addPlayer()
+  const rename = (username: string) =>
+    db.as(player, 'update profiles set username = $1', [username])
+
+  await assert.rejects(rename('tAKEN'), /profiles_username_key/)
+  await assert.rejects(rename('Admin_1'), /violates check constraint/)
+  await assert.rejects(rename('a b'), /violates check constraint/)
+  await rename('Free_1')
+})
+
+test('friends can see each other in an open room, and nobody else can', async () => {
+  const [one, two, stranger] = [
+    await db.addPlayer('One'),
+    await db.addPlayer('Two'),
+    await db.addPlayer(),
+  ]
+  const room = await db.openRoom(one, two)
+  const friend = (player: string) => db.as(player, 'select * from get_friend($1)', [room])
+
+  assert.deepEqual(await friend(one), [{ username: 'Two', avatar_id: 'koa' }])
+  assert.deepEqual(await friend(two), [{ username: 'One', avatar_id: 'koa' }])
+  assert.deepEqual(await friend(stranger), [])
+
+  await db.closeRoom(one, room)
+  assert.deepEqual(await friend(one), [])
+})
+
+test('players can only listen to their own live updates', async () => {
+  const [one, two, stranger] = [await db.addPlayer(), await db.addPlayer(), await db.addPlayer()]
+  const room = await db.openRoom(one, two)
+  const canListen = async (player: string | null, topic: string) =>
+    (await db.as(player, 'select 1 from realtime.messages limit 1', [], { topic })).length > 0
+  const canSend = (player: string, extension: string) =>
+    db
+      .as(player, 'insert into realtime.messages (extension) values ($1)', [extension], {
+        topic: `room:${room}`,
+      })
+      .then(
+        () => true,
+        () => false,
+      )
+
+  assert.equal(await canListen(one, `room:${room}`), true)
+  assert.equal(await canListen(two, `room:${room}`), true)
+  assert.equal(await canListen(stranger, `room:${room}`), false)
+  assert.equal(await canListen(null, `room:${room}`), false)
+  assert.equal(await canListen(one, `player:${one}`), true)
+  assert.equal(await canListen(two, `player:${one}`), false)
+
+  // They can show that they're there, but they can't send messages.
+  assert.equal(await canSend(one, 'presence'), true)
+  assert.equal(await canSend(one, 'broadcast'), false)
+  assert.equal(await canSend(stranger, 'presence'), false)
+
+  await db.closeRoom(one, room)
+  assert.equal(await canListen(one, `room:${room}`), false)
+})

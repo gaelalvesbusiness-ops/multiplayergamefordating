@@ -1,0 +1,250 @@
+import { PGlite } from '@electric-sql/pglite'
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
+import { randomUUID } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
+
+const MIGRATIONS = new URL('../supabase/migrations/', import.meta.url)
+
+/** The parts of Supabase that the migrations rely on, with the permissions it gives by default. */
+const SUPABASE = `
+  create role anon;
+  create role authenticated;
+  create role service_role bypassrls;
+
+  create schema auth;
+  create schema cron;
+  create schema extensions;
+  create schema realtime;
+  grant usage on schema auth, public, realtime to anon, authenticated;
+  alter default privileges in schema public
+    grant truncate, references, trigger on tables to anon, authenticated;
+
+  create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+  create table auth.identities (
+    user_id uuid references auth.users on delete cascade,
+    identity_data jsonb
+  );
+  create function auth.jwt() returns jsonb language sql stable as
+    $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
+  create function auth.uid() returns uuid language sql stable as
+    $$ select (auth.jwt() ->> 'sub')::uuid $$;
+
+  create function cron.schedule(name text, schedule text, command text)
+    returns bigint language sql as $$ select 1::bigint $$;
+
+  create table realtime.messages (
+    topic text, extension text, payload jsonb, private boolean, event text
+  );
+  alter table realtime.messages enable row level security;
+  grant select, insert on realtime.messages to anon, authenticated;
+  create function realtime.topic() returns text language sql stable as
+    $$ select current_setting('realtime.topic', true) $$;
+  create function realtime.send(payload jsonb, event text, topic text, private boolean)
+    returns void language sql as
+    $$ insert into realtime.messages values (topic, 'broadcast', payload, private, event) $$;
+  create publication supabase_realtime;
+`
+
+type Row = Record<string, unknown>
+
+export interface Game extends Row {
+  id: string
+  status: string
+  current_player_id: string | null
+  current_card_id: string | null
+  drawn_card_ids: string[]
+  completed_turns: number
+}
+
+/**
+ * Starts an empty copy of the database in memory, and applies every migration to it. With
+ * `before`, it stops at the migration whose name starts with that, so a test can set up data the
+ * way it was and then call `migrate()` to apply the rest.
+ */
+export async function createDatabase({ before }: { before?: string } = {}) {
+  const db = new PGlite({ extensions: { pgcrypto } })
+  await db.exec(SUPABASE)
+
+  const pending = readdirSync(MIGRATIONS).sort()
+  if (before && !pending.some((name) => name.startsWith(before))) {
+    throw new Error(`There's no migration called ${before}.`)
+  }
+
+  /** Applies the migrations that haven't been, up to `until` if it's given. */
+  async function migrate(until?: string) {
+    while (pending.length > 0 && !(until && pending[0].startsWith(until))) {
+      const name = pending.shift() ?? ''
+      const sql = readFileSync(new URL(name, MIGRATIONS), 'utf8')
+      // PGlite doesn't have this extension, so SUPABASE stands in for the part that's used.
+      await db.exec(sql.replace(/^create extension .* pg_cron .*$/m, ''))
+    }
+  }
+
+  await migrate(before)
+
+  /** Runs SQL as the database's owner, who can do anything. */
+  async function owner<T = Row>(sql: string, values: unknown[] = []): Promise<T[]> {
+    return (await db.query<T>(sql, values)).rows
+  }
+
+  /** Runs SQL the way the API does for a player, or for someone who's logged out if it's null. */
+  function as<T = Row>(
+    player: string | null,
+    sql: string,
+    values: unknown[] = [],
+    { token = {}, topic = '' }: { token?: object; topic?: string } = {},
+  ): Promise<T[]> {
+    return db.transaction(async (tx) => {
+      await tx.query(
+        `select set_config('request.jwt.claims', $1, true), set_config('realtime.topic', $2, true)`,
+        [player ? JSON.stringify({ sub: player, ...token }) : '', topic],
+      )
+      await tx.exec(`set local role ${player ? 'authenticated' : 'anon'}`)
+      return (await tx.query<T>(sql, values)).rows
+    })
+  }
+
+  /** Runs SQL with the secret key (service_role), as a trusted server-side service would. */
+  function asService<T = Row>(sql: string, values: unknown[] = []): Promise<T[]> {
+    return db.transaction(async (tx) => {
+      await tx.exec('set local role service_role')
+      return (await tx.query<T>(sql, values)).rows
+    })
+  }
+
+  async function register(details: object): Promise<string> {
+    const id = randomUUID()
+    await owner('insert into auth.users (id, raw_user_meta_data) values ($1, $2)', [id, details])
+    return id
+  }
+
+  let players = 0
+
+  /** Adds a player with a finished profile. Returns their id. */
+  async function addPlayer(username = `Player_${++players}`): Promise<string> {
+    const id = await register({ date_of_birth: '1990-01-01', age_confirmed: true })
+    await owner(`update profiles set username = $2, avatar_id = 'koa' where id = $1`, [
+      id,
+      username,
+    ])
+    return id
+  }
+
+  async function invite(player: string) {
+    const [invitation] = await as<{ id: string; token: string }>(
+      player,
+      'select * from create_invitation()',
+    )
+    return invitation
+  }
+
+  async function accept(player: string, token: string): Promise<string> {
+    const [room] = await as<{ id: string }>(player, 'select accept_invitation($1) as id', [token])
+    return room.id
+  }
+
+  /** Opens a room between two players. Returns its id. */
+  async function openRoom(inviter: string, friend: string): Promise<string> {
+    return accept(friend, (await invite(inviter)).token)
+  }
+
+  const ready = (player: string, room: string, isReady = true) =>
+    as(player, 'select set_ready($1, $2)', [room, isReady])
+
+  /** Opens a room between two players, and starts a game in it. */
+  async function startGame(inviter: string, friend: string) {
+    const room = await openRoom(inviter, friend)
+    await ready(inviter, room)
+    await ready(friend, room)
+    return { room, game: await latestGame(room) }
+  }
+
+  /** Switches discovery on or off for everyone, as the project's owner would. */
+  async function openDiscovery(open = true) {
+    await owner(`update private.feature_switches set enabled = $1 where name = 'discovery'`, [open])
+  }
+
+  let checks = 0
+
+  /** Records an age check's outcome, as the trusted verification service would. */
+  async function recordAgeCheck(
+    player: string,
+    outcome = 'passed',
+    { checkedAt, validUntil }: { checkedAt?: string; validUntil?: string } = {},
+  ) {
+    await asService(
+      `insert into age_verifications
+         (user_id, provider, provider_reference, method, outcome, checked_at, valid_until)
+       values ($1, 'test-provider', $2, 'facial_estimation', $3, coalesce($4, now()), $5)`,
+      [player, `check-${++checks}`, outcome, checkedAt ?? null, validUntil ?? null],
+    )
+  }
+
+  const updateDiscovery = (player: string, changes: object) =>
+    as(player, 'select * from update_discovery_settings($1::jsonb)', [JSON.stringify(changes)])
+
+  interface MemberOptions {
+    languages?: string[]
+    country?: string
+    showCountry?: boolean
+    showOnline?: boolean
+    verified?: boolean
+    discoverable?: boolean
+  }
+
+  /** Adds a verified adult who has chosen to appear in discovery. Returns their id. */
+  async function addMember(username?: string, options: MemberOptions = {}): Promise<string> {
+    const { languages = ['pt'], verified = true, discoverable = true } = options
+    const player = await addPlayer(username)
+    if (verified) await recordAgeCheck(player)
+    await updateDiscovery(player, {
+      languages,
+      discoverable,
+      show_online: options.showOnline ?? false,
+    })
+    if (options.country) {
+      await as(player, 'select update_public_profile($1::jsonb)', [
+        JSON.stringify({
+          country_code: options.country,
+          show_country: options.showCountry ?? false,
+        }),
+      ])
+    }
+    return player
+  }
+
+  async function latestGame(room: string): Promise<Game> {
+    const [game] = await owner<Game>(
+      'select * from game_sessions where room_id = $1 order by created_at desc limit 1',
+      [room],
+    )
+    return game
+  }
+
+  return {
+    migrate: () => migrate(),
+    owner,
+    as,
+    asService,
+    register,
+    addPlayer,
+    openDiscovery,
+    recordAgeCheck,
+    updateDiscovery,
+    addMember,
+    invite,
+    accept,
+    openRoom,
+    startGame,
+    latestGame,
+    ready,
+    draw: (player: string, game: string, turn: number) =>
+      as(player, 'select draw_card($1, $2)', [game, turn]),
+    complete: (player: string, game: string, turn: number) =>
+      as(player, 'select complete_turn($1, $2)', [game, turn]),
+    finish: (player: string, game: string) => as(player, 'select finish_game($1)', [game]),
+    restart: (player: string, game: string) => as(player, 'select restart_game($1)', [game]),
+    closeRoom: (player: string, room: string) => as(player, 'select close_room($1)', [room]),
+    close: () => db.close(),
+  }
+}

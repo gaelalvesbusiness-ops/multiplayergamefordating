@@ -1,0 +1,7 @@
+# For Netlify. In public, so that it's there even if only the dist folder is uploaded.
+
+# A built file that no longer exists is missing, rather than a screen.
+/assets/*  /index.html  404
+
+# Every other address is a screen, and the app works out which.
+/*  /index.html  200

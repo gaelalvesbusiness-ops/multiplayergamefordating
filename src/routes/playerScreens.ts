@@ -1,0 +1,12 @@
+// Screens for playing. They're downloaded together: see screens.ts.
+export { DiscoverPage } from '@/pages/DiscoverPage'
+export { FriendsPage } from '@/pages/FriendsPage'
+export { InvitationsPage } from '@/pages/InvitationsPage'
+export { InvitePage } from '@/pages/InvitePage'
+export { MatchesPage } from '@/pages/MatchesPage'
+export { MatchPage } from '@/pages/MatchPage'
+export { PlayPage } from '@/pages/PlayPage'
+export { ProfilePage } from '@/pages/ProfilePage'
+export { RoomPage } from '@/pages/RoomPage'
+export { StartPage } from '@/pages/StartPage'
+export { RequireProfile } from './RequireProfile'

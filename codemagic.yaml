@@ -1,0 +1,81 @@
+# Builds the iOS app on a Mac in the cloud, at Codemagic, and uploads it to App Store Connect for
+# TestFlight, so the iPhone app can be tested without owning a Mac. Builds only start when someone
+# presses Start new build.
+#
+# The one-time setup, in Apple's and Codemagic's websites, is in docs/native-apps.md, under
+# "Build the iOS app in the cloud". Nothing secret is written here: the App Store Connect key and
+# the settings live in Codemagic, under the integration and the environment groups named below.
+workflows:
+  ios-testflight:
+    name: iOS to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      # The name given to the App Store Connect API key in Codemagic, under Team integrations >
+      # Developer Portal. It has to match exactly.
+      app_store_connect: multiplayergame
+    environment:
+      groups:
+        # VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, the same values as in .env.local, and
+        # optionally VITE_PUBLIC_APP_URL. Never a secret or service_role key: the build refuses one.
+        - supabase
+        # APP_STORE_APPLE_ID: the app's Apple ID, a number shown in App Store Connect under
+        # App Information.
+        - app_store
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.multiplayergamefordating.app
+      xcode: latest
+      # Capacitor's command-line tool needs Node.js 24 or newer. This is the version Codemagic's
+      # Macs come with.
+      node: 26.13.0
+    scripts:
+      - name: Check the settings
+        script: |
+          missing=0
+          need() {
+            if [ -z "$2" ]; then
+              echo "$1 isn't set. Add it to its environment group in Codemagic."
+              missing=1
+            fi
+          }
+          need VITE_SUPABASE_URL "$VITE_SUPABASE_URL"
+          need VITE_SUPABASE_PUBLISHABLE_KEY "$VITE_SUPABASE_PUBLISHABLE_KEY"
+          need APP_STORE_APPLE_ID "$APP_STORE_APPLE_ID"
+          exit $missing
+      - name: Install packages
+        script: npm ci
+      - name: Run the tests
+        script: npm test
+      - name: Build the web app and copy it into the iOS project
+        script: |
+          npm run build
+          npx cap sync ios
+      - name: Set up signing
+        # Named outright, so the Xcode projects inside node_modules are left alone.
+        script: xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Give the build the next number
+        script: |
+          # TestFlight refuses a build number it has already had. The first time, there's no
+          # build to find, so this starts at 1.
+          latest=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || true)
+          case "$latest" in '' | *[!0-9]*) latest=0 ;; esac
+          next=$((latest + 1))
+          # Info.plist takes its build number from this setting.
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $next;/" ios/App/App.xcodeproj/project.pbxproj
+          echo "Build number $next"
+      - name: Build the app
+        script: |
+          cd ios/App
+          xcode-project build-ipa --project App.xcodeproj --scheme App
+    artifacts:
+      - ios/App/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      # Uploads the build to App Store Connect, where it appears in TestFlight. That's all the
+      # internal testers group needs. Testers outside the team would need Apple's beta review:
+      # submit_to_testflight: true, with beta_groups. Nothing is ever sent to the App Store.
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false

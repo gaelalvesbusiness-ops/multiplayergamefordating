@@ -1,0 +1,21 @@
+<!-- Back layer of the Android adaptive icon: glossy ruby. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4f79" />
+      <stop offset=".5" stop-color="#e0004a" />
+      <stop offset="1" stop-color="#b0124f" />
+    </linearGradient>
+    <radialGradient id="shine" cx=".3" cy=".18" r=".8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".34" />
+      <stop offset=".6" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="heart" cx=".5" cy=".52" r=".42">
+      <stop offset="0" stop-color="#ffd38a" stop-opacity=".28" />
+      <stop offset="1" stop-color="#ffd38a" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#tile)" />
+  <rect width="1024" height="1024" fill="url(#heart)" />
+  <rect width="1024" height="1024" fill="url(#shine)" />
+</svg>

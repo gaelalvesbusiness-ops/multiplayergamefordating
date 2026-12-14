@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4f79" />
+      <stop offset=".5" stop-color="#e0004a" />
+      <stop offset="1" stop-color="#b0124f" />
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".38" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="venus" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#ffe0e8" />
+    </linearGradient>
+    <linearGradient id="mars" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffc46b" />
+      <stop offset="1" stop-color="#ffe9bf" />
+    </linearGradient>
+    <clipPath id="nearA"><circle cx="34.8" cy="35.8" r="5.6" /></clipPath>
+    <clipPath id="nearB"><circle cx="27.2" cy="24.2" r="5.6" /></clipPath>
+    <!-- Where Mars passes over Venus, a gap is cut in Venus, and the other way round. -->
+    <mask id="venusGap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff" />
+      <circle cx="37" cy="26" r="10" fill="none" stroke="#000" stroke-width="9" clip-path="url(#nearA)" />
+    </mask>
+    <mask id="marsGap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff" />
+      <circle cx="25" cy="34" r="10" fill="none" stroke="#000" stroke-width="9" clip-path="url(#nearB)" />
+    </mask>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#tile)" />
+  <path d="M0 16A16 16 0 0 1 16 0h32a16 16 0 0 1 16 16v14H0Z" fill="url(#shine)" />
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5" />
+  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="url(#mars)" mask="url(#marsGap)">
+      <circle cx="37" cy="26" r="10" />
+      <path d="M44.1 18.9 52 11M44 11h8v8" />
+    </g>
+    <g stroke="url(#venus)" mask="url(#venusGap)">
+      <circle cx="25" cy="34" r="10" />
+      <path d="M25 44v12M19 51h12" />
+    </g>
+  </g>
+</svg>

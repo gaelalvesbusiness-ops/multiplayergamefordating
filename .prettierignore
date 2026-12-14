@@ -1,0 +1,6 @@
+dist
+node_modules
+# Native projects: Android Studio and Xcode format these themselves.
+android
+ios
+package-lock.json

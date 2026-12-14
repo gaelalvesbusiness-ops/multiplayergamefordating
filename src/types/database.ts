@@ -1,0 +1,867 @@
+// Generated from the database by the Supabase CLI. Don't edit by hand; see README.md.
+// Step 3's tables and functions were added by hand until its migrations are on the live project.
+// Generate this file again then: see docs/milestone-2/step-3/applying-migrations.md.
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: '17.1'
+  }
+  public: {
+    Tables: {
+      age_verifications: {
+        Row: {
+          assurance: string
+          checked_at: string
+          created_at: string
+          id: string
+          method: string
+          outcome: string
+          provider: string
+          provider_reference: string
+          user_id: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assurance?: string
+          checked_at?: string
+          created_at?: string
+          id?: string
+          method: string
+          outcome: string
+          provider: string
+          provider_reference: string
+          user_id: string
+          valid_until?: string | null
+        }
+        Update: {
+          assurance?: string
+          checked_at?: string
+          created_at?: string
+          id?: string
+          method?: string
+          outcome?: string
+          provider?: string
+          provider_reference?: string
+          user_id?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'age_verifications_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      discovery_actions: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          player_id: string
+          target_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          player_id: string
+          target_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          player_id?: string
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'discovery_actions_player_id_fkey'
+            columns: ['player_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'discovery_actions_target_id_fkey'
+            columns: ['target_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      discovery_preferences: {
+        Row: {
+          country_code: string | null
+          id: string
+          language: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          country_code?: string | null
+          id: string
+          language?: string | null
+          updated_at?: string
+        }
+        Update: {
+          country_code?: string | null
+          id?: string
+          language?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'discovery_preferences_id_fkey'
+            columns: ['id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      game_cards: {
+        Row: {
+          body: string
+          category: string
+          id: string
+          is_active: boolean
+          translations: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          category: string
+          id: string
+          is_active?: boolean
+          translations?: NonNullable<Json>
+        }
+        Update: {
+          body?: string
+          category?: string
+          id?: string
+          is_active?: boolean
+          translations?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      game_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          cancelled_at: string | null
+          created_at: string
+          declined_at: string | null
+          expires_at: string
+          id: string
+          invitation_token_hash: string
+          inviter_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          declined_at?: string | null
+          expires_at?: string
+          id?: string
+          invitation_token_hash: string
+          inviter_id: string
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          declined_at?: string | null
+          expires_at?: string
+          id?: string
+          invitation_token_hash?: string
+          inviter_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      game_rooms: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          id: string
+          invitation_id: string
+          player_one_id: string
+          player_two_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          invitation_id: string
+          player_one_id: string
+          player_two_id: string
+          status?: string
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          invitation_id?: string
+          player_one_id?: string
+          player_two_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'game_rooms_invitation_id_fkey'
+            columns: ['invitation_id']
+            isOneToOne: true
+            referencedRelation: 'game_invitations'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      game_sessions: {
+        Row: {
+          completed_turns: number
+          created_at: string
+          current_card_id: string | null
+          current_player_id: string | null
+          deck_size: number | null
+          drawn_card_ids: string[]
+          finished_at: string | null
+          id: string
+          player_one_id: string
+          player_one_ready: boolean
+          player_two_id: string
+          player_two_ready: boolean
+          room_id: string
+          started_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_turns?: number
+          created_at?: string
+          current_card_id?: string | null
+          current_player_id?: string | null
+          deck_size?: number | null
+          drawn_card_ids?: string[]
+          finished_at?: string | null
+          id?: string
+          player_one_id: string
+          player_one_ready?: boolean
+          player_two_id: string
+          player_two_ready?: boolean
+          room_id: string
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          completed_turns?: number
+          created_at?: string
+          current_card_id?: string | null
+          current_player_id?: string | null
+          deck_size?: number | null
+          drawn_card_ids?: string[]
+          finished_at?: string | null
+          id?: string
+          player_one_id?: string
+          player_one_ready?: boolean
+          player_two_id?: string
+          player_two_ready?: boolean
+          room_id?: string
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'game_sessions_current_card_id_fkey'
+            columns: ['current_card_id']
+            isOneToOne: false
+            referencedRelation: 'game_cards'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'game_sessions_room_fkey'
+            columns: ['room_id', 'player_one_id', 'player_two_id']
+            isOneToOne: false
+            referencedRelation: 'game_rooms'
+            referencedColumns: ['id', 'player_one_id', 'player_two_id']
+          },
+        ]
+      }
+      matches: {
+        Row: {
+          created_at: string
+          end_reason: string | null
+          ended_at: string | null
+          ended_by: string | null
+          id: string
+          player_one_id: string
+          player_one_seen_at: string | null
+          player_two_id: string
+          player_two_seen_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_reason?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          id?: string
+          player_one_id: string
+          player_one_seen_at?: string | null
+          player_two_id: string
+          player_two_seen_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          end_reason?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          id?: string
+          player_one_id?: string
+          player_one_seen_at?: string | null
+          player_two_id?: string
+          player_two_seen_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'matches_ended_by_fkey'
+            columns: ['ended_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'matches_player_one_id_fkey'
+            columns: ['player_one_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'matches_player_two_id_fkey'
+            columns: ['player_two_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      moderation_actions: {
+        Row: {
+          action: string
+          created_at: string
+          created_by: string
+          ends_at: string | null
+          id: string
+          lifted_at: string | null
+          reason: string
+          report_id: string | null
+          starts_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          created_by: string
+          ends_at?: string | null
+          id?: string
+          lifted_at?: string | null
+          reason: string
+          report_id?: string | null
+          starts_at?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          created_by?: string
+          ends_at?: string | null
+          id?: string
+          lifted_at?: string | null
+          reason?: string
+          report_id?: string | null
+          starts_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'moderation_actions_report_fkey'
+            columns: ['report_id']
+            isOneToOne: false
+            referencedRelation: 'player_reports'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'moderation_actions_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      player_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'player_blocks_blocked_id_fkey'
+            columns: ['blocked_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'player_blocks_blocker_id_fkey'
+            columns: ['blocker_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      player_reports: {
+        Row: {
+          context: string
+          created_at: string
+          details: string | null
+          id: string
+          moderator_note: string | null
+          reason: string
+          reported_id: string | null
+          reporter_id: string | null
+          reviewed_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          context?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          moderator_note?: string | null
+          reason: string
+          reported_id?: string | null
+          reporter_id?: string | null
+          reviewed_at?: string | null
+          status?: string
+        }
+        Update: {
+          context?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          moderator_note?: string | null
+          reason?: string
+          reported_id?: string | null
+          reporter_id?: string | null
+          reviewed_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'player_reports_reported_id_fkey'
+            columns: ['reported_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'player_reports_reporter_id_fkey'
+            columns: ['reporter_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_id: string | null
+          created_at: string
+          id: string
+          preferred_language: string | null
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_id?: string | null
+          created_at?: string
+          id: string
+          preferred_language?: string | null
+          username?: string | null
+        }
+        Update: {
+          avatar_id?: string | null
+          created_at?: string
+          id?: string
+          preferred_language?: string | null
+          username?: string | null
+        }
+        Relationships: []
+      }
+      public_profiles: {
+        Row: {
+          availability_status: string
+          country_code: string | null
+          discoverable: boolean
+          id: string
+          languages: string[]
+          last_active_at: string | null
+          show_country: boolean
+          show_online: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          availability_status?: string
+          country_code?: string | null
+          discoverable?: boolean
+          id: string
+          languages?: string[]
+          last_active_at?: string | null
+          show_country?: boolean
+          show_online?: boolean
+          updated_at?: string
+        }
+        Update: {
+          availability_status?: string
+          country_code?: string | null
+          discoverable?: boolean
+          id?: string
+          languages?: string[]
+          last_active_at?: string | null
+          show_country?: boolean
+          show_online?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'public_profiles_id_fkey'
+            columns: ['id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      accept_invitation: { Args: { invitation_token: string }; Returns: string }
+      block_player: { Args: { target: string }; Returns: undefined }
+      cancel_invitation: { Args: { invitation_id: string }; Returns: undefined }
+      check_invitation: {
+        Args: { invitation_token: string }
+        Returns: {
+          expires_at: string
+          is_own: boolean
+          room_id: string
+          status: string
+        }[]
+      }
+      close_room: { Args: { room_id: string }; Returns: undefined }
+      complete_turn: {
+        Args: { session_id: string; turn: number }
+        Returns: undefined
+      }
+      create_invitation: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          expires_at: string
+          id: string
+          token: string
+        }[]
+      }
+      decline_invitation: {
+        Args: { invitation_token: string }
+        Returns: undefined
+      }
+      delete_account: { Args: Record<PropertyKey, never>; Returns: undefined }
+      draw_card: {
+        Args: { session_id: string; turn: number }
+        Returns: undefined
+      }
+      finish_game: { Args: { session_id: string }; Returns: undefined }
+      get_blocked_players: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_id: string
+          blocked_at: string
+          player_id: string
+          username: string
+        }[]
+      }
+      get_discovery_candidates: {
+        Args: { exclude_ids?: string[]; page_size?: number }
+        Returns: {
+          availability: string
+          avatar_id: string
+          country_code: string
+          id: string
+          languages: string[]
+          online: boolean
+          shares_language: boolean
+          username: string
+        }[]
+      }
+      get_discovery_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          discoverable: boolean
+          filter_country: string
+          filter_language: string
+          languages: string[]
+          show_online: boolean
+          status: string
+        }[]
+      }
+      get_friend: {
+        Args: { room_id: string }
+        Returns: {
+          avatar_id: string
+          username: string
+        }[]
+      }
+      get_my_matches: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          availability: string
+          avatar_id: string
+          country_code: string
+          created_at: string
+          is_new: boolean
+          match_id: string
+          online: boolean
+          player_id: string
+          username: string
+        }[]
+      }
+      get_my_reports: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          reason: string
+          report_id: string
+          status: string
+          username: string
+        }[]
+      }
+      get_random_candidate: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          availability: string
+          avatar_id: string
+          country_code: string
+          id: string
+          languages: string[]
+          online: boolean
+          shares_language: boolean
+          username: string
+        }[]
+      }
+      like_player: {
+        Args: { target: string }
+        Returns: {
+          match_id: string
+          outcome: string
+        }[]
+      }
+      mark_match_seen: { Args: { match_id: string }; Returns: undefined }
+      remove_match: { Args: { match_id: string }; Returns: undefined }
+      report_player: {
+        Args: { context?: string; details?: string; reason: string; target: string }
+        Returns: undefined
+      }
+      restart_game: { Args: { session_id: string }; Returns: undefined }
+      set_ready: {
+        Args: { ready: boolean; room_id: string }
+        Returns: undefined
+      }
+      skip_player: { Args: { target: string }; Returns: undefined }
+      unblock_player: { Args: { target: string }; Returns: undefined }
+      update_discovery_settings: {
+        Args: { changes: Json }
+        Returns: {
+          discoverable: boolean
+          filter_country: string
+          filter_language: string
+          languages: string[]
+          show_online: boolean
+          status: string
+        }[]
+      }
+      update_public_profile: {
+        Args: { changes: Json }
+        Returns: {
+          availability_status: string
+          country_code: string
+          show_country: boolean
+        }[]
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

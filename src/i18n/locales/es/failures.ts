@@ -1,0 +1,76 @@
+export default {
+  noConnection: 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+  sessionEnded: 'Tu sesión terminó. Sal y vuelve a entrar.',
+  unknown: 'Algo salió mal. Inténtalo de nuevo.',
+  codes: {
+    not_logged_in: 'Tu sesión terminó. Sal y vuelve a entrar.',
+    profile_incomplete: 'Primero termina tu perfil y luego inténtalo de nuevo.',
+    too_many_invitations:
+      'Creaste 20 invitaciones en las últimas 24 horas. Inténtalo de nuevo más tarde.',
+    invitation_not_found: 'No encontramos esa invitación.',
+    invitation_accepted: 'Esa invitación ya fue aceptada.',
+    invitation_declined: 'Esa invitación fue rechazada.',
+    invitation_cancelled: 'Esa invitación fue cancelada.',
+    invitation_expired: 'Esa invitación venció.',
+    own_invitation: 'No puedes responder a tu propia invitación.',
+    room_not_found: 'No encontramos esa sala.',
+    room_closed: 'Esa sala está cerrada.',
+    game_not_found: 'No encontramos ese juego.',
+    game_not_active: 'Ese juego no está en curso.',
+    not_your_turn: 'Es el turno de tu pareja.',
+    turn_over: 'Ese turno ya terminó.',
+    card_already_drawn: 'Ya sacaste una carta.',
+    no_card_drawn: 'Primero saca una carta.',
+    deck_finished: 'Se acabaron las cartas. Termina este juego para volver a jugar.',
+    too_many_actions: 'Estás haciendo esto demasiadas veces. Espera un poco e inténtalo de nuevo.',
+    password_needed: 'Escribe tu contraseña de nuevo.',
+    invalid_settings: 'Esa opción no está disponible. Elige otra.',
+    profile_not_found: 'No encontramos tu perfil. Sal y vuelve a entrar.',
+    discovery_unavailable: 'Descubrir no está disponible en tu cuenta por ahora.',
+    player_unavailable: 'Ese jugador ya no está disponible.',
+    own_profile: 'Ese es tu propio perfil.',
+    account_restricted: 'Tu cuenta no puede hacer esto ahora.',
+    invalid_request:
+      'Algo en esa solicitud no estaba bien. Actualiza la página e inténtalo de nuevo.',
+    too_many_requests:
+      'Estás haciendo eso demasiado rápido. Espera un momento e inténtalo de nuevo.',
+    match_not_found: 'No encontramos ese match.',
+    languages_needed: 'Elige al menos un idioma en el que conversas.',
+    player_not_found: 'No encontramos a ese jugador.',
+    invalid_report: 'Revisa la denuncia e inténtalo de nuevo.',
+    already_reported: 'Ya denunciaste a este jugador. Lo revisaremos.',
+    too_many_reports: 'Enviaste muchas denuncias seguidas. Espera un poco antes de enviar otra.',
+  },
+  auth: {
+    invalid_credentials: 'El correo y la contraseña no coinciden. Revísalos e inténtalo de nuevo.',
+    email_not_confirmed: 'Confirma tu correo antes de entrar.',
+    user_already_exists: 'Ya existe una cuenta con ese correo. Intenta entrar.',
+    email_exists: 'Ya existe una cuenta con ese correo. Intenta entrar.',
+    weak_password: 'Esa contraseña es demasiado fácil de adivinar. Elige una más segura.',
+    same_password: 'Elige una contraseña distinta de la actual.',
+    validation_failed: 'Revisa tus datos e inténtalo de nuevo.',
+    email_address_invalid:
+      'No podemos enviar correos a esa dirección. Revísala e inténtalo de nuevo.',
+    email_address_not_authorized:
+      'Todavía no podemos enviar correos a esa dirección. El problema es nuestro.',
+    email_failed:
+      'Nuestro correo tuvo un problema y no pudimos enviar el tuyo. Inténtalo de nuevo más tarde.',
+    email_limit:
+      'Llegamos a nuestro límite de correos por hora. Tus datos están bien. Inténtalo de nuevo en más o menos una hora.',
+    over_request_rate_limit: 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+    signup_disabled: 'Los registros están cerrados por ahora.',
+    user_banned: 'Esta cuenta fue suspendida.',
+    session_not_found: 'Tu sesión terminó. Vuelve a entrar.',
+    session_expired: 'Tu sesión terminó. Vuelve a entrar.',
+    network: 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+    server: 'Algo salió mal de nuestro lado. Espera un poco e inténtalo de nuevo.',
+  },
+  emailTooSoon: {
+    one: 'Acabas de pedir un correo. Revisa tu bandeja de entrada o inténtalo de nuevo en {count} segundo.',
+    other:
+      'Acabas de pedir un correo. Revisa tu bandeja de entrada o inténtalo de nuevo en {count} segundos.',
+  },
+  accountNotCreated: 'Tu cuenta no se creó. {reason}',
+  ageCheckFailed:
+    'No pudimos crear tu cuenta. Revisa tu fecha de nacimiento: debes tener al menos 18 años.',
+}

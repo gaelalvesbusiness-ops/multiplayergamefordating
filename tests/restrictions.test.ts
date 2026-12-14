@@ -1,0 +1,514 @@
+// Suspended and banned players: kept out of games with other players, as well as discovery and
+// matching, however they ask. Everyone else plays as before.
+import assert from 'node:assert/strict'
+import { after, before, test } from 'node:test'
+import { createDatabase } from './database.ts'
+
+const RESTRICTED = /account_restricted/
+const LATER = /can't start in the future/
+// Either no right at all, or no rule that allows it.
+const DENIED = /permission denied|row-level security/
+
+const db = await createDatabase()
+after(() => db.close())
+before(() => db.openDiscovery())
+
+/** Records a suspension or ban, as a moderator would. Returns its id. */
+async function restrict(
+  player: string,
+  { action = 'suspend', startsIn = '0 seconds', lastsFor = '7 days' } = {},
+): Promise<string> {
+  const [{ id }] = await db.owner<{ id: string }>(
+    `insert into moderation_actions (user_id, action, reason, starts_at, ends_at, created_by)
+     values ($1, $2, 'A test.', now() + $3::interval,
+             case when $2 = 'ban' then null else now() + $3::interval + $4::interval end, 'tests')
+     returning id`,
+    [player, action, startsIn, lastsFor],
+  )
+  return id
+}
+/** Records a suspension that ended yesterday. Returns its id. */
+async function recordEnded(player: string): Promise<string> {
+  const [{ id }] = await db.owner<{ id: string }>(
+    `insert into moderation_actions (user_id, action, reason, starts_at, ends_at, created_by)
+     values ($1, 'suspend', 'Over.', now() - interval '8 days', now() - interval '1 day', 'tests')
+     returning id`,
+    [player],
+  )
+  return id
+}
+const lift = (id: string) =>
+  db.owner('update moderation_actions set lifted_at = now() where id = $1', [id])
+const roomStatus = async (room: string) =>
+  (await db.owner<{ status: string }>('select status from game_rooms where id = $1', [room]))[0]
+    ?.status
+const actionsFor = async (player: string) =>
+  (
+    await db.owner<{ n: number }>(
+      'select count(*)::int as n from moderation_actions where user_id = $1',
+      [player],
+    )
+  )[0]?.n
+
+test('suspending a player closes their rooms, ends their games, and tells both players', async () => {
+  const [sam, ana, bo] = [await db.addPlayer(), await db.addPlayer(), await db.addPlayer()]
+  const first = await db.startGame(sam, ana)
+  const second = await db.openRoom(bo, sam)
+  const elsewhere = await db.startGame(ana, bo)
+  await db.owner('truncate realtime.messages')
+
+  await restrict(sam)
+
+  assert.equal(await roomStatus(first.room), 'closed')
+  assert.equal(await roomStatus(second), 'closed')
+  assert.equal((await db.latestGame(first.room)).status, 'abandoned')
+  // Other players' rooms carry on.
+  assert.equal(await roomStatus(elsewhere.room), 'active')
+  assert.equal((await db.latestGame(elsewhere.room)).status, 'active')
+
+  const told = await db.owner<{ topic: string }>(
+    `select distinct topic from realtime.messages where event is distinct from 'matches' order by topic`,
+  )
+  for (const player of [sam, ana, bo]) {
+    assert.ok(
+      told.some(({ topic }) => topic === `player:${player}`),
+      `player:${player} is told`,
+    )
+  }
+})
+
+test('a suspended player can’t make, open or accept invitations', async () => {
+  const [sam, ana] = [await db.addPlayer(), await db.addPlayer()]
+  const fromAna = await db.invite(ana)
+  await restrict(sam)
+
+  await assert.rejects(db.as(sam, 'select * from create_invitation()'), RESTRICTED)
+  await assert.rejects(
+    db.as(sam, 'select * from check_invitation($1)', [fromAna.token]),
+    RESTRICTED,
+  )
+  await assert.rejects(db.as(sam, 'select accept_invitation($1)', [fromAna.token]), RESTRICTED)
+  // Ana's invitation is untouched, and still works for someone else.
+  const other = await db.addPlayer()
+  assert.equal(
+    (
+      await db.as<{ status: string }>(other, 'select * from check_invitation($1)', [fromAna.token])
+    )[0]?.status,
+    'pending',
+  )
+})
+
+test('a suspended player’s existing invitation links stop working for everyone', async () => {
+  const [sam, ana] = [await db.addPlayer(), await db.addPlayer()]
+  const fromSam = await db.invite(sam)
+  await restrict(sam)
+
+  assert.deepEqual(await db.as(ana, 'select * from check_invitation($1)', [fromSam.token]), [])
+  await assert.rejects(
+    db.as(ana, 'select accept_invitation($1)', [fromSam.token]),
+    /invitation_not_found/,
+  )
+  assert.equal(
+    (
+      await db.owner('select count(*)::int as n from game_rooms where invitation_id = $1', [
+        fromSam.id,
+      ])
+    )[0]?.n,
+    0,
+  )
+})
+
+test('no move works in a room with a suspended player, for either player', async () => {
+  const [sam, ana] = [await db.addPlayer(), await db.addPlayer()]
+  const { room, game } = await db.startGame(sam, ana)
+  await restrict(sam)
+
+  const moves = (player: string) => [
+    () => db.draw(player, game.id, 1),
+    () => db.complete(player, game.id, 1),
+    () => db.finish(player, game.id),
+    () => db.restart(player, game.id),
+    () => db.as(player, 'select set_ready($1, true)', [room]),
+  ]
+  for (const move of moves(sam)) await assert.rejects(move(), RESTRICTED)
+  for (const move of moves(ana)) await assert.rejects(move(), /room_closed/)
+
+  // Even if the room were opened again by hand, by mistake, every move still checks.
+  await db.owner(`update game_rooms set status = 'active', closed_at = null where id = $1`, [room])
+  for (const move of moves(sam)) await assert.rejects(move(), RESTRICTED)
+  for (const move of moves(ana)) await assert.rejects(move(), /room_closed/)
+  assert.equal((await db.latestGame(room)).completed_turns, 0)
+
+  // Neither sees the other any more, and either can still close the room.
+  assert.deepEqual(await db.as(ana, 'select * from get_friend($1)', [room]), [])
+  assert.deepEqual(await db.as(sam, 'select * from get_friend($1)', [room]), [])
+  await db.closeRoom(ana, room)
+  assert.equal(await roomStatus(room), 'closed')
+})
+
+test('a ban works the same, and lasts until it’s lifted', async () => {
+  const [ban, ana] = [await db.addPlayer(), await db.addPlayer()]
+  const { room } = await db.startGame(ban, ana)
+  const id = await restrict(ban, { action: 'ban' })
+  assert.equal(await roomStatus(room), 'closed')
+  await assert.rejects(db.as(ban, 'select * from create_invitation()'), RESTRICTED)
+
+  await lift(id)
+  // Free to play again, in a new room. The old one stays closed.
+  const newRoom = await db.openRoom(ban, ana)
+  assert.equal(await roomStatus(newRoom), 'active')
+  assert.equal(await roomStatus(room), 'closed')
+  await db.ready(ban, newRoom)
+})
+
+test('a suspension that has ended closes nothing', async () => {
+  const [sam, ana] = [await db.addPlayer(), await db.addPlayer()]
+  const { room } = await db.startGame(sam, ana)
+  await recordEnded(sam)
+  assert.equal(await roomStatus(room), 'active')
+  assert.equal((await db.as(sam, 'select * from create_invitation()')).length, 1)
+})
+
+test('a suspension or ban can’t be set to start later, however it’s recorded', async () => {
+  const [sam, ana] = [await db.addPlayer(), await db.addPlayer()]
+  const { room } = await db.startGame(sam, ana)
+
+  for (const action of ['suspend', 'ban']) {
+    for (const startsIn of ['1 second', '1 day']) {
+      await assert.rejects(restrict(sam, { action, startsIn }), LATER)
+    }
+  }
+  // With the secret key, as a moderation tool would.
+  await assert.rejects(
+    db.asService(
+      `insert into moderation_actions (user_id, action, reason, starts_at, created_by)
+       values ($1, 'ban', 'A test.', now() + interval '1 hour', 'tests')`,
+      [sam],
+    ),
+    LATER,
+  )
+  // Nothing was recorded, and Sam plays on.
+  assert.equal(await actionsFor(sam), 0)
+  assert.equal(await roomStatus(room), 'active')
+  assert.equal((await db.as(sam, 'select * from create_invitation()')).length, 1)
+
+  // Nor can one that's recorded be moved to start later. Earlier is fine.
+  const id = await restrict(sam)
+  assert.equal(await roomStatus(room), 'closed')
+  for (const as of [db.owner, db.asService]) {
+    await assert.rejects(
+      as(`update moderation_actions set starts_at = now() + interval '1 day' where id = $1`, [id]),
+      LATER,
+    )
+  }
+  await db.owner(
+    `update moderation_actions set starts_at = now() - interval '1 hour' where id = $1`,
+    [id],
+  )
+  await assert.rejects(db.as(sam, 'select * from create_invitation()'), RESTRICTED)
+})
+
+test('putting a suspension back in force closes the rooms opened meanwhile', async () => {
+  const [sam, ana, bo] = [await db.addPlayer(), await db.addPlayer(), await db.addPlayer()]
+
+  // A lifted suspension, restored.
+  const id = await restrict(sam)
+  await lift(id)
+  const first = await db.openRoom(sam, ana)
+  // Editing it while it's lifted changes nothing.
+  await db.owner(`update moderation_actions set reason = 'Edited.' where id = $1`, [id])
+  assert.equal(await roomStatus(first), 'active')
+  await db.owner('update moderation_actions set lifted_at = null where id = $1', [id])
+  assert.equal(await roomStatus(first), 'closed')
+  await assert.rejects(db.as(sam, 'select * from create_invitation()'), RESTRICTED)
+  await lift(id)
+
+  // One that had ended, extended. With the secret key, this time.
+  const ended = await recordEnded(sam)
+  const second = await db.openRoom(bo, sam)
+  await db.asService(
+    `update moderation_actions set ends_at = now() + interval '1 day' where id = $1`,
+    [ended],
+  )
+  assert.equal(await roomStatus(second), 'closed')
+  await assert.rejects(db.ready(bo, second), /room_closed/)
+})
+
+test('a suspended player can’t decline invitations, and nobody can decline theirs', async () => {
+  const [sam, ana, bo] = [await db.addPlayer(), await db.addPlayer(), await db.addPlayer()]
+  const fromAna = await db.invite(ana)
+  const fromSam = await db.invite(sam)
+  await restrict(sam)
+
+  await assert.rejects(db.as(sam, 'select decline_invitation($1)', [fromAna.token]), RESTRICTED)
+  await assert.rejects(
+    db.as(bo, 'select decline_invitation($1)', [fromSam.token]),
+    /invitation_not_found/,
+  )
+  const status = async (id: string) =>
+    (
+      await db.owner<{ status: string }>('select status from game_invitations where id = $1', [id])
+    )[0]?.status
+  assert.equal(await status(fromAna.id), 'pending')
+  assert.equal(await status(fromSam.id), 'pending')
+  // Ana's link works as before for anyone else.
+  await db.as(bo, 'select decline_invitation($1)', [fromAna.token])
+  assert.equal(await status(fromAna.id), 'declined')
+})
+
+test('a suspended player’s matches disappear for both at once, and come back when it’s lifted', async () => {
+  const sam = await db.addMember('Sam_M', { languages: ['pt'] })
+  const ana = await db.addMember('Ana_M', { languages: ['pt'] })
+  await db.as(ana, 'select * from like_player($1)', [sam])
+  const [{ match_id: match }] = await db.as<{ match_id: string }>(
+    sam,
+    'select * from like_player($1)',
+    [ana],
+  )
+  const anaSees = async () =>
+    (await db.as<{ match_id: string }>(ana, 'select match_id from get_my_matches()')).map(
+      ({ match_id }) => match_id,
+    )
+  const toldNow = async () => {
+    const told = await db.owner<{ topic: string; payload: object }>(
+      `select topic, payload from realtime.messages where event = 'matches' order by topic`,
+    )
+    await db.owner('truncate realtime.messages')
+    for (const { payload } of told) assert.deepEqual(payload, {})
+    return [...new Set(told.map(({ topic }) => topic))]
+  }
+  await db.owner('truncate realtime.messages')
+
+  const id = await restrict(sam)
+  // Both apps are told, with an empty message, and read their matches again.
+  assert.deepEqual(await toldNow(), [`player:${ana}`, `player:${sam}`].sort())
+  assert.deepEqual(await anaSees(), [])
+  // Asking directly doesn't show it either.
+  await assert.rejects(db.as(ana, 'select * from like_player($1)', [sam]), /player_unavailable/)
+
+  // What Sam changes meanwhile isn't announced to Ana.
+  await db.as(sam, 'select update_public_profile($1::jsonb)', [
+    JSON.stringify({ availability_status: 'busy' }),
+  ])
+  await db.updateDiscovery(sam, { show_online: true })
+  assert.deepEqual(await toldNow(), [])
+
+  await lift(id)
+  assert.deepEqual(await toldNow(), [`player:${ana}`, `player:${sam}`].sort())
+  assert.deepEqual(await anaSees(), [match])
+  assert.deepEqual(await db.as(ana, 'select outcome, match_id from like_player($1)', [sam]), [
+    { outcome: 'matched', match_id: match },
+  ])
+})
+
+test('every function players can call has been decided for suspended players', async () => {
+  const sam = await db.addMember('Sam_F', { languages: ['pt'] })
+  const ana = await db.addMember('Ana_F', { languages: ['pt'] })
+  const bo = await db.addMember('Bo_F', { languages: ['pt'] })
+  await db.as(ana, 'select * from like_player($1)', [sam])
+  const [{ match_id: match }] = await db.as<{ match_id: string }>(
+    sam,
+    'select * from like_player($1)',
+    [ana],
+  )
+  const { room, game } = await db.startGame(sam, bo)
+  const fromAna = await db.invite(ana)
+  const fromSam = await db.invite(sam)
+  await restrict(sam)
+
+  // Refused, whatever the app asks.
+  const refused: Record<string, [string, unknown[], RegExp]> = {
+    'create_invitation()': ['select * from create_invitation()', [], RESTRICTED],
+    'check_invitation(text)': ['select * from check_invitation($1)', [fromAna.token], RESTRICTED],
+    'accept_invitation(text)': ['select accept_invitation($1)', [fromAna.token], RESTRICTED],
+    'decline_invitation(text)': ['select decline_invitation($1)', [fromAna.token], RESTRICTED],
+    'set_ready(uuid,boolean)': ['select set_ready($1, true)', [room], RESTRICTED],
+    'draw_card(uuid,integer)': ['select draw_card($1, 1)', [game.id], RESTRICTED],
+    'complete_turn(uuid,integer)': ['select complete_turn($1, 1)', [game.id], RESTRICTED],
+    'finish_game(uuid)': ['select finish_game($1)', [game.id], RESTRICTED],
+    'restart_game(uuid)': ['select restart_game($1)', [game.id], RESTRICTED],
+    'get_discovery_candidates(integer,uuid[])': [
+      'select * from get_discovery_candidates()',
+      [],
+      /discovery_unavailable/,
+    ],
+    'get_random_candidate()': ['select * from get_random_candidate()', [], /discovery_unavailable/],
+    'get_my_matches()': ['select * from get_my_matches()', [], /discovery_unavailable/],
+    'like_player(uuid)': ['select * from like_player($1)', [ana], /discovery_unavailable/],
+    'skip_player(uuid)': ['select skip_player($1)', [bo], /discovery_unavailable/],
+  }
+  // Answers, but shows nobody.
+  const hidden = ['get_friend(uuid)']
+  // The player's own things, which reach nobody else.
+  const own = [
+    'get_discovery_status()',
+    'update_discovery_settings(jsonb)',
+    'update_public_profile(jsonb)',
+    'mark_match_seen(uuid)',
+    'cancel_invitation(uuid)',
+    'close_room(uuid)',
+    'get_blocked_players()',
+    'get_my_reports()',
+    'delete_account()',
+  ]
+  // Keeping safe works for everyone: blocking, reporting and removing a match.
+  const safety = [
+    'block_player(uuid)',
+    'unblock_player(uuid)',
+    'report_player(uuid,text,text,text)',
+    'remove_match(uuid)',
+  ]
+
+  // A function added later fails here until it's been decided.
+  const callable = await db.owner<{ name: string }>(
+    `select oid::regprocedure::text as name from pg_proc
+     where pronamespace = 'public'::regnamespace
+       and has_function_privilege('authenticated', oid, 'execute')
+     order by 1`,
+  )
+  assert.deepEqual(
+    callable.map(({ name }) => name),
+    [...Object.keys(refused), ...hidden, ...own, ...safety].sort(),
+  )
+
+  for (const [name, [sql, values, refusal]] of Object.entries(refused)) {
+    await assert.rejects(db.as(sam, sql, values), refusal, name)
+  }
+  assert.deepEqual(await db.as(sam, 'select * from get_friend($1)', [room]), [])
+
+  // Nothing Sam does with their own things reaches anyone else.
+  await db.owner('truncate realtime.messages')
+  assert.equal(
+    (await db.as<{ status: string }>(sam, 'select status from get_discovery_status()'))[0]?.status,
+    'restricted',
+  )
+  await db.updateDiscovery(sam, { discoverable: true, show_online: true, filter_language: 'pt' })
+  await db.as(sam, 'select update_public_profile($1::jsonb)', [
+    JSON.stringify({ availability_status: 'available', show_country: true, country_code: 'BR' }),
+  ])
+  await db.as(sam, 'select mark_match_seen($1)', [match])
+  await db.as(sam, 'select cancel_invitation($1)', [fromSam.id])
+  await db.closeRoom(sam, room)
+  await db.as(sam, 'select * from get_blocked_players()')
+  await db.as(sam, 'select * from get_my_reports()')
+  const told = await db.owner<{ topic: string }>('select distinct topic from realtime.messages')
+  assert.deepEqual(
+    told.filter(({ topic }) => topic !== `player:${sam}`),
+    [],
+  )
+  // Still hidden from everyone, after all that.
+  for (const viewer of [ana, bo]) {
+    const shown = await db.as<{ id: string }>(viewer, 'select id from get_discovery_candidates(20)')
+    assert.equal(
+      shown.some(({ id }) => id === sam),
+      false,
+    )
+  }
+  assert.deepEqual(await db.as(ana, 'select match_id from get_my_matches()'), [])
+})
+
+test('direct requests can’t lift a suspension, see it, or reopen a room', async () => {
+  const [sam, ana] = [await db.addPlayer(), await db.addPlayer()]
+  const { room } = await db.startGame(sam, ana)
+  const id = await restrict(sam)
+
+  for (const player of [sam, ana]) {
+    for (const sql of [
+      'select * from moderation_actions',
+      'update moderation_actions set lifted_at = now()',
+      'delete from moderation_actions',
+      `insert into moderation_actions (user_id, action, reason, created_by)
+         values (gen_random_uuid(), 'ban', 'x', 'x')`,
+      `update game_rooms set status = 'active', closed_at = null`,
+      `insert into game_rooms (player_one_id, player_two_id) values ('${sam}', '${ana}')`,
+      `update game_sessions set status = 'active'`,
+      `update game_invitations set status = 'pending'`,
+      `insert into realtime.messages (topic, extension, payload, private, event)
+         values ('player:${ana}', 'broadcast', '{}', true, 'changed')`,
+    ]) {
+      await assert.rejects(db.as(player, sql), DENIED, sql)
+    }
+  }
+  assert.equal(await roomStatus(room), 'closed')
+  assert.equal(
+    (
+      await db.owner<{ lifted_at: string | null }>(
+        'select lifted_at from moderation_actions where id = $1',
+        [id],
+      )
+    )[0]?.lifted_at,
+    null,
+  )
+})
+
+test('a suspended player is kept out of discovery and matching too', async () => {
+  const sam = await db.addMember('Sam_R', { languages: ['pt'] })
+  const ana = await db.addMember('Ana_R', { languages: ['pt'] })
+  await db.as(ana, 'select * from like_player($1)', [sam])
+  await restrict(sam)
+
+  for (const call of [
+    'select * from get_discovery_candidates()',
+    'select * from get_random_candidate()',
+    'select * from get_my_matches()',
+  ]) {
+    await assert.rejects(db.as(sam, call), /discovery_unavailable/)
+  }
+  await assert.rejects(db.as(sam, 'select * from like_player($1)', [ana]), /discovery_unavailable/)
+  await assert.rejects(db.as(sam, 'select skip_player($1)', [ana]), /discovery_unavailable/)
+  assert.equal(
+    (await db.as<{ status: string }>(sam, 'select status from get_discovery_status()'))[0]?.status,
+    'restricted',
+  )
+  const shown = await db.as<{ id: string }>(ana, 'select id from get_discovery_candidates(20)')
+  assert.equal(
+    shown.some(({ id }) => id === sam),
+    false,
+  )
+  await assert.rejects(db.as(ana, 'select * from like_player($1)', [sam]), /player_unavailable/)
+})
+
+test('a suspended player can still block, report, change their profile and delete their account', async () => {
+  const [sam, ana] = [await db.addPlayer(), await db.addPlayer()]
+  await restrict(sam)
+
+  await db.as(sam, 'select block_player($1)', [ana])
+  await db.as(sam, `select report_player($1, 'harassment')`, [ana])
+  await db.as(sam, `update profiles set avatar_id = 'luna' where id = $1`, [sam])
+  assert.equal(
+    (
+      await db.owner<{ avatar_id: string }>('select avatar_id from profiles where id = $1', [sam])
+    )[0]?.avatar_id,
+    'luna',
+  )
+  await db.as(sam, 'select delete_account()', [], {
+    token: { amr: [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) }] },
+  })
+  assert.equal(
+    (
+      await db.owner('select count(*)::int as n from moderation_actions where user_id = $1', [sam])
+    )[0]?.n,
+    0,
+  )
+})
+
+test('players nobody has suspended play from start to finish as before', async () => {
+  const sam = await db.addPlayer()
+  await restrict(sam)
+  const [ana, bo] = [await db.addPlayer(), await db.addPlayer()]
+  const { room, game } = await db.startGame(ana, bo)
+  let turn = 1
+  let current = game.current_player_id as string
+  for (; turn <= 3; turn++) {
+    await db.draw(current, game.id, turn)
+    await db.complete(current, game.id, turn)
+    current = current === ana ? bo : ana
+  }
+  assert.equal((await db.latestGame(room)).completed_turns, 3)
+  assert.equal(
+    (await db.as<{ username: string }>(ana, 'select * from get_friend($1)', [room])).length,
+    1,
+  )
+  await db.finish(ana, game.id)
+  assert.equal((await db.latestGame(room)).status, 'completed')
+})

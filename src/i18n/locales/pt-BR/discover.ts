@@ -1,0 +1,80 @@
+// The discovery screen, where players meet new people.
+export default {
+  title: 'Descobrir',
+  description: 'Conheça jogadores que falam os seus idiomas.',
+  notReady: 'A descoberta ainda não está disponível. Tente de novo mais tarde.',
+  loadFailed: 'Não conseguimos carregar a descoberta. {reason}',
+  locked: {
+    profile_incomplete: {
+      title: 'Termine seu perfil primeiro',
+      text: 'Escolha um nome de usuário e um avatar para conhecer outros jogadores.',
+      action: 'Terminar meu perfil',
+    },
+    closed: {
+      title: 'A descoberta ainda não abriu',
+      text: 'Ela abre quando a verificação de idade estiver pronta. Enquanto isso, você pode jogar com quem convidar.',
+      action: 'Ir para Jogar',
+    },
+    restricted: {
+      title: 'A descoberta não está disponível na sua conta',
+      text: 'Sua conta não pode usar a descoberta agora. Você ainda pode jogar com quem convidar.',
+      action: 'Ir para Jogar',
+    },
+    unverified: {
+      title: 'Só para adultos verificados',
+      text: 'Para ser só de adultos, a descoberta abre depois que sua idade for verificada. Isso ainda não está disponível no app.',
+      action: 'Ir para Jogar',
+    },
+  },
+  optIn: {
+    title: 'Apareça na descoberta',
+    text: 'Escolha os idiomas em que você conversa e apareça para outros jogadores. Dá para se esconder de novo quando quiser.',
+    privacy:
+      'Os outros veem seu nome de usuário, seu avatar e sua disponibilidade. Seu país, só se você mostrar. Se você está online, só se você permitir.',
+    join: 'Quero aparecer',
+  },
+  languages: {
+    label: 'Idiomas em que converso',
+    hint: 'Mostramos primeiro quem fala algum deles. Não precisa ser o idioma do app.',
+    needed: 'Escolha pelo menos um idioma.',
+  },
+  deck: {
+    label: 'Jogadores para conhecer',
+    like: 'Curtir',
+    skip: 'Pular',
+    likeName: 'Curtir {username}',
+    skipName: 'Pular {username}',
+    keys: 'Dica: arraste o cartão, ou use as setas para a esquerda e para a direita.',
+    liked: 'Você curtiu {username}.',
+    skipped: 'Você pulou {username}.',
+    loadFailed: 'Não conseguimos carregar mais jogadores. {reason}',
+    empty: {
+      title: 'Ninguém novo por agora',
+      text: 'Volte mais tarde para ver quem chegou.',
+    },
+    filtered: 'Ou mude os filtros para ver mais jogadores.',
+    refresh: 'Procurar de novo',
+    random: 'Jogador aleatório',
+    randomNone: 'Não há ninguém novo para mostrar agora.',
+    randomPick: 'Escolha aleatória',
+    randomShown: 'Escolha aleatória: {username}.',
+  },
+  filters: {
+    title: 'Filtros',
+    show: 'Mostrar filtros',
+    hide: 'Esconder filtros',
+    language: 'Fala',
+    anyLanguage: 'Qualquer idioma',
+    country: 'País',
+    anyCountry: 'Qualquer lugar',
+    countryHint: 'Só jogadores que mostram este país no perfil.',
+    clear: 'Limpar filtros',
+  },
+  player: {
+    available: 'Disponível',
+    busy: 'Em pausa',
+    online: 'Online',
+    talksIn: 'Fala {languages}',
+    sharesLanguage: 'Fala o seu idioma',
+  },
+}

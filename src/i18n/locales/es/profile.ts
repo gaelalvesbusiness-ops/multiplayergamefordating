@@ -1,0 +1,60 @@
+export default {
+  title: 'Perfil',
+  description: 'Cómo te ven los demás.',
+  loadFailed: 'No pudimos cargar tu perfil. {reason}',
+  saved: 'Tu perfil se guardó.',
+  edit: 'Editar perfil',
+  changeAvatar: 'Cambiar avatar',
+  usernamePlaceholder: 'Tu nombre de usuario',
+  gate: {
+    title: 'Solo un paso más',
+    description: 'Termina tu perfil y seguimos donde lo dejaste.',
+  },
+  form: {
+    setup: {
+      title: 'Termina tu perfil',
+      description:
+        'Elige el nombre de usuario y el avatar con los que vas a jugar. Puedes cambiarlos después.',
+    },
+    profile: {
+      title: 'Editar perfil',
+      description: 'Tu carta cambia mientras editas. Nada cambia hasta que guardes.',
+    },
+    avatar: {
+      title: 'Cambiar avatar',
+      description: 'Prueba varios. Nada cambia hasta que guardes.',
+    },
+    username: 'Nombre de usuario',
+    currentUsername: 'Este es tu nombre de usuario actual.',
+    usernameLooksGood: 'Se ve bien. Veremos si está libre cuando guardes.',
+    avatarLabel: 'Avatar',
+    saveProfile: 'Guardar perfil',
+    saveChanges: 'Guardar cambios',
+  },
+  failures: {
+    usernameTaken: 'Ese nombre de usuario ya está en uso. Prueba otro.',
+    avatarUnavailable: 'Ese avatar no está disponible. Elige otro.',
+    usernameNotAllowed: 'Ese nombre de usuario no está permitido. Prueba otro.',
+  },
+  account: {
+    title: 'Cuenta',
+    description: 'Solo tú ves esto.',
+    email: 'Correo',
+    memberSince: 'Miembro desde',
+    logOut: 'Salir',
+  },
+  avatars: {
+    amber: 'Pelo rojizo ondulado y suéter verde',
+    basil: 'Pelo oscuro corto, barba de pocos días y chaqueta de mezclilla',
+    cleo: 'Afro redondeado, aros dorados y blusa coral',
+    dune: 'Pañuelo verde azulado en la cabeza y blusa color ciruela',
+    ember: 'Cabeza rapada, barba poblada y suéter crema de cuello alto',
+    frost: 'Pelo canoso, bigote, lentes redondos y cárdigan azul marino',
+    grove: 'Pelo negro largo, flequillo e impermeable amarillo',
+    haze: 'Pelo corto rosa, audífonos y sudadera violeta',
+    indie: 'Gorro rojo con pompón, barba pelirroja y camisa a cuadros',
+    jet: 'Pelo oscuro recogido en un moño, perilla y camisa verde azulada',
+    koa: 'Rastas, cinta amarilla y sudadera naranja',
+    luna: 'Moño canoso, lentes rojos, perlas y blusa roja',
+  },
+}

@@ -1,0 +1,60 @@
+export default {
+  title: 'Configuración',
+  description: 'Solo tú ves estas opciones.',
+  loadFailed: 'No pudimos cargar tu configuración. {reason}',
+  notReady: 'Todavía no se puede guardar esta configuración. Inténtalo de nuevo más tarde.',
+  saved: 'Guardado.',
+  language: {
+    label: 'Idioma',
+    hint: 'Para este dispositivo y los demás en los que entres.',
+    automatic: 'Automático: {language}',
+  },
+  country: {
+    label: 'País',
+    hint: 'Opcional. Solo el país, nunca tu ciudad ni dónde estás.',
+    search: 'Buscar país',
+    none: 'Ninguno',
+    clear: 'Quitar país',
+    noResults: 'No se encontró ningún país.',
+    results: { one: '{count} país encontrado.', other: '{count} países encontrados.' },
+    show: 'Mostrar mi país en mi perfil',
+    showHint: 'Lo ven quienes te encuentran en Descubrir y tus matches.',
+  },
+  availability: {
+    label: 'Disponibilidad',
+    hint: 'Para Descubrir y tus matches.',
+    available: {
+      label: 'Disponible',
+      description: 'Aparezco en Descubrir y quiero conocer gente.',
+    },
+    busy: { label: 'En pausa', description: 'No aparezco en Descubrir por ahora.' },
+    hidden: {
+      label: 'Invisible',
+      description:
+        'Oculto mi perfil: no aparezco en Descubrir, y mis matches no ven mi disponibilidad.',
+    },
+  },
+  discovery: {
+    title: 'Descubrir',
+    description: 'Si otros jugadores pueden encontrarte, y qué ven.',
+    appear: 'Aparecer en Descubrir',
+    appearHint: 'Desactívalo para ocultar tu perfil a quienes buscan jugadores.',
+    showOnline: 'Mostrar cuando estoy en línea',
+    showOnlineHint: 'Quienes te encuentran y tus matches ven “En línea” mientras usas la app.',
+    status: {
+      profile_incomplete: 'Termina tu perfil para usar Descubrir.',
+      closed: 'Descubrir aún no está abierto. Tus opciones se guardan para cuando lo esté.',
+      restricted: 'Tu cuenta no puede usar Descubrir por ahora.',
+      unverified: 'Tus opciones se guardan. Aparecerás cuando se haya verificado tu edad.',
+      not_opted_in: 'No apareces en Descubrir.',
+      ready: 'Apareces en Descubrir.',
+    },
+    notListed: 'Mientras tu disponibilidad sea “{availability}”, nadie te encuentra en Descubrir.',
+  },
+  connection: {
+    label: 'Conexión',
+    online: 'En línea',
+    offline: 'Sin conexión',
+    hint: 'Cambia sola según tu conexión con el juego. No es lo mismo que tu disponibilidad.',
+  },
+}

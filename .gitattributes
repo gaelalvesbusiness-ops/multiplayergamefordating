@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Windows runs these, and cmd needs CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.woff2 binary

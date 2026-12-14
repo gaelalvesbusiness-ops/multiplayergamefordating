@@ -1,0 +1,31 @@
+// English. `satisfies Messages` makes the compiler check that every text is here, and no others.
+import type { Messages } from '../../types.ts'
+import auth from './auth.ts'
+import cardGame from './cardGame.ts'
+import common from './common.ts'
+import discover from './discover.ts'
+import failures from './failures.ts'
+import games from './games.ts'
+import home from './home.ts'
+import matches from './matches.ts'
+import nav from './nav.ts'
+import profile from './profile.ts'
+import safety from './safety.ts'
+import settings from './settings.ts'
+import validation from './validation.ts'
+
+export default {
+  auth,
+  cardGame,
+  common,
+  discover,
+  failures,
+  games,
+  home,
+  matches,
+  nav,
+  profile,
+  safety,
+  settings,
+  validation,
+} satisfies Messages

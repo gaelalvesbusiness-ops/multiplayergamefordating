@@ -1,0 +1,60 @@
+export default {
+  title: 'Settings',
+  description: 'Only you can see these choices.',
+  loadFailed: 'We couldn’t load your settings. {reason}',
+  notReady: 'These settings can’t be saved yet. Try again later.',
+  saved: 'Saved.',
+  language: {
+    label: 'Language',
+    hint: 'For this device and any other you log in on.',
+    automatic: 'Automatic: {language}',
+  },
+  country: {
+    label: 'Country',
+    hint: 'Optional. Only the country, never your city or where you are.',
+    search: 'Search for a country',
+    none: 'None',
+    clear: 'Remove country',
+    noResults: 'No countries found.',
+    results: { one: '{count} country found.', other: '{count} countries found.' },
+    show: 'Show my country on my profile',
+    showHint: 'Players who find you in discovery, and your matches, see it.',
+  },
+  availability: {
+    label: 'Availability',
+    hint: 'For discovery and your matches.',
+    available: {
+      label: 'Available',
+      description: 'I show up in discovery and want to meet people.',
+    },
+    busy: { label: 'Busy', description: 'I don’t show up in discovery for now.' },
+    hidden: {
+      label: 'Hidden',
+      description:
+        'Hide my profile: I don’t show up in discovery, and my matches don’t see my availability.',
+    },
+  },
+  discovery: {
+    title: 'Discovery',
+    description: 'Whether other players can find you, and what they see.',
+    appear: 'Show me in discovery',
+    appearHint: 'Turn this off to hide your profile from people looking for players.',
+    showOnline: 'Show when I’m online',
+    showOnlineHint: 'Players who find you, and your matches, see “Online” while you use the app.',
+    status: {
+      profile_incomplete: 'Finish your profile to use discovery.',
+      closed: 'Discovery isn’t open yet. Your choices are kept for when it is.',
+      restricted: 'Your account can’t use discovery right now.',
+      unverified: 'Your choices are kept. You’ll show up once your age has been verified.',
+      not_opted_in: 'You don’t show up in discovery.',
+      ready: 'You show up in discovery.',
+    },
+    notListed: 'While your availability is “{availability}”, nobody finds you in discovery.',
+  },
+  connection: {
+    label: 'Connection',
+    online: 'Online',
+    offline: 'Offline',
+    hint: 'Changes by itself with your connection to the game. It isn’t the same as your availability.',
+  },
+}
