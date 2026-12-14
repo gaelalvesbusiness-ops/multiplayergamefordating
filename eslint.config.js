@@ -7,8 +7,16 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  // The native projects hold a copy of the built app, and code of their own.
-  globalIgnores(['dist', 'android', 'ios', 'src/types/database.ts']),
+  // The native projects hold a copy of the built app, and code of their own. The Edge Functions'
+  // entry points run on Deno and are checked with deno check (docs/milestone-2/step-5); the code
+  // they share, in supabase/functions/_shared, is checked here.
+  globalIgnores([
+    'dist',
+    'android',
+    'ios',
+    'src/types/database.ts',
+    'supabase/functions/*/index.ts',
+  ]),
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

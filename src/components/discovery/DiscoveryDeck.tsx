@@ -1,5 +1,6 @@
 import { Flag, Heart, RefreshCw, Shuffle, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { CompanionOffer } from '@/components/companion/CompanionOffer'
 import { ReportForm } from '@/components/safety/ReportForm'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -350,6 +351,8 @@ function EmptyDeck({
         <RefreshCw aria-hidden className="size-5" />
         {failure ? t('common.tryAgain') : t('discover.deck.refresh')}
       </Button>
+      {/* Nobody to meet: the AI companion is offered, apart from the players, if it's on. */}
+      {!failure && <CompanionOffer />}
     </Card>
   )
 }

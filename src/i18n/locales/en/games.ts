@@ -15,6 +15,7 @@ export default {
     loadFailed: 'We couldn’t load your rooms. {reason}',
     empty: 'No open rooms yet. A room opens as soon as someone accepts your invitation.',
     privateRoom: 'Private room',
+    ticTacToeRoom: 'Tic-tac-toe room',
     openedAt: 'Opened {date}',
   },
   invitations: {

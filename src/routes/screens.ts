@@ -11,6 +11,7 @@ export const screens = {
   register: async () => ({ Component: (await account()).RegisterPage }),
   resetPassword: async () => ({ Component: (await account()).ResetPasswordPage }),
 
+  companion: async () => ({ Component: (await player()).CompanionPage }),
   conversation: async () => ({ Component: (await player()).ConversationPage }),
   discover: async () => ({ Component: (await player()).DiscoverPage }),
   gestures: async () => ({ Component: (await player()).GesturesPage }),
@@ -24,6 +25,7 @@ export const screens = {
   requireProfile: async () => ({ Component: (await player()).RequireProfile }),
   room: async () => ({ Component: (await player()).RoomPage }),
   start: async () => ({ Component: (await player()).StartPage }),
+  ticTacToe: async () => ({ Component: (await player()).TicTacToePage }),
 }
 
 /**

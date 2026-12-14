@@ -1,7 +1,7 @@
 // Blocking and reporting players, and what deleting an account takes with it.
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { createDatabase } from './database.ts'
+import { awayFromMinuteEnd, createDatabase } from './database.ts'
 
 const DENIED = /permission denied/
 
@@ -238,6 +238,7 @@ test('reports are checked, can’t be repeated while open, and are limited', asy
   // At most 3 a minute and 10 a day.
   const reporter = await db.addPlayer()
   const targets = await Promise.all([1, 2, 3, 4].map(() => db.addPlayer()))
+  await awayFromMinuteEnd()
   for (const target of targets.slice(0, 3)) await report(reporter, target)
   await assert.rejects(report(reporter, targets[3] ?? ''), /too_many_reports/)
 })

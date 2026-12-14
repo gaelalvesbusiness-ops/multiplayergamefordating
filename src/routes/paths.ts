@@ -10,6 +10,10 @@ export const paths = {
   /** A match's friendly gestures. */
   gestures: '/matches/:matchId/gestures',
   play: '/play',
+  /** Tic-tac-toe against the computer, on the device. */
+  ticTacToe: '/play/tic-tac-toe',
+  /** The AI companion. */
+  companion: '/companion',
   friends: '/friends',
   profile: '/profile',
   login: '/login',

@@ -123,6 +123,14 @@ Built in Milestone 2, Step 3, and **switched off**. Nobody can use it until a tr
 
 To read a player's discovery status and matches in a component, call `useDiscovery()`.
 
+## Tic-tac-toe and the AI companion
+
+Built in Milestone 2, Step 5. **Its migrations aren't applied yet**, and once they are, everything that needs them starts switched off. [docs/milestone-2/step-5](docs/milestone-2/step-5/implementation-overview.md) explains it.
+
+- **Against the computer:** on the Play screen, for every player, easy, medium or hard. It runs on the device and needs no switch. The rules and the computer's moves are in `src/lib/ticTacToe.ts`.
+- **With a match:** a fourth kind of interaction. The database is the referee, in functions such as `play_tic_tac_toe`, and `useTicTacToeGame()` keeps the app in step. Switch: `tic_tac_toe`.
+- **Rubi, the AI companion:** offered when there's nobody to meet. Its replies come from the `ai-companion` server function in `supabase/functions`, which alone holds the AI provider's key; the app never does. Switches: `ai_companion` and `ai_provider`. `supabase/functions/.env.example` names its settings; with `AI_PROVIDER` unset or `none`, nothing is sent anywhere.
+
 ## Database changes
 
 Every change to the database is a SQL file in `supabase/migrations`. Don't edit tables in the dashboard, or the files and the database will stop matching.

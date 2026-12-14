@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, test } from 'node:test'
-import { createDatabase } from './database.ts'
+import { awayFromMinuteEnd, createDatabase } from './database.ts'
 
 const db = await createDatabase()
 after(() => db.close())
@@ -866,6 +866,7 @@ test('a report from a conversation keeps which one, for moderators only', async 
 test('asking and sending too often is refused', async () => {
   const { one, two, match, id } = await talking()
   await db.owner('delete from private.request_counts')
+  await awayFromMinuteEnd()
   for (let n = 0; n < 30; n++) await send(one, id, 'reactions.haha')
   await assert.rejects(send(one, id, 'reactions.haha'), /too_many_messages/)
   // The other player isn't affected.
@@ -883,6 +884,7 @@ test('asking and sending too often is refused', async () => {
   // And at most 20 requests or answers a minute.
   const third = await pair()
   const kinds = ['conversation', 'social', 'game']
+  await awayFromMinuteEnd()
   await assert.rejects(
     (async () => {
       for (let n = 0; n < 21; n++) await ask(third.one, third.match, kinds[n % 3])

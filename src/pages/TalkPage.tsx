@@ -17,6 +17,7 @@ import { ConfirmButton } from '@/components/ui/ConfirmButton'
 import { SuccessNotice } from '@/components/ui/SuccessNotice'
 import { useDiscovery } from '@/hooks/useDiscovery'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useFeatures } from '@/hooks/useFeatures'
 import { currentInteraction, useInteractions } from '@/hooks/useInteractions'
 import { useTalkMessages } from '@/hooks/useTalkMessages'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -24,7 +25,7 @@ import { findAvatar } from '@/lib/avatars'
 import type { TalkKind } from '@/lib/messageCatalog'
 import { matchPath, paths } from '@/routes/paths'
 import type { Match } from '@/services/discovery'
-import { endInteraction, markRead } from '@/services/interactions'
+import { endInteraction, isOpen, markRead } from '@/services/interactions'
 import { blockPlayer } from '@/services/safety'
 import type { MatchesNotice } from './MatchesPage'
 
@@ -78,6 +79,7 @@ function Talk({ match, kind }: { match: Match; kind: TalkKind }) {
   const discovery = useDiscovery()
   const interactions = useInteractions()
   const { state, refresh, setViewing } = interactions
+  const { features } = useFeatures()
   const { history, pending, earlier, retryLoad, loadEarlier, send } = useTalkMessages(
     match.id,
     kind,
@@ -94,6 +96,7 @@ function Talk({ match, kind }: { match: Match; kind: TalkKind }) {
 
   const interaction = currentInteraction(state, match.id, kind)
   const talking = interaction?.status === 'accepted'
+  const ticTacToe = currentInteraction(state, match.id, 'tic_tac_toe')
 
   // Messages here aren't announced elsewhere while the player is looking at them.
   useEffect(() => {
@@ -216,7 +219,7 @@ function Talk({ match, kind }: { match: Match; kind: TalkKind }) {
         <div className="grid gap-6">
           {composer}
 
-          {/* The card game can be asked for from here too, as on the match's screen. */}
+          {/* The games can be asked for from here too, as on the match's screen. */}
           {state.status !== 'failed' && (
             <InteractionOption
               match={match}
@@ -225,6 +228,15 @@ function Talk({ match, kind }: { match: Match; kind: TalkKind }) {
               interaction={currentInteraction(state, match.id, 'game')}
             />
           )}
+          {state.status !== 'failed' &&
+            (features?.ticTacToe || (ticTacToe && isOpen(ticTacToe))) && (
+              <InteractionOption
+                match={match}
+                kind="tic_tac_toe"
+                loading={state.status !== 'ready'}
+                interaction={ticTacToe}
+              />
+            )}
 
           {reporting ? (
             <ReportForm

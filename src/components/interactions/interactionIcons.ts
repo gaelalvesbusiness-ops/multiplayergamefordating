@@ -1,5 +1,6 @@
 import {
   Clover,
+  Grid3x3,
   Hand,
   HandFist,
   HandHeart,
@@ -19,6 +20,7 @@ export const kindIcons: Record<InteractionKind, LucideIcon> = {
   conversation: MessageCircleHeart,
   social: HandHeart,
   game: Spade,
+  tic_tac_toe: Grid3x3,
 }
 
 export const gestureIcons: Record<Gesture, LucideIcon> = {

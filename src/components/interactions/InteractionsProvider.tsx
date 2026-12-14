@@ -18,7 +18,7 @@ import { watchPlayer } from '@/services/live'
 const LIVE_UPDATE_GAP = 400
 
 /** Screens where a game is being played, which notices shouldn't interrupt. */
-const IN_A_GAME = /^\/rooms\//
+const IN_A_GAME = /^\/(rooms\/|play\/tic-tac-toe)/
 
 /**
  * Holds the player's interactions, and keeps them up to date while they're logged in and can see

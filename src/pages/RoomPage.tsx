@@ -5,6 +5,7 @@ import { ConnectionNotice } from '@/components/cardGame/ConnectionNotice'
 import { GameOver } from '@/components/cardGame/GameOver'
 import { GettingReady } from '@/components/cardGame/GettingReady'
 import { RoomCard } from '@/components/cardGame/RoomCard'
+import { TicTacToeRoom } from '@/components/ticTacToe/TicTacToeRoom'
 import { LoadFailure } from '@/components/LoadFailure'
 import { LoadingScreen } from '@/components/LoadingScreen'
 import { MessageScreen } from '@/components/MessageScreen'
@@ -64,6 +65,8 @@ function RoomLoader({ roomId }: { roomId: string }) {
 
   // Rooms disappear if either player deletes their account.
   if (!room) return wasHere ? <ClosedRoom closedAt={null} /> : <RoomNotFound />
+  // A Tic-tac-toe room says how its game ended, open or closed.
+  if (room.game === 'tic_tac_toe') return <TicTacToeRoom room={room} userId={user.id} />
   if (room.status === 'closed') return <ClosedRoom closedAt={room.closedAt} />
   return <OpenRoom room={room} userId={user.id} />
 }

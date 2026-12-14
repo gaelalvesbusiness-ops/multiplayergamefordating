@@ -6,11 +6,23 @@ import { isMissingFromDatabase, toFailure, type Failure, type Result } from './f
 
 /**
  * What matched players can ask each other for. Each needs the other player's yes, and either can
- * end it. `conversation` and `social` have messages; `game` opens a private room.
+ * end it. `conversation` and `social` have messages; `game` (the card game) and `tic_tac_toe`
+ * open a private room.
  */
-export type InteractionKind = TalkKind | 'game'
+export type InteractionKind = TalkKind | RoomKind
+export type RoomKind = 'game' | 'tic_tac_toe'
 
-export const INTERACTION_KINDS: InteractionKind[] = ['conversation', 'social', 'game']
+export const INTERACTION_KINDS: InteractionKind[] = [
+  'conversation',
+  'social',
+  'game',
+  'tic_tac_toe',
+]
+
+/** Whether it's played in a room, rather than talked in. */
+export function isRoomKind(kind: InteractionKind): kind is RoomKind {
+  return kind === 'game' || kind === 'tic_tac_toe'
+}
 
 export type InteractionStatus =
   'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'ended'

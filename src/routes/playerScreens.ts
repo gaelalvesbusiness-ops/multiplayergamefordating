@@ -1,4 +1,5 @@
 // Screens for playing. They're downloaded together: see screens.ts.
+export { CompanionPage } from '@/pages/CompanionPage'
 export { ConversationPage, GesturesPage } from '@/pages/TalkPage'
 export { DiscoverPage } from '@/pages/DiscoverPage'
 export { FriendsPage } from '@/pages/FriendsPage'
@@ -10,4 +11,5 @@ export { PlayPage } from '@/pages/PlayPage'
 export { ProfilePage } from '@/pages/ProfilePage'
 export { RoomPage } from '@/pages/RoomPage'
 export { StartPage } from '@/pages/StartPage'
+export { TicTacToePage } from '@/pages/TicTacToePage'
 export { RequireProfile } from './RequireProfile'

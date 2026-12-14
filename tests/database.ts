@@ -47,6 +47,17 @@ const SUPABASE = `
 
 type Row = Record<string, unknown>
 
+/**
+ * Waits, if needed, until at least `seconds` are left in this minute of the clock. Limits are
+ * counted per minute of the clock, so requests on either side of a minute's end are counted
+ * apart: a test that makes a minute's worth of requests starts here, or it could fail now and
+ * then for no reason.
+ */
+export async function awayFromMinuteEnd(seconds = 10) {
+  const left = 60_000 - (Date.now() % 60_000)
+  if (left < seconds * 1000) await new Promise((resolve) => setTimeout(resolve, left + 50))
+}
+
 export interface Game extends Row {
   id: string
   status: string
@@ -164,6 +175,19 @@ export async function createDatabase({ before }: { before?: string } = {}) {
     await owner(`update private.feature_switches set enabled = $1 where name = 'discovery'`, [open])
   }
 
+  /** Switches a feature on or off for everyone, as the project's owner would. */
+  async function setSwitch(name: string, on = true) {
+    await owner(`update private.feature_switches set enabled = $2 where name = $1`, [name, on])
+  }
+
+  /** Changes the AI companion's settings, as the project's owner would. */
+  async function setAiSettings(changes: Record<string, number | boolean>) {
+    for (const [column, value] of Object.entries(changes)) {
+      if (!/^[a-z_]+$/.test(column)) throw new Error(`not a setting: ${column}`)
+      await owner(`update private.ai_settings set ${column} = $1`, [value])
+    }
+  }
+
   let checks = 0
 
   /** Records an age check's outcome, as the trusted verification service would. */
@@ -238,6 +262,8 @@ export async function createDatabase({ before }: { before?: string } = {}) {
     register,
     addPlayer,
     openDiscovery,
+    setSwitch,
+    setAiSettings,
     recordAgeCheck,
     updateDiscovery,
     addMember,

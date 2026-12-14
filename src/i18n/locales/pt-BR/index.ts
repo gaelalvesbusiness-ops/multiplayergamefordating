@@ -3,6 +3,7 @@
 import auth from './auth.ts'
 import cardGame from './cardGame.ts'
 import common from './common.ts'
+import companion from './companion.ts'
 import discover from './discover.ts'
 import failures from './failures.ts'
 import games from './games.ts'
@@ -14,12 +15,14 @@ import nav from './nav.ts'
 import profile from './profile.ts'
 import safety from './safety.ts'
 import settings from './settings.ts'
+import ticTacToe from './ticTacToe.ts'
 import validation from './validation.ts'
 
 export default {
   auth,
   cardGame,
   common,
+  companion,
   discover,
   failures,
   games,
@@ -31,5 +34,6 @@ export default {
   profile,
   safety,
   settings,
+  ticTacToe,
   validation,
 }

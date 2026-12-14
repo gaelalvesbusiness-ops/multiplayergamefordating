@@ -35,6 +35,17 @@ export default {
       incoming: '{username} quiere jugar a las cartas contigo.',
       accepted: 'Su sala está abierta.',
     },
+    tic_tac_toe: {
+      name: 'Tres en raya',
+      description:
+        'Jueguen juntos al Tres en raya, en una sala privada. Gana quien haga tres en raya.',
+      ask: 'Invitar al Tres en raya',
+      open: 'Ir al juego',
+      end: 'Terminar el Tres en raya',
+      endQuestion: '¿Terminar el Tres en raya y cerrar su sala, para los dos?',
+      incoming: '{username} quiere jugar al Tres en raya contigo.',
+      accepted: 'Su sala de Tres en raya está abierta.',
+    },
   },
   status: {
     waiting: 'Esperando la respuesta de {username}. La solicitud vence {time}.',
@@ -103,6 +114,7 @@ export default {
       conversation: '{username} aceptó. Ya pueden charlar.',
       social: '{username} aceptó. Ya pueden intercambiar gestos.',
       game: '{username} aceptó. Su sala está abierta.',
+      tic_tac_toe: '{username} aceptó. Su sala de Tres en raya está abierta.',
     },
     declined: '{username} dijo que ahora no.',
     cancelled: '{username} retiró una solicitud.',
@@ -110,6 +122,7 @@ export default {
       conversation: '{username} terminó la conversación.',
       social: '{username} paró los gestos.',
       game: '{username} terminó el juego.',
+      tic_tac_toe: '{username} terminó el Tres en raya.',
     },
     message: '{username} te envió un mensaje.',
     gesture: '{username} te envió un gesto.',

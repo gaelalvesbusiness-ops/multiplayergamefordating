@@ -16,6 +16,7 @@ export default {
     loadFailed: 'Não conseguimos carregar suas salas. {reason}',
     empty: 'Nenhuma sala aberta ainda. Uma sala se abre assim que alguém aceitar seu convite.',
     privateRoom: 'Sala privada',
+    ticTacToeRoom: 'Sala do Jogo da Velha',
     openedAt: 'Aberta em {date}',
   },
   invitations: {

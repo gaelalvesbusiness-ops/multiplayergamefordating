@@ -1,4 +1,4 @@
-import { DoorOpen } from 'lucide-react'
+import { DoorOpen, Grid3x3 } from 'lucide-react'
 import { useId } from 'react'
 import { LoadFailure } from '@/components/LoadFailure'
 import { ButtonLink } from '@/components/ui/Button'
@@ -47,9 +47,13 @@ export function OpenRooms() {
             <li key={room.id}>
               <LinkCard
                 to={roomPath(room.id)}
-                title={t('games.rooms.privateRoom')}
+                title={
+                  room.game === 'tic_tac_toe'
+                    ? t('games.rooms.ticTacToeRoom')
+                    : t('games.rooms.privateRoom')
+                }
                 description={t('games.rooms.openedAt', { date: formatDateTime(room.createdAt) })}
-                icon={DoorOpen}
+                icon={room.game === 'tic_tac_toe' ? Grid3x3 : DoorOpen}
                 accent="text-club"
               />
             </li>

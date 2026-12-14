@@ -8,6 +8,9 @@ after(() => db.close())
 
 const TABLES = [
   'age_verifications',
+  'ai_conversations',
+  'ai_message_reports',
+  'ai_messages',
   'discovery_actions',
   'discovery_preferences',
   'game_cards',
@@ -23,6 +26,8 @@ const TABLES = [
   'predefined_messages',
   'profiles',
   'public_profiles',
+  'tic_tac_toe_games',
+  'tic_tac_toe_moves',
 ]
 const DENIED = /permission denied/
 
@@ -61,9 +66,10 @@ test('every function players can run needs a login, and has a fixed search path'
        coalesce('search_path=""' = any (proconfig), false) as fixed
      from pg_proc where pronamespace = 'public'::regnamespace`,
   )
-  // 14 from Milestone 1 and Step 2, 14 for discovery, matching, blocking and reporting, and 9 for
-  // interactions.
-  assert.equal(functions.length, 37)
+  // 14 from Milestone 1 and Step 2, 14 for discovery, matching, blocking and reporting, 9 for
+  // interactions, 4 for tic-tac-toe and what's available, 7 for players' AI conversations, and 4
+  // that only the AI companion's Edge Function can run.
+  assert.equal(functions.length, 52)
   for (const { name, anyone, fixed } of functions) {
     assert.equal(anyone, false, name)
     assert.equal(fixed, true, name)
@@ -85,6 +91,49 @@ test('players cannot run the functions behind the scenes', async () => {
   )
   await assert.rejects(db.as(player, 'select private.lock_players($1, $1)', [player]), DENIED)
   await assert.rejects(db.as(player, 'select private.under_report($1, $1)', [player]), DENIED)
+  for (const table of ['ai_settings', 'ai_requests', 'ai_usage_counts', 'ai_spend']) {
+    await assert.rejects(db.as(player, `select * from private.${table}`), DENIED, table)
+  }
+  await assert.rejects(
+    db.as(player, 'update private.ai_settings set allow_mock_replies = true'),
+    DENIED,
+  )
+  await assert.rejects(db.as(player, 'select private.lock_tic_tac_toe($1, $1)', [player]), DENIED)
+  await assert.rejects(db.as(player, 'select private.can_use_ai_companion($1)', [player]), DENIED)
+})
+
+test('only the secret key can run the AI companion’s server functions', async () => {
+  const player = await db.addPlayer()
+  const calls: [string, unknown[]][] = [
+    [
+      'select ai_begin_turn($1, gen_random_uuid(), null, $2, $3, $4, null, 0)',
+      [player, 'hello', 'en', 'mock'],
+    ],
+    ['select ai_finish_turn(gen_random_uuid(), 1, $1, false, 0, 0, 0)', ['hello']],
+    ['select ai_fail_turn(gen_random_uuid(), 1, $1, 0)', ['timeout']],
+    ['select ai_record_blocked($1, gen_random_uuid(), $2)', [player, 'personal_info']],
+  ]
+  for (const someone of [player, null]) {
+    for (const [sql, values] of calls) {
+      await assert.rejects(db.as(someone, sql, values), DENIED, sql)
+    }
+  }
+  const allowed = await db.owner<{ name: string }>(
+    `select oid::regprocedure::text as name from pg_proc
+     where pronamespace = 'public'::regnamespace
+       and has_function_privilege('service_role', oid, 'execute')
+       and not has_function_privilege('authenticated', oid, 'execute')
+     order by 1`,
+  )
+  assert.deepEqual(
+    allowed.map(({ name }) => name),
+    [
+      'ai_begin_turn(uuid,uuid,uuid,text,text,text,text,bigint)',
+      'ai_fail_turn(uuid,integer,text,bigint)',
+      'ai_finish_turn(uuid,integer,text,boolean,integer,integer,bigint)',
+      'ai_record_blocked(uuid,uuid,text)',
+    ],
+  )
 })
 
 test('a table or function that a migration adds starts out private', async () => {

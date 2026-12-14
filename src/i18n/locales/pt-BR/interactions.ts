@@ -36,6 +36,17 @@ export default {
       incoming: '{username} quer jogar cartas com você.',
       accepted: 'A sala de vocês está aberta.',
     },
+    tic_tac_toe: {
+      name: 'Jogo da Velha',
+      description:
+        'Joguem Jogo da Velha juntos, numa sala privada. Quem fizer três em linha ganha.',
+      ask: 'Convidar para o Jogo da Velha',
+      open: 'Ir para o jogo',
+      end: 'Encerrar o Jogo da Velha',
+      endQuestion: 'Encerrar o Jogo da Velha e fechar a sala de vocês, para os dois?',
+      incoming: '{username} quer jogar Jogo da Velha com você.',
+      accepted: 'A sala do Jogo da Velha está aberta.',
+    },
   },
   status: {
     waiting: 'Aguardando a resposta de {username}. O pedido expira {time}.',
@@ -104,6 +115,7 @@ export default {
       conversation: '{username} aceitou. Vocês já podem conversar.',
       social: '{username} aceitou. Vocês já podem trocar gestos.',
       game: '{username} aceitou. A sala de vocês está aberta.',
+      tic_tac_toe: '{username} aceitou. A sala do Jogo da Velha está aberta.',
     },
     declined: '{username} disse que agora não.',
     cancelled: '{username} retirou um pedido.',
@@ -111,6 +123,7 @@ export default {
       conversation: '{username} encerrou a conversa.',
       social: '{username} parou os gestos.',
       game: '{username} encerrou o jogo.',
+      tic_tac_toe: '{username} encerrou o Jogo da Velha.',
     },
     message: '{username} mandou uma mensagem.',
     gesture: '{username} mandou um gesto.',

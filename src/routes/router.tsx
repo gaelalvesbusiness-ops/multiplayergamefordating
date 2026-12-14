@@ -57,6 +57,8 @@ export const router = createBrowserRouter([
                 children: [
                   { path: paths.invitations, lazy: screens.invitations },
                   { path: paths.room, lazy: screens.room },
+                  { path: paths.ticTacToe, lazy: screens.ticTacToe },
+                  { path: paths.companion, lazy: screens.companion },
                 ],
               },
             ],

@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { useInteractions, type InteractionNoticeItem } from '@/hooks/useInteractions'
 import { useTranslation, type Translation } from '@/hooks/useTranslation'
 import { matchPath, roomPath, talkPath } from '@/routes/paths'
+import { isRoomKind } from '@/services/interactions'
 import { kindIcons } from './interactionIcons'
 
 /**
@@ -78,7 +79,7 @@ function noticeText(t: Translation['t'], { event, interaction, username }: Inter
 /** Where the player sees what happened. */
 function noticeTarget({ event, interaction }: InteractionNoticeItem): string | null {
   const { kind, matchId, roomId } = interaction
-  if (kind === 'game') {
+  if (isRoomKind(kind)) {
     return event === 'accepted' && roomId ? roomPath(roomId) : matchPath(matchId)
   }
   return event === 'accepted' || event === 'message' ? talkPath(matchId, kind) : matchPath(matchId)

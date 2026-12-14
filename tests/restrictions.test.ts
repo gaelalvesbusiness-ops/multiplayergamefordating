@@ -343,6 +343,18 @@ test('every function players can call has been decided for suspended players', a
     'complete_turn(uuid,integer)': ['select complete_turn($1, 1)', [game.id], RESTRICTED],
     'finish_game(uuid)': ['select finish_game($1)', [game.id], RESTRICTED],
     'restart_game(uuid)': ['select restart_game($1)', [game.id], RESTRICTED],
+    // Tic-tac-toe: like every other move in a game.
+    'join_tic_tac_toe(uuid)': ['select join_tic_tac_toe(gen_random_uuid())', [], RESTRICTED],
+    'play_tic_tac_toe(uuid,integer,integer)': [
+      'select play_tic_tac_toe(gen_random_uuid(), 4, 1)',
+      [],
+      RESTRICTED,
+    ],
+    'request_tic_tac_toe_rematch(uuid,boolean)': [
+      'select request_tic_tac_toe_rematch(gen_random_uuid(), true)',
+      [],
+      RESTRICTED,
+    ],
     'get_discovery_candidates(integer,uuid[])': [
       'select * from get_discovery_candidates()',
       [],
@@ -389,6 +401,16 @@ test('every function players can call has been decided for suspended players', a
     'delete_account()',
     'cancel_interaction(uuid)',
     'mark_interactions_read(uuid,text)',
+    // What's available to them (nothing, while suspended), and their own conversations with the
+    // AI companion, which they can always read, end and delete. Talking to it goes through the
+    // Edge Function, which refuses them (aiCompanion.test.ts).
+    'get_feature_availability()',
+    'get_ai_companion_status()',
+    'get_ai_conversations()',
+    'get_ai_messages(uuid,uuid,integer)',
+    'end_ai_conversation(uuid)',
+    'delete_ai_conversation(uuid)',
+    'delete_ai_history()',
   ]
   // Keeping safe works for everyone: blocking, reporting, removing a match, and saying no to,
   // or stopping, an interaction.
@@ -399,6 +421,7 @@ test('every function players can call has been decided for suspended players', a
     'remove_match(uuid)',
     'decline_interaction(uuid)',
     'end_interaction(uuid)',
+    'report_ai_message(uuid,text,text)',
   ]
 
   // A function added later fails here until it's been decided.
@@ -433,6 +456,17 @@ test('every function players can call has been decided for suspended players', a
   await db.closeRoom(sam, room)
   await db.as(sam, 'select * from get_blocked_players()')
   await db.as(sam, 'select * from get_my_reports()')
+  assert.deepEqual(await db.as(sam, 'select * from get_feature_availability() order by feature'), [
+    { feature: 'ai_companion', available: false },
+    { feature: 'tic_tac_toe', available: false },
+  ])
+  assert.equal(
+    (await db.as<{ available: boolean }>(sam, 'select available from get_ai_companion_status()'))[0]
+      ?.available,
+    false,
+  )
+  assert.deepEqual(await db.as(sam, 'select * from get_ai_conversations()'), [])
+  await db.as(sam, 'select delete_ai_history()')
   // The suspension closed Sam's interactions, so there's nothing left to cancel, read or end.
   await db.as(sam, 'select cancel_interaction($1)', [samAsked])
   await db.as(sam, 'select mark_interactions_read($1, $2)', [match, 'conversation'])

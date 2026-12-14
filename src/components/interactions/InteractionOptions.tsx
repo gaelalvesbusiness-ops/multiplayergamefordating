@@ -6,13 +6,20 @@ import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ConfirmButton } from '@/components/ui/ConfirmButton'
 import { useDiscovery } from '@/hooks/useDiscovery'
-import { currentInteraction, useInteractions } from '@/hooks/useInteractions'
+import { useFeatures } from '@/hooks/useFeatures'
+import {
+  currentInteraction,
+  useInteractions,
+  type InteractionsState,
+} from '@/hooks/useInteractions'
 import { useNow } from '@/hooks/useNow'
 import { useTranslation, type Translation } from '@/hooks/useTranslation'
+import { cn } from '@/lib/cn'
 import { formatTimeUntil } from '@/lib/dates'
 import { roomPath, talkPath } from '@/routes/paths'
 import type { Match } from '@/services/discovery'
 import type { Failure, Result } from '@/services/failures'
+import type { Features } from '@/services/features'
 import {
   acceptInteraction,
   cancelInteraction,
@@ -20,6 +27,7 @@ import {
   endInteraction,
   INTERACTION_KINDS,
   isOpen,
+  isRoomKind,
   requestInteraction,
   type Interaction,
   type InteractionKind,
@@ -34,9 +42,12 @@ const COOLDOWN = 60 * 60_000
 export function InteractionOptions({ match }: { match: Match }) {
   const { t } = useTranslation()
   const { state, refresh } = useInteractions()
+  const { features } = useFeatures()
   const headingId = useId()
 
   if (state.status === 'unavailable') return null
+
+  const kinds = INTERACTION_KINDS.filter((kind) => isOffered(kind, features, state, match.id))
 
   return (
     <section aria-labelledby={headingId} className="grid gap-4">
@@ -52,8 +63,8 @@ export function InteractionOptions({ match }: { match: Match }) {
           onRetry={() => void refresh()}
         />
       ) : (
-        <ul className="grid gap-4 xl:grid-cols-3">
-          {INTERACTION_KINDS.map((kind) => (
+        <ul className={cn('grid gap-4', kinds.length > 3 ? 'md:grid-cols-2' : 'xl:grid-cols-3')}>
+          {kinds.map((kind) => (
             <li key={kind}>
               <InteractionOption
                 match={match}
@@ -67,6 +78,22 @@ export function InteractionOptions({ match }: { match: Match }) {
       )}
     </section>
   )
+}
+
+/**
+ * Whether to show a kind. Tic-tac-toe is shown while it's switched on, or while there's one going
+ * on to end, or a request to answer, which a match may have made before it was switched off.
+ */
+function isOffered(
+  kind: InteractionKind,
+  features: Features | null,
+  state: InteractionsState,
+  matchId: string,
+): boolean {
+  if (kind !== 'tic_tac_toe') return true
+  if (features?.ticTacToe) return true
+  const latest = currentInteraction(state, matchId, kind)
+  return latest !== null && isOpen(latest)
 }
 
 type Action = 'ask' | 'accept' | 'decline' | 'cancel'
@@ -116,7 +143,7 @@ export function InteractionOption({
 
   /** Where the interaction goes on, once it has started. */
   function placeOf(roomId: string | null): string | null {
-    if (kind === 'game') return roomId && roomPath(roomId)
+    if (isRoomKind(kind)) return roomId && roomPath(roomId)
     return talkPath(match.id, kind)
   }
 
@@ -219,7 +246,7 @@ export function InteractionOption({
   } else {
     statusText = last && closedText(t, last, isExpired, username)
     // Earlier messages can still be read once it has ended.
-    const history = kind !== 'game' && last?.acceptedAt ? talkPath(match.id, kind) : null
+    const history = !isRoomKind(kind) && last?.acceptedAt ? talkPath(match.id, kind) : null
     actions = (
       <>
         <Button

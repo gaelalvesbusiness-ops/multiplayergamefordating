@@ -58,6 +58,145 @@ export type Database = {
           },
         ]
       }
+      ai_conversations: {
+        Row: {
+          created_at: string
+          ended_at: string | null
+          id: string
+          last_message_at: string
+          message_count: number
+          player_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          last_message_at?: string
+          message_count?: number
+          player_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          last_message_at?: string
+          message_count?: number
+          player_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'ai_conversations_player_id_fkey'
+            columns: ['player_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      ai_message_reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          message_id: string | null
+          reason: string
+          reply_text: string
+          reporter_id: string
+          reviewed_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          message_id?: string | null
+          reason: string
+          reply_text: string
+          reporter_id: string
+          reviewed_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          message_id?: string | null
+          reason?: string
+          reply_text?: string
+          reporter_id?: string
+          reviewed_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'ai_message_reports_message_id_fkey'
+            columns: ['message_id']
+            isOneToOne: false
+            referencedRelation: 'ai_messages'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'ai_message_reports_reporter_id_fkey'
+            columns: ['reporter_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      ai_messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          is_mock: boolean
+          language: string
+          request_id: string
+          role: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          is_mock?: boolean
+          language: string
+          request_id: string
+          role: string
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          is_mock?: boolean
+          language?: string
+          request_id?: string
+          role?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'ai_messages_conversation_id_fkey'
+            columns: ['conversation_id']
+            isOneToOne: false
+            referencedRelation: 'ai_conversations'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       discovery_actions: {
         Row: {
           action: string
@@ -197,6 +336,7 @@ export type Database = {
         Row: {
           closed_at: string | null
           created_at: string
+          game: string
           id: string
           interaction_id: string | null
           invitation_id: string | null
@@ -208,6 +348,7 @@ export type Database = {
         Insert: {
           closed_at?: string | null
           created_at?: string
+          game?: string
           id?: string
           interaction_id?: string | null
           invitation_id?: string | null
@@ -218,6 +359,7 @@ export type Database = {
         Update: {
           closed_at?: string | null
           created_at?: string
+          game?: string
           id?: string
           interaction_id?: string | null
           invitation_id?: string | null
@@ -763,6 +905,152 @@ export type Database = {
           },
         ]
       }
+      tic_tac_toe_games: {
+        Row: {
+          board: string
+          created_at: string
+          ended_by: string | null
+          finished_at: string | null
+          id: string
+          move_count: number
+          o_joined: boolean
+          o_wants_rematch: boolean
+          player_o_id: string
+          player_x_id: string
+          room_id: string
+          round: number
+          started_at: string | null
+          status: string
+          updated_at: string
+          winner_id: string | null
+          winning_line: number[] | null
+          x_joined: boolean
+          x_wants_rematch: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          board?: string
+          created_at?: string
+          ended_by?: string | null
+          finished_at?: string | null
+          id?: string
+          move_count?: number
+          o_joined?: boolean
+          o_wants_rematch?: boolean
+          player_o_id: string
+          player_x_id: string
+          room_id: string
+          round?: number
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          winner_id?: string | null
+          winning_line?: number[] | null
+          x_joined?: boolean
+          x_wants_rematch?: boolean
+        }
+        Update: {
+          board?: string
+          created_at?: string
+          ended_by?: string | null
+          finished_at?: string | null
+          id?: string
+          move_count?: number
+          o_joined?: boolean
+          o_wants_rematch?: boolean
+          player_o_id?: string
+          player_x_id?: string
+          room_id?: string
+          round?: number
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          winner_id?: string | null
+          winning_line?: number[] | null
+          x_joined?: boolean
+          x_wants_rematch?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'tic_tac_toe_games_ended_by_fkey'
+            columns: ['ended_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tic_tac_toe_games_player_o_id_fkey'
+            columns: ['player_o_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tic_tac_toe_games_player_x_id_fkey'
+            columns: ['player_x_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tic_tac_toe_games_room_id_fkey'
+            columns: ['room_id']
+            isOneToOne: false
+            referencedRelation: 'game_rooms'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tic_tac_toe_games_winner_id_fkey'
+            columns: ['winner_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      tic_tac_toe_moves: {
+        Row: {
+          created_at: string
+          game_id: string
+          id: string
+          move_number: number
+          player_id: string
+          square: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          game_id: string
+          id?: string
+          move_number: number
+          player_id: string
+          square: number
+        }
+        Update: {
+          created_at?: string
+          game_id?: string
+          id?: string
+          move_number?: number
+          player_id?: string
+          square?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'tic_tac_toe_moves_game_id_fkey'
+            columns: ['game_id']
+            isOneToOne: false
+            referencedRelation: 'tic_tac_toe_games'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tic_tac_toe_moves_player_id_fkey'
+            columns: ['player_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -776,6 +1064,44 @@ export type Database = {
         }[]
       }
       accept_invitation: { Args: { invitation_token: string }; Returns: string }
+      ai_begin_turn: {
+        Args: {
+          body: string
+          conversation_id: string
+          language: string
+          model: string
+          player_id: string
+          provider: string
+          request_id: string
+          reserve_microusd: number
+        }
+        Returns: Json
+      }
+      ai_fail_turn: {
+        Args: {
+          attempt: number
+          cost_microusd: number
+          reason: string
+          request_id: string
+        }
+        Returns: Json
+      }
+      ai_finish_turn: {
+        Args: {
+          attempt: number
+          cost_microusd: number
+          input_tokens: number
+          output_tokens: number
+          reply: string
+          request_id: string
+          withheld: boolean
+        }
+        Returns: Json
+      }
+      ai_record_blocked: {
+        Args: { player_id: string; reason: string; request_id: string }
+        Returns: undefined
+      }
       block_player: { Args: { target: string }; Returns: undefined }
       cancel_interaction: {
         Args: { interaction_id: string }
@@ -813,12 +1139,55 @@ export type Database = {
         Returns: undefined
       }
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined }
+      delete_ai_conversation: {
+        Args: { conversation_id: string }
+        Returns: undefined
+      }
+      delete_ai_history: { Args: Record<PropertyKey, never>; Returns: undefined }
       draw_card: {
         Args: { session_id: string; turn: number }
         Returns: undefined
       }
+      end_ai_conversation: {
+        Args: { conversation_id: string }
+        Returns: undefined
+      }
       end_interaction: { Args: { interaction_id: string }; Returns: undefined }
       finish_game: { Args: { session_id: string }; Returns: undefined }
+      get_ai_companion_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          available: boolean
+          conversation_id: string
+          daily_limit: number
+          max_message_length: number
+          used_today: number
+        }[]
+      }
+      get_ai_conversations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          id: string
+          last_message_at: string
+          message_count: number
+          preview: string
+          status: string
+        }[]
+      }
+      get_ai_messages: {
+        Args: { before?: string; conversation_id: string; page_size?: number }
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          is_mock: boolean
+          language: string
+          request_id: string
+          role: string
+          status: string
+        }[]
+      }
       get_blocked_players: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -850,6 +1219,13 @@ export type Database = {
           languages: string[]
           show_online: boolean
           status: string
+        }[]
+      }
+      get_feature_availability: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          available: boolean
+          feature: string
         }[]
       }
       get_friend: {
@@ -930,6 +1306,7 @@ export type Database = {
           username: string
         }[]
       }
+      join_tic_tac_toe: { Args: { game_id: string }; Returns: undefined }
       like_player: {
         Args: { target: string }
         Returns: {
@@ -942,7 +1319,15 @@ export type Database = {
         Returns: undefined
       }
       mark_match_seen: { Args: { match_id: string }; Returns: undefined }
+      play_tic_tac_toe: {
+        Args: { game_id: string; move_number: number; square: number }
+        Returns: undefined
+      }
       remove_match: { Args: { match_id: string }; Returns: undefined }
+      report_ai_message: {
+        Args: { details?: string; message_id: string; reason: string }
+        Returns: undefined
+      }
       report_player: {
         Args: {
           context?: string
@@ -959,6 +1344,10 @@ export type Database = {
           room_id: string
           status: string
         }[]
+      }
+      request_tic_tac_toe_rematch: {
+        Args: { game_id: string; wanted?: boolean }
+        Returns: undefined
       }
       restart_game: { Args: { session_id: string }; Returns: undefined }
       send_interaction_message: {
