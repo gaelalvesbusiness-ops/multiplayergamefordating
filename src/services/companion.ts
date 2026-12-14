@@ -23,23 +23,53 @@ import {
 /** The companion's name, the same in every language. */
 export const COMPANION_NAME = 'Rubi'
 
+/**
+ * The version of the consent notice in this app's texts (aiConsent.ts, in each language). The
+ * database asks for consent to one version (private.ai_settings.consent_version): when the wording
+ * changes, change this and the texts, deploy the app, then change the database's, and every
+ * player is asked again.
+ */
+export const AI_CONSENT_VERSION = '2026-12-14-draft'
+
+/** The providers the consent notice can name. 'mock' is the test provider. */
+export type CompanionProvider = 'none' | 'mock' | 'anthropic'
+
+/**
+ * Where the player's consent stands: given; needed (never given); renew (given for an earlier
+ * notice or another provider); withdrawn.
+ */
+export type ConsentState = 'given' | 'needed' | 'renew' | 'withdrawn'
+
 export interface CompanionStatus {
   /** Whether the companion can talk to this player now. */
   available: boolean
   /** The open conversation, if there is one. */
   conversationId: string | null
   dailyLimit: number
+  minuteLimit: number
   usedToday: number
   maxMessageLength: number
+  /** Who writes the replies, which the consent notice names. */
+  provider: CompanionProvider
+  /** The notice version the database asks consent to. */
+  consentVersion: string
+  consent: ConsentState
 }
 
 const UNAVAILABLE: CompanionStatus = {
   available: false,
   conversationId: null,
   dailyLimit: 0,
+  minuteLimit: 0,
   usedToday: 0,
   maxMessageLength: 500,
+  provider: 'none',
+  consentVersion: AI_CONSENT_VERSION,
+  consent: 'needed',
 }
+
+const PROVIDERS: CompanionProvider[] = ['none', 'mock', 'anthropic']
+const CONSENT_STATES: ConsentState[] = ['given', 'needed', 'renew', 'withdrawn']
 
 /**
  * - player: pending (being answered), answered, failed (can be sent again), blocked (stopped by
@@ -94,11 +124,39 @@ export async function getCompanionStatus(): Promise<Result<CompanionStatus>> {
       available: data.available,
       conversationId: data.conversation_id ?? null,
       dailyLimit: data.daily_limit,
+      minuteLimit: data.minute_limit,
       usedToday: data.used_today,
       maxMessageLength: data.max_message_length,
+      // Anything this app doesn't know, it can't name: it's treated as no provider.
+      provider: PROVIDERS.find((known) => known === data.provider) ?? 'none',
+      consentVersion: data.consent_version,
+      consent: CONSENT_STATES.find((known) => known === data.consent) ?? 'needed',
     },
     failure: null,
   }
+}
+
+/**
+ * Records that the player agrees to send their messages to `provider`, as the notice in this app
+ * (AI_CONSENT_VERSION) explains, shown in `language`. Refused with ai_consent_outdated if the
+ * database asks for consent to another notice or provider.
+ */
+export async function giveConsent(
+  provider: CompanionProvider,
+  language: Language,
+): Promise<Failure | null> {
+  const { error, status } = await getSupabase().rpc('give_ai_consent', {
+    notice_version: AI_CONSENT_VERSION,
+    provider,
+    language,
+  })
+  return error && toFailure(error, status)
+}
+
+/** Withdraws the player's consent: nothing more is sent until they agree again. */
+export async function withdrawConsent(): Promise<Failure | null> {
+  const { error, status } = await getSupabase().rpc('withdraw_ai_consent')
+  return error && toFailure(error, status)
 }
 
 export async function getConversations(): Promise<Result<CompanionConversation[]>> {

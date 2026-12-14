@@ -113,6 +113,8 @@ drop function public.ai_finish_turn(uuid, integer, text, boolean, integer, integ
 drop function public.ai_fail_turn(uuid, integer, text, bigint);
 drop function public.ai_record_blocked(uuid, uuid, text);
 drop function public.get_ai_companion_status();
+drop function public.give_ai_consent(text, text, text);
+drop function public.withdraw_ai_consent();
 drop function public.get_ai_conversations();
 drop function public.get_ai_messages(uuid, uuid, integer);
 drop function public.end_ai_conversation(uuid);
@@ -124,6 +126,8 @@ drop function private.ai_reply_json(uuid);
 drop function private.ai_message_status(text, uuid, integer);
 drop function private.expire_ai_requests(private.ai_settings);
 drop function private.take_ai_allowance(uuid, private.ai_settings);
+drop function private.require_ai_consent(uuid, private.ai_settings);
+drop function private.ai_consent_state(uuid, private.ai_settings);
 drop function private.can_use_ai_companion(uuid);
 drop function private.ai_companion_ready();
 
@@ -133,6 +137,7 @@ drop table public.ai_messages;
 drop table public.ai_conversations;
 drop table private.ai_usage_counts;
 drop table private.ai_spend;
+drop table private.ai_consents;
 drop table private.ai_settings;
 
 delete from private.feature_switches where name in ('ai_companion', 'ai_provider');

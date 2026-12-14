@@ -59,7 +59,7 @@ const store: TurnStore = {
       }
       throw new Error('login_check_failed')
     }
-    return data.user?.id ?? null
+    return data.user ? { id: data.user.id, email: data.user.email ?? null } : null
   },
   async beginTurn(turn) {
     const { data, error } = await database.rpc('ai_begin_turn', {
@@ -136,7 +136,8 @@ function providerFor(): ChatProvider | null {
   const client = new Anthropic({
     apiKey,
     timeout: config.timeoutMs,
-    maxRetries: config.maxRetries,
+    // Never: see config.ts.
+    maxRetries: 0,
   })
   return createAnthropicProvider({
     client: {
@@ -146,7 +147,6 @@ function providerFor(): ChatProvider | null {
     },
     model: config.model,
     timeoutMs: config.timeoutMs,
-    maxRetries: config.maxRetries,
     classifyError,
   })
 }

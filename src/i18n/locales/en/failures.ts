@@ -58,6 +58,8 @@ export default {
     wrong_game: 'That room is for a different game.',
     ai_unavailable: 'The AI companion isn’t available right now. Try again later.',
     ai_not_eligible: 'The AI companion isn’t available on your account.',
+    ai_consent_required: 'Before talking with Rubi, read and accept how your messages are handled.',
+    ai_consent_outdated: 'How your messages are handled has changed. Read it again to carry on.',
     ai_rate_limited: 'You’re sending messages too quickly. Wait a moment.',
     ai_daily_limit: 'You’ve used today’s messages with Rubi. Come back tomorrow.',
     ai_busy: 'Rubi is still answering your last message.',

@@ -1,6 +1,6 @@
 # Manual tests still to do: Steps 2 to 5
 
-Milestone 2. Written on 14 December 2026, at the end of Step 5, for the comprehensive testing phase planned for Step 7.
+Milestone 2. Written on 14 December 2026, at the end of Step 5, for the comprehensive testing phase planned for Step 7. Updated the same day, after Step 5 was validated on the test project.
 
 Every test here needs a person, a real device, a real account or a decision. None of them has been done. Automated and scripted tests are in each step's testing report. Tick an item only once it has really been done, and note the date and what was seen.
 
@@ -11,14 +11,17 @@ Each step's guide has a test with two accounts. They need two real accounts, log
 - [ ] **Step 2:** language, country, availability, cards in two languages, and who can see what. [How](step-2/applying-migrations.md#test-it-with-two-accounts)
 - [ ] **Step 3:** the app against the migrated database, and live updates through the live project's Realtime server. Discovery stays off. [How](step-3/applying-migrations.md#test-it-with-two-accounts)
 - [ ] **Step 4:** the same, after Step 4. Interactions can't be used while discovery is off. [How](step-4/applying-migrations.md#test-it-with-two-accounts)
-- [ ] **Step 5:** once its migrations are applied, which they aren't yet. With every switch off, nothing new appears except the computer game, and card rooms work as before. [How](step-5/applying-migrations.md#test-it-with-two-accounts)
-- [ ] **The build that's deployed now**, against the database after Step 5, before the new build replaces it.
+- [ ] **Step 5:** once its migrations are applied to the live project, which they aren't yet. With every switch off, nothing new appears except the computer game, and card rooms work as before. [How](step-5/applying-migrations.md#test-it-with-two-accounts)
+- [ ] **The build that's deployed now**, against the live database after Step 5, before the new build replaces it. On the test project, a script ran the Step 4 build against the Step 5 database: Milestone 1, Steps 3 and 4 worked, and a Tic-tac-toe request it doesn't know was simply not shown.
 - [ ] **An older build, if one is installed**, such as an earlier Android build: log in, open Profile and play a turn. By analysis it keeps working, but it hasn't been tried (Step 3).
-- [ ] **The dashboard's Security Advisor page** after each step's migrations. Its checks were read through the CLI, which runs the same ones, not on the page (Steps 2 to 5).
+- [ ] **The dashboard's Security Advisor page** after each step's migrations. Its checks were read through the CLI, which runs the same ones, not on the page (Steps 2 to 5). For Step 5 on the test project: 22 notices and 50 warnings of the expected kinds, and Auth's leaked-password warning.
+- [ ] **The server function's logs** on the dashboard (Edge Functions, `ai-companion`, Logs), once it's deployed: they should hold event names, codes and counts only, never what anyone wrote. The CLI can't read them, so on the test project they were checked only through the code and the tests.
 
 ## On the test project, with your approval
 
-- [ ] **Step 5's procedure**, with the test provider: the migrations, the server function deployed on Supabase, and the whole of Step 5 with made-up players. [How](step-5/test-project-validation.md)
+Step 5's procedure, with the test provider, was carried out by the developer's scripts on 14 December 2026: the migrations applied, undone and applied again, the server function deployed on Supabase, and the whole of Step 5 through the API and in Chrome, with made-up players. [What happened](step-5/test-project-validation.md#what-happened-on-14-december-2026). What's left there needs a person:
+
+- [ ] **Step 5 by hand on the test project**, by a person, in two browsers: [part 7](step-5/test-project-validation.md#7-try-the-whole-of-step-5-on-the-test-project-only) switches things on again there, and part 8 off. Scripts did it; nobody has looked at it with their own eyes on Supabase.
 - [ ] **The real AI provider**, once chosen, on the test project first, with a small spending limit at the provider:
   - Rubi's replies, read by a person, in Portuguese, English and Spanish;
   - the checks: personal details, attempts to change Rubi's instructions, explicit requests, and someone at risk, who should be pointed to CVV on 188;
@@ -52,7 +55,8 @@ Nothing has been tried on a physical device since Milestone 1.
 - [ ] **Emails**: none were sent in testing. They stay in Portuguese in any case (Step 2).
 - [ ] **Accepting an invitation link made before Step 3** (Step 3).
 - [ ] **Typing the database password for a backup**, with the `postgres` user. On the test project, the CLI's temporary login was used instead (Step 3).
-- [ ] **An account deleted during a Tic-tac-toe game**, seen from the other player's screen (Step 5). Tested in the database only.
+- [ ] **An account deleted during a Tic-tac-toe game**, seen from the other player's screen (Step 5). Tested in the database, and through the API on the test project, but not on the other player's screen.
+- [ ] **The break reminder by really talking for 20 minutes** (Step 5). Tested with the page's clock moved forward.
 - [ ] **Limits by waiting**: a day's limits and a request expiring, by waiting rather than by moving the stored times (Steps 3 to 5).
 
 ## Before anything is switched on for players
@@ -61,5 +65,8 @@ These aren't tests, but each one needs its own end-to-end test once it exists:
 
 - [ ] **Age verification** with a real provider (Step 3).
 - [ ] **Moderation**: who moderates, how, and with what tool; today it's the SQL editor (Steps 3 to 5).
-- [ ] **The companion's consent screen**, naming the provider, and **break reminders** (Step 5).
+- [ ] **The companion's consent wording**, approved by the client and a lawyer in three languages, with the provider named, its retention, and the transfer abroad. The screen exists and works; its wording is a draft. [What's to decide](step-5/ai-consent.md#still-to-decide) (Step 5).
+- [ ] **The break reminders' interval**, 20 minutes, confirmed (Step 5).
+- [ ] **The AI provider chosen**, with an account, billing and a spending limit, and the end-to-end test above with it (Step 5). Until then no real provider has been tried: only the test provider.
 - [ ] **The privacy notice**, covering discovery, conversations, reports and the companion (Steps 3 to 5).
+- [ ] **The lawyer's answers**: how long each kind of data is kept ([D17](step-1/decisions-required.md#d17-how-long-data-is-kept)), the companion-chatbot laws in the countries served, and whether sending messages to a provider in the United States needs more than the consent notice under the LGPD (Steps 3 to 5).

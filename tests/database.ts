@@ -181,7 +181,7 @@ export async function createDatabase({ before }: { before?: string } = {}) {
   }
 
   /** Changes the AI companion's settings, as the project's owner would. */
-  async function setAiSettings(changes: Record<string, number | boolean>) {
+  async function setAiSettings(changes: Record<string, number | boolean | string>) {
     for (const [column, value] of Object.entries(changes)) {
       if (!/^[a-z_]+$/.test(column)) throw new Error(`not a setting: ${column}`)
       await owner(`update private.ai_settings set ${column} = $1`, [value])

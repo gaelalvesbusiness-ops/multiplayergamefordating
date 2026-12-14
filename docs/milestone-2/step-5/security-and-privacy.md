@@ -60,7 +60,7 @@ A fourth setting, `private.ai_settings.allow_mock_replies`, decides whether the 
 
 - **The provider's key is a Supabase secret,** read only by the Edge Function. It's never in the app, never in a `VITE_` setting, and never logged. `supabase/functions/.env.example` lists the settings' names with no values.
 - **The secret key** is used only by the Edge Function, which Supabase gives it. Its database rights are narrow: the four turn functions, reading the games, the moves and the reports. It can't read conversations or change the settings.
-- **The build was searched:** no provider name, key, secret key, or the live or test project's address beyond what the app has always had.
+- **The build was searched:** no provider key, secret key, or the live or test project's address beyond what the app has always had. The provider's name, Anthropic, appears only in the consent notice's texts, which must name it.
 - **Nothing secret is committed:** the checks before the commit searched every changed file.
 
 ## The review
@@ -92,15 +92,15 @@ The review was also run as code, on a throwaway Postgres 17 server set up the wa
 
 Nothing in Step 5 is switched on anywhere. Before each switch is turned on, on the live project:
 
-| Switch         | Needs first                                                                                                                                                                                                                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tic_tac_toe`  | Discovery on, with everything [Step 3 lists](../step-3/security-and-privacy.md#switching-discovery-on): age verification, moderators and the lawyer's answers. The migrations applied, and the new build deployed. An end-to-end test on real phones.                                                  |
-| `ai_companion` | Age verification, since only verified adults may use it. The migrations, the server function and the new build. Consent and the privacy notice naming the provider; the lawyer on the companion-chatbot laws ([still to do](ai-safety-and-privacy.md#still-to-do-before-the-provider-is-switched-on)). |
-| `ai_provider`  | Your approval to spend; a provider account with a spending limit; the caps set in `private.ai_settings`; tested on the test project first ([switching it on](ai-provider-integration.md#switching-it-on)).                                                                                             |
+| Switch         | Needs first                                                                                                                                                                                                                                                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tic_tac_toe`  | Discovery on, with everything [Step 3 lists](../step-3/security-and-privacy.md#switching-discovery-on): age verification, moderators and the lawyer's answers. The migrations applied, and the new build deployed. An end-to-end test on real phones.                                                                        |
+| `ai_companion` | Age verification, since only verified adults may use it. The migrations, the server function and the new build. The consent wording approved, and the privacy notice naming the provider; the lawyer on the companion-chatbot laws ([still to do](ai-safety-and-privacy.md#still-to-do-before-the-provider-is-switched-on)). |
+| `ai_provider`  | Your approval to spend; a provider account with a spending limit; the caps set in `private.ai_settings`; tested on the test project first ([switching it on](ai-provider-integration.md#switching-it-on)).                                                                                                                   |
 
 ## Still open
 
 - **Age verification**, moderators and the lawyer's answers, before discovery or the companion is used by anyone: unchanged from Steps 3 and 4.
-- **Consent to sharing with the AI provider, and break reminders,** before the provider is switched on.
+- **The consent wording and the break-reminder interval,** both built and tested but drafts, approved by the client and a lawyer before the provider is switched on ([consent](ai-consent.md#still-to-decide)).
 - **Moderation tools:** moderators still work in the SQL editor, which gives them access to everything.
-- **The database types** are edited by hand until the migrations are applied and they're regenerated.
+- **The database types** are now generated from the test project, with the migrations applied (the hand-written ones had two wrong foreign keys). They need generating again from the live project once the migrations are applied there.

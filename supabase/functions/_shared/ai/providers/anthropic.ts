@@ -4,8 +4,9 @@
 //
 // Each call: no extended thinking and low effort (short replies, quick and cheap; the model
 // accepts thinking off at effort high or below), no sampling settings (the model refuses them), a
-// token limit, a time limit and at most the configured retries. A safety refusal from the model
-// is a ProviderError('rejected'), never shown as a reply.
+// token limit, a time limit and no retries: each call the SDK made would be charged, and only one
+// could be counted. A safety refusal from the model is a ProviderError('rejected'), never shown
+// as a reply.
 
 import {
   ProviderError,
@@ -27,7 +28,7 @@ export interface AnthropicClient {
         thinking: { type: 'disabled' }
         output_config: { effort: 'low' }
       },
-      options: { signal: AbortSignal; timeout: number; maxRetries: number },
+      options: { signal: AbortSignal; timeout: number; maxRetries: 0 },
     ): PromiseLike<{
       content: { type: string; text?: string }[]
       stop_reason: string | null
@@ -40,7 +41,6 @@ export interface AnthropicOptions {
   client: AnthropicClient
   model: string
   timeoutMs: number
-  maxRetries: number
   /** Sorts an error the SDK threw. Unknown errors count as the provider being unavailable. */
   classifyError: (error: unknown) => ProviderFailure
 }
@@ -61,7 +61,7 @@ export function createAnthropicProvider(options: AnthropicOptions): ChatProvider
             thinking: { type: 'disabled' },
             output_config: { effort: 'low' },
           },
-          { signal: request.signal, timeout: options.timeoutMs, maxRetries: options.maxRetries },
+          { signal: request.signal, timeout: options.timeoutMs, maxRetries: 0 },
         )
       } catch (error) {
         if (error instanceof ProviderError) throw error

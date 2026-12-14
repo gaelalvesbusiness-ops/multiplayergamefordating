@@ -41,7 +41,6 @@ test('with no settings, the companion has no provider and calls nothing', () => 
   assert.deepEqual(config.problems, [])
   assert.equal(config.model, 'claude-haiku-5-5')
   assert.deepEqual(config.pricing, { input: 0.1, output: 0.5 })
-  assert.equal(config.maxRetries, 0)
   assert.equal(config.timeoutMs, 20_000)
   assert.equal(config.moderation, 'classifier')
 })
@@ -49,17 +48,18 @@ test('with no settings, the companion has no provider and calls nothing', () => 
 test('settings are checked, and limited to safe values', () => {
   const config = settings({
     AI_PROVIDER: 'anthropic',
-    AI_MAX_RETRIES: '5',
     AI_TIMEOUT_MS: '999999',
     AI_MAX_REPLY_TOKENS: '1',
     AI_ALLOWED_ORIGINS: 'https://a.example, ,https://b.example',
   })
   assert.deepEqual(config.problems, [])
-  assert.equal(config.maxRetries, 1)
   assert.equal(config.timeoutMs, 60_000)
   assert.equal(config.maxReplyTokens, 16)
   assert.deepEqual(config.allowedOrigins, ['https://a.example', 'https://b.example'])
 
+  // The SDK never retries: a setting asking it to is refused, not ignored.
+  assert.match(settings({ AI_MAX_RETRIES: '1' }).problems.join(), /AI_MAX_RETRIES/)
+  assert.deepEqual(settings({ AI_MAX_RETRIES: '0' }).problems, [])
   assert.match(settings({ AI_PROVIDER: 'openai' }).problems.join(), /AI_PROVIDER/)
   assert.match(settings({ AI_MODEL: 'Not a model!' }).problems.join(), /AI_MODEL/)
   assert.match(settings({ AI_MODEL: 'some-new-model' }).problems.join(), /PRICE/)
@@ -78,8 +78,52 @@ test('settings are checked, and limited to safe values', () => {
     settings({ AI_PROVIDER: 'anthropic', AI_MODERATION: 'rules_only' }).problems.join(),
     /classifier/,
   )
-  assert.deepEqual(settings({ AI_PROVIDER: 'mock', AI_MODERATION: 'rules_only' }).problems, [])
-  assert.equal(settings({ AI_PROVIDER: 'mock', AI_MODEL: 'claude-opus-5-5' }).model, 'mock')
+  const mock = {
+    AI_PROVIDER: 'mock',
+    AI_ALLOWED_ORIGINS: 'http://localhost:5173',
+    AI_MOCK_ACCOUNT_SUFFIX: '.tp5@example.com',
+  }
+  assert.deepEqual(settings({ ...mock, AI_MODERATION: 'rules_only' }).problems, [])
+  assert.equal(settings({ ...mock, AI_MODEL: 'claude-opus-5-5' }).model, 'mock')
+})
+
+test('a provider without the settings it needs answers no one', () => {
+  // Without the app's origins, no browser may call, rather than every one.
+  assert.match(settings({ AI_PROVIDER: 'anthropic' }).problems.join(), /AI_ALLOWED_ORIGINS/)
+  assert.match(
+    settings({ AI_PROVIDER: 'anthropic', AI_ALLOWED_ORIGINS: ' , ' }).problems.join(),
+    /AI_ALLOWED_ORIGINS/,
+  )
+  // Never a wildcard, nor anything that isn't an origin.
+  for (const origins of ['*', 'https://*.example', 'example.com', 'https://example.com/app']) {
+    assert.match(
+      settings({ AI_PROVIDER: 'anthropic', AI_ALLOWED_ORIGINS: origins }).problems.join(),
+      /AI_ALLOWED_ORIGINS/,
+      origins,
+    )
+  }
+  assert.deepEqual(
+    settings({
+      AI_PROVIDER: 'anthropic',
+      AI_ALLOWED_ORIGINS: 'https://app.example,https://localhost,capacitor://localhost',
+    }).problems,
+    [],
+  )
+  // The test provider also needs to know which accounts are made up for testing.
+  assert.match(
+    settings({ AI_PROVIDER: 'mock', AI_ALLOWED_ORIGINS: 'https://app.example' }).problems.join(),
+    /AI_MOCK_ACCOUNT_SUFFIX/,
+  )
+  assert.match(
+    settings({
+      AI_PROVIDER: 'mock',
+      AI_ALLOWED_ORIGINS: 'https://app.example',
+      AI_MOCK_ACCOUNT_SUFFIX: 'example.com',
+    }).problems.join(),
+    /AI_MOCK_ACCOUNT_SUFFIX/,
+  )
+  // With no provider there's nothing to protect: it answers that the companion is unavailable.
+  assert.deepEqual(settings({}).problems, [])
 })
 
 test('costs are in millionths of a dollar, rounded up', () => {
@@ -380,7 +424,6 @@ test('Claude is asked for a short reply: no extended thinking, low effort, limit
     client: stand,
     model: 'claude-haiku-5-5',
     timeoutMs: 20_000,
-    maxRetries: 0,
     classifyError: () => 'unavailable',
   })
   const result = await claude.generate(request())
@@ -409,7 +452,6 @@ test('Claude’s refusals, empty answers and cut-off answers', async () => {
       client: client(response).stand,
       model: 'claude-haiku-5-5',
       timeoutMs: 1000,
-      maxRetries: 0,
       classifyError: () => 'unavailable',
     })
   const usage = { input_tokens: 10, output_tokens: 0 }
@@ -437,7 +479,6 @@ test('Claude’s errors are sorted, and the player leaving counts as cancelled',
       client: client(null, new Error('from the SDK')).stand,
       model: 'claude-haiku-5-5',
       timeoutMs: 1000,
-      maxRetries: 0,
       classifyError: () => kind,
     })
   for (const [kind, charged] of [

@@ -61,6 +61,10 @@ export default {
     wrong_game: 'Essa sala é de outro jogo.',
     ai_unavailable: 'A companhia de IA não está disponível agora. Tente de novo mais tarde.',
     ai_not_eligible: 'A companhia de IA não está disponível na sua conta.',
+    ai_consent_required:
+      'Antes de conversar com a Rubi, leia e aceite como suas mensagens são tratadas.',
+    ai_consent_outdated:
+      'A forma como suas mensagens são tratadas mudou. Leia de novo para continuar.',
     ai_rate_limited: 'Você está mandando mensagens rápido demais. Espere um pouco.',
     ai_daily_limit: 'Você usou as mensagens de hoje com a Rubi. Volte amanhã.',
     ai_busy: 'A Rubi ainda está respondendo sua última mensagem.',

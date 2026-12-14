@@ -49,6 +49,10 @@ export default {
     left: { one: '{count} message left today', other: '{count} messages left today' },
     reached: 'You’ve used today’s messages with Rubi. Come back tomorrow.',
   },
+  breakReminder: {
+    text: 'You’ve been talking with Rubi for about {minutes} minutes. How about a short break? Stretch, have some water, or catch up with people you know.',
+    dismiss: 'OK',
+  },
   stopped: {
     ai_personal_info:
       'That message wasn’t sent: it looks like it has personal details. Keep things like emails, phone numbers and documents to yourself.',

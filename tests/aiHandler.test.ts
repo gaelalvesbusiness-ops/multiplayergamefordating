@@ -19,7 +19,7 @@ const db = await createDatabase()
 after(() => db.close())
 const ai = aiFunctions(db)
 await db.setSwitch('ai_companion')
-await db.setAiSettings({ allow_mock_replies: true, per_minute: 100 })
+await db.setAiSettings({ allow_mock_replies: true, per_minute: 100, provider: 'mock' })
 
 const ORIGIN = 'https://app.example'
 const CONFIG: AiConfig = {
@@ -28,9 +28,9 @@ const CONFIG: AiConfig = {
   pricing: KNOWN_PRICES.mock ?? { input: 0.1, output: 0.5 },
   maxReplyTokens: 350,
   timeoutMs: 2000,
-  maxRetries: 0,
   moderation: 'classifier',
   allowedOrigins: [ORIGIN],
+  mockAccountSuffix: '@example.com',
   problems: [],
 }
 
@@ -40,6 +40,7 @@ const store = ai.store(tokens)
 /** A player, and the session token that stands for them. */
 async function player(options?: { verified?: boolean }) {
   const id = await db.addMember(undefined, options)
+  await ai.consent(id)
   const token = `token-${randomUUID()}`
   tokens.set(token, id)
   return { id, token }
@@ -88,9 +89,11 @@ async function send(
     origin = ORIGIN,
     signal,
     method = 'POST',
-  }: { origin?: string; signal?: AbortSignal; method?: string } = {},
+  }: { origin?: string | null; signal?: AbortSignal; method?: string } = {},
 ) {
-  const headers: Record<string, string> = { 'content-type': 'application/json', origin }
+  const headers: Record<string, string> = { 'content-type': 'application/json' }
+  // Null: not from a browser, which sends no Origin.
+  if (origin !== null) headers.origin = origin
   if (token) headers.authorization = `Bearer ${token}`
   const response = await handle(
     new Request('http://localhost/functions/v1/ai-companion', {
@@ -443,6 +446,65 @@ test('who may call, and how', async () => {
   const long = await send(handle, sam.token, message('a'.repeat(501)))
   assert.deepEqual([long.status, long.json.error], [400, 'ai_message_too_long'])
   assert.deepEqual(calls, [])
+})
+
+test('origins add to the login check, and never open the door to every site', async () => {
+  const sam = await player()
+  const { handle, calls } = setUp()
+  const elsewhere = 'https://elsewhere.example'
+
+  // A site that isn't the app's: refused, and never told it may read the answer.
+  for (const method of ['OPTIONS', 'POST']) {
+    const answer = await send(handle, sam.token, message('Hi'), { origin: elsewhere, method })
+    assert.equal(answer.status, 403, method)
+    assert.equal(answer.headers.get('access-control-allow-origin'), null, method)
+  }
+  // The app's own origin still needs a login.
+  const anonymous = await send(handle, null, message('Hi'))
+  assert.equal(anonymous.status, 401)
+  assert.equal(anonymous.headers.get('access-control-allow-origin'), ORIGIN)
+  // Not from a browser (no Origin): still needs a login, and gets no permission to share.
+  const direct = await send(handle, null, message('Hi'), { origin: null })
+  assert.equal(direct.status, 401)
+  assert.equal(direct.headers.get('access-control-allow-origin'), null)
+  assert.equal((await send(handle, sam.token, message('Hi'), { origin: null })).status, 200)
+  assert.equal(calls.length > 0, true)
+
+  // Set up without the app's origins, the function answers no one, never everyone.
+  const unset = setUp({ allowedOrigins: [], problems: ['AI_ALLOWED_ORIGINS is needed'] })
+  const refused = await send(unset.handle, sam.token, message('Hi'))
+  assert.equal(refused.status, 403)
+  assert.equal(refused.headers.get('access-control-allow-origin'), null)
+  assert.equal((await send(unset.handle, sam.token, message('Hi'), { origin: null })).status, 503)
+  assert.deepEqual(unset.calls, [])
+})
+
+test('the test provider answers made-up test accounts only', async () => {
+  const sam = await player()
+  const { handle, calls, logs } = setUp({ mockAccountSuffix: '.tp5@example.com' })
+  const answer = await send(handle, sam.token, message('Hi'))
+  assert.deepEqual([answer.status, answer.json.error], [403, 'ai_not_eligible'])
+  assert.deepEqual(calls, [])
+  assert.match(logs.join(), /test_provider_refused/)
+  // Nothing was counted or stored.
+  assert.deepEqual(
+    await db.owner('select 1 from private.ai_requests where player_id = $1', [sam.id]),
+    [],
+  )
+})
+
+test('without the player’s consent, nothing reaches the provider', async () => {
+  const kim = await db.addMember()
+  const token = `token-${randomUUID()}`
+  tokens.set(token, kim)
+  const { handle, calls } = setUp()
+  for (const text of ['Hi', 'my email is kim@example.com']) {
+    const answer = await send(handle, token, message(text))
+    assert.deepEqual([answer.status, answer.json.error], [403, 'ai_consent_required'], text)
+  }
+  assert.deepEqual(calls, [])
+  await ai.agree(kim)
+  assert.equal((await send(handle, token, message('Hi'))).json.status, 'answered')
 })
 
 test('the database’s refusals reach the app as the right answers', async () => {

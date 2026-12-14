@@ -1,5 +1,6 @@
 // Brazilian Portuguese, the language the app was written in. Every other language has the same
 // texts, and the compiler checks that none is missing (see ../../types.ts).
+import aiConsent from './aiConsent.ts'
 import auth from './auth.ts'
 import cardGame from './cardGame.ts'
 import common from './common.ts'
@@ -19,6 +20,7 @@ import ticTacToe from './ticTacToe.ts'
 import validation from './validation.ts'
 
 export default {
+  aiConsent,
   auth,
   cardGame,
   common,

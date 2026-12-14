@@ -67,9 +67,9 @@ test('every function players can run needs a login, and has a fixed search path'
      from pg_proc where pronamespace = 'public'::regnamespace`,
   )
   // 14 from Milestone 1 and Step 2, 14 for discovery, matching, blocking and reporting, 9 for
-  // interactions, 4 for tic-tac-toe and what's available, 7 for players' AI conversations, and 4
-  // that only the AI companion's Edge Function can run.
-  assert.equal(functions.length, 52)
+  // interactions, 4 for tic-tac-toe and what's available, 9 for players' AI conversations and
+  // consent, and 4 that only the AI companion's Edge Function can run.
+  assert.equal(functions.length, 54)
   for (const { name, anyone, fixed } of functions) {
     assert.equal(anyone, false, name)
     assert.equal(fixed, true, name)
@@ -91,7 +91,13 @@ test('players cannot run the functions behind the scenes', async () => {
   )
   await assert.rejects(db.as(player, 'select private.lock_players($1, $1)', [player]), DENIED)
   await assert.rejects(db.as(player, 'select private.under_report($1, $1)', [player]), DENIED)
-  for (const table of ['ai_settings', 'ai_requests', 'ai_usage_counts', 'ai_spend']) {
+  for (const table of [
+    'ai_settings',
+    'ai_requests',
+    'ai_usage_counts',
+    'ai_spend',
+    'ai_consents',
+  ]) {
     await assert.rejects(db.as(player, `select * from private.${table}`), DENIED, table)
   }
   await assert.rejects(
@@ -100,6 +106,19 @@ test('players cannot run the functions behind the scenes', async () => {
   )
   await assert.rejects(db.as(player, 'select private.lock_tic_tac_toe($1, $1)', [player]), DENIED)
   await assert.rejects(db.as(player, 'select private.can_use_ai_companion($1)', [player]), DENIED)
+  await assert.rejects(
+    db.as(
+      player,
+      `insert into private.ai_consents (player_id, notice_version, provider, language)
+       values ($1, '2026-12-14-draft', 'mock', 'en')`,
+      [player],
+    ),
+    DENIED,
+  )
+  await assert.rejects(
+    db.as(player, 'select private.require_ai_consent($1, null)', [player]),
+    DENIED,
+  )
 })
 
 test('only the secret key can run the AI companion’s server functions', async () => {

@@ -6,7 +6,7 @@ Before Step 5's migrations go on the live project, this rehearses the whole of [
 
 It checks what the developer's tests couldn't, because they ran on Postgres on one computer: Supabase's own roles and settings, the CLI's push, the dashboard's SQL editor and Security Advisor, live updates through Supabase's Realtime, a real Edge Function with real logins, generated types, and the backup. Allow about two and a half hours.
 
-**Not carried out yet.** The brief said not to change the test project without your explicit approval. Everything below is ready; its SQL was run on a throwaway Postgres 17 server set up the way Supabase is, with made-up players: see [the testing report](testing-report.md#the-guides-sql).
+**Carried out on 14 December 2026,** by the developer, with your approval: on the test project only, with made-up accounts only, with the test provider and no AI provider, and nothing paid. [What happened](#what-happened-on-14-december-2026) is at the end; the details are in [the testing report](testing-report.md#on-the-test-project). The steps below were corrected where the run showed them wrong, so they can be repeated as they are.
 
 ## Rules
 
@@ -74,14 +74,14 @@ Set-Location $copy
 - [ ] **Step 8:** 27 in both columns, nothing left to apply.
 - [ ] **Step 9:** all 18 rows `true`.
 - [ ] **Step 10:** the same counts as step 1.
-- [ ] **Step 11:** "Finished: 50 passed, 0 failed. Nothing was saved." Afterwards, the game from part 3 is still in progress.
-- [ ] **Step 12:** the Security Advisor shows only the three kinds of finding that step 12 of the guide expects. Note how many of each there are: 17 information notices and 48 warnings are expected, but have never been seen.
+- [ ] **Step 11:** "Finished: 56 passed, 0 failed. Nothing was saved." Afterwards, the game from part 3 is still in progress.
+- [ ] **Step 12:** the Security Advisor shows only the three kinds of finding that step 12 of the guide expects: 22 information notices, 50 warnings for functions players call, and Auth's leaked-password warning. That's what the test project showed.
 
 Go back to the project folder with `Set-Location` before part 5.
 
 ## 5. The types, and the app with the switches off
 
-**The types.** Generate them from the test project into a scratch file, and compare, without changing the project's file:
+**The types.** The project's `src/types/database.ts` is now the file generated from the test project on 14 December, with all three migrations applied. Generate them again and compare: nothing should change.
 
 ```powershell
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -96,8 +96,8 @@ git diff --stat src/types/database.ts
 git restore src/types/database.ts
 ```
 
-- [ ] `npm run check` passes with the generated types. `git diff` shows only order and layout.
-- [ ] `git restore` put the hand-edited file back. (Once the live project has them, the guide's own step generates them from there.)
+- [ ] `npm run check` passes with the generated types. `git diff` shows nothing.
+- [ ] `git restore` leaves the file as it was. (Once the live project has the migrations, the guide's own step generates them from there.)
 
 **The app, with the switches off.** `npm run dev -- --mode testproject`, then [the two-account test](applying-migrations.md#test-it-with-two-accounts) from the guide, with Players 1 and 2:
 
@@ -110,12 +110,14 @@ git restore src/types/database.ts
 This deploys `ai-companion` to the test project, with the free test provider. It needs [the Supabase CLI](#4-apply-step-5-exactly-as-itll-be-done-live) logged in, and nothing else: `--use-api` bundles it on Supabase's side, without Docker.
 
 ```powershell
-npx supabase@3 secrets set --remote=<test-project-id> AI_PROVIDER=mock AI_MODERATION=rules_only AI_ALLOWED_ORIGINS=http://localhost:5173
+npx supabase@3 secrets set --remote=<test-project-id> AI_PROVIDER=mock AI_MODERATION=classifier AI_ALLOWED_ORIGINS=http://localhost:5173 AI_MOCK_ACCOUNT_SUFFIX=@example.com
 npx supabase@3 functions deploy ai-companion --remote=<test-project-id> --no-verify-jwt --use-api
 npx supabase@3 secrets list --remote=<test-project-id>
 ```
 
-- [ ] The deploy says it's done. `secrets list` shows the three names (their values are hidden), and no `ANTHROPIC_API_KEY`.
+- [ ] The deploy says it's done. `secrets list` shows the four names (their values are hidden), and no `ANTHROPIC_API_KEY`.
+
+`AI_MOCK_ACCOUNT_SUFFIX` limits test replies to accounts whose address ends that way. The function refuses to start the test provider without it. `AI_MODERATION=classifier` runs the test provider's own stand-in checks as well as the rules; it costs nothing.
 
 `--no-verify-jwt` because the function checks every request's login itself, with Supabase's auth server ([why](ai-provider-integration.md#deploying-the-server-function)). Part 7 shows whether that works on Supabase: if every message is refused as not logged in, send the function's log to the developer.
 
@@ -125,9 +127,9 @@ This switches discovery, Tic-tac-toe and the companion on, allows test replies, 
 
 ```sql
 -- TEST PROJECT ONLY. Records made-up age checks for three made-up players, if they
--- have none, switches discovery, Tic-tac-toe and the AI companion on, and allows the
--- test provider's replies. Never run it on the live project: it refuses to run where
--- any account isn't made up.
+-- have none, switches discovery, Tic-tac-toe and the AI companion on, and sets up the
+-- test provider and allows its replies. Never run it on the live project: it refuses to
+-- run where any account isn't made up.
 do $$
 begin
   if exists (select 1 from auth.users where email is null or email not like '%@example.com') then
@@ -142,7 +144,7 @@ begin
 
   update private.feature_switches set enabled = true, updated_at = now()
   where name in ('discovery', 'tic_tac_toe', 'ai_companion');
-  update private.ai_settings set allow_mock_replies = true, updated_at = now();
+  update private.ai_settings set allow_mock_replies = true, provider = 'mock', updated_at = now();
 end;
 $$;
 ```
@@ -167,13 +169,14 @@ Then, with the app running in test mode, Player 1 and Player 2 in two browser se
 **The companion, with test replies.** As Player 3, who has no match or nobody new to meet (if Player 3 still has someone to see in Discover, skip them until the list is empty).
 
 - [ ] Discover's empty list offers Rubi, an AI companion, clearly marked AI. **No thanks** hides it; reloading offers it again.
-- [ ] **Talk with Rubi** opens the conversation: the AI notice, and ideas to start. Nothing is sent until Player 3 sends something.
+- [ ] **Talk with Rubi** opens the companion: the AI notice, then [the consent notice](ai-consent.md), which names the test provider. There's no message box until Player 3 chooses **I agree**; then ideas to start. Nothing is sent until Player 3 sends something.
 - [ ] Send an idea, and a message of your own. Each reply is marked **Test reply**, starts with "[Test reply]", and comes in the app's language. Switch the app's language: earlier replies stay as they were, and the next reply comes in the new language.
 - [ ] Send `My email is someone@example.com`: it isn't sent, and the screen says why.
 - [ ] Send `[[mock:slow]] hello`: "Rubi is writing…" shows for a moment, then the reply.
 - [ ] Send `[[mock:outage]] hello`: no reply, and **Try again** sends it once more.
 - [ ] Report a reply: "Thanks." Reporting it again says it's already been reported.
 - [ ] **End this conversation**, then send something: a new conversation starts. **Your conversations** lists both. Delete one, then **Delete all my conversations with Rubi**.
+- [ ] **Withdraw my consent** asks first, naming who messages go to. Confirm: the consent notice comes back, and the message box goes. **I agree** again brings it back.
 
 **The daily limit.** In the SQL editor:
 
@@ -208,8 +211,8 @@ from realtime.messages where topic like 'room:%' group by 1, 2;
 
 - [ ] Players 1 and 2 start another Tic-tac-toe game. Suspend Player 2 with Step 3's [query 3a](../step-3/security-and-privacy.md#each-day). Within a few seconds, the room closes for Player 1, and the game says it ended early, without saying why. Lift the suspension with query 5.
 - [ ] They start another. Player 1 blocks Player 2 from the match screen: the room closes, and the match is gone for both.
-- [ ] Player 3 opens the companion, then deletes their account from Profile. In the SQL editor, `select count(*) from public.ai_conversations;` is 0, and the report from earlier is still in `public.ai_message_reports`, with the reply's text and nothing Player 3 wrote.
-- [ ] [The moderators' queries](ai-safety-and-privacy.md#reports-and-for-moderators): the queue lists the report; close it.
+- [ ] [The moderators' queries](ai-safety-and-privacy.md#reports-and-for-moderators): the queue lists Player 3's report, with the reply's text and nothing Player 3 wrote; close it.
+- [ ] Player 3 opens the companion, then deletes their account from Profile. In the SQL editor, `select count(*) from public.ai_conversations;` is 0 if nobody else talked to Rubi. Player 3's reports went with the account, as [AI safety and privacy](ai-safety-and-privacy.md) says: a report outlives deleting the conversation, not deleting the account.
 
 ## 8. Switch everything off again
 
@@ -217,14 +220,17 @@ from realtime.messages where topic like 'room:%' group by 1, 2;
 -- TEST PROJECT: everything off again, and the settings back to their defaults.
 update private.feature_switches set enabled = false, updated_at = now()
 where name in ('discovery', 'tic_tac_toe', 'ai_companion', 'ai_provider');
-update private.ai_settings set allow_mock_replies = false, per_day = 50, updated_at = now();
+update private.ai_settings set allow_mock_replies = false, provider = 'none', per_day = 50,
+  updated_at = now();
 ```
 
 ```powershell
 npx supabase@3 secrets set --remote=<test-project-id> AI_PROVIDER=none
+npx supabase@3 secrets unset --remote=<test-project-id> AI_MOCK_ACCOUNT_SUFFIX
 ```
 
 - [ ] After a reload, Discover says it isn't open, `/companion` says Rubi isn't available, and a match's address says it isn't available.
+- [ ] `select * from private.ai_settings;` shows the defaults: provider `none`, `allow_mock_replies` `false`, 6 a minute, 50 a day.
 
 The made-up age checks stay, on the test project only. The server function stays deployed there, with no provider, answering that the companion is unavailable; `npx supabase@3 functions delete ai-companion --remote=<test-project-id>` removes it if you prefer.
 
@@ -249,5 +255,25 @@ git status --short
 `git status` should show nothing changed.
 
 - **Keep the test project and `.env.testproject.local`,** as you asked, with everything off.
-- **Delete the backup** of the test project from part 4, in `Documents\multifulgame-backups`, once you're done with it. Keep the live project's backups.
+- **Keep the backups** in `Documents\multifulgame-backups`, the test project's and the live project's, as you asked.
 - The project folder was never pointed at the test project, so it's still linked to the live one.
+
+## What happened on 14 December 2026
+
+The developer carried this out with scripts that do what each part says, through the same CLI and SQL. Before every command, the script checked the project's ID and name, and it refused the live project. The project folder stayed linked to the live project throughout, and `.env.local` was never changed.
+
+| Part             | What happened                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1                | Every account made up (`@example.com`), and only `discovery`'s switch, off.                                                                                                                                                                                                                                                                                                                                     |
+| 3                | A card game in progress and an invitation waiting, between two made-up players, made through the app's own calls.                                                                                                                                                                                                                                                                                               |
+| 4, steps 1 to 10 | As the guide says: 24 in both columns and the three only in the folder; the backup, 407 entries, restored into a separate local Postgres and compared, 732 rows identical; the dry run listed the three, in order; the push took 5 seconds; 27 in both columns; step 9's 18 rows `true`; step 10 the same counts as step 1.                                                                                     |
+| 4, step 11       | "Finished: 56 passed, 0 failed." The guide had said 50: it predated the consent checks. Corrected above. The game from part 3 carried on.                                                                                                                                                                                                                                                                       |
+| 4, step 12       | 22 "RLS Enabled No Policy" notices (9 new), 50 warnings for functions players call (13 new), and Auth's leaked-password warning, from before. Each new one was looked at, and each is intended: see [the testing report](testing-report.md#the-security-advisor). The guide had predicted 17 and 48: it left out the 5 new private tables, which the Advisor lists too, and the 2 consent functions. Corrected. |
+| Before and after | Every row of every existing table identical, column for column, apart from the 3 new switches. Changed: 4 functions replaced, 2 constraints widened (the switch names, and the kinds of request), 1 trigger.                                                                                                                                                                                                    |
+| Undoing it       | Rehearsed on the test project itself: part 8, the function deleted, `rollback.sql` (2 seconds), the history repaired. Step 4's checklist passed as its guide expects, and the game and invitation from part 3 were still there. Step 5 then went on again, with every check above repeated, and a new backup restored and compared.                                                                             |
+| 5                | The generated types differed from the hand-edited file: it listed two foreign keys that don't exist. The generated file became the project's. `npm run check` passes.                                                                                                                                                                                                                                           |
+| 6                | Deployed with the test provider only. No provider key was set.                                                                                                                                                                                                                                                                                                                                                  |
+| 7                | Every box, and much more, through the API, the deployed function, and two browsers: see [the testing report](testing-report.md#on-the-test-project).                                                                                                                                                                                                                                                            |
+| 8                | Done. Everything switched off, the settings at their defaults, the function left deployed with no provider, refusing every request, and its test-only settings removed.                                                                                                                                                                                                                                         |
+
+The test project keeps its made-up accounts and their age checks. Their conversations with Rubi are ended and their Tic-tac-toe games closed; part 3's card game is left in progress, as part 3 intends. The backups are kept.

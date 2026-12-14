@@ -4,11 +4,11 @@ Milestone 2, Step 5. Written on 14 December 2026, for whoever applies the migrat
 
 This puts Step 5's three migrations on a Supabase project, checks that they worked, and updates the app's database types. Deploying the AI companion's server function is a separate, later step, [at the end](#the-ai-companions-server-function). Allow about an hour, plus the backup.
 
-**Not applied anywhere yet.** As the brief asked, nothing has been applied to the live project or to the separate test project, `multifulgame-test`. The migrations were applied and tested only on Postgres on this computer: in memory for the automated tests, and on a throwaway Postgres 17 server set up the way Supabase is, applied by a role that isn't a superuser. Every SQL query in this guide was run there too, against made-up players: see [the testing report](testing-report.md#the-guides-sql). The order is: approval, then [validating on the test project](test-project-validation.md), then approval again, then this guide on the live project.
+**Not applied to the live project.** On 14 December 2026, with your approval, this guide was carried out on the separate test project, `multifulgame-test`, step by step, with made-up accounts; then undone there with `rollback.sql`, and carried out again. Every step went as written below; the two numbers it had wrong (step 11's count and step 12's) are corrected. See [validating on the test project](test-project-validation.md#what-happened-on-14-december-2026). Before that, the migrations and every SQL query here were tested on Postgres on this computer: see [the testing report](testing-report.md#the-guides-sql). What's left is your approval, then this guide on the live project.
 
 **Every new switch stays off** after this, and nothing here switches discovery on or records an age check. With them off, players can't ask each other for Tic-tac-toe or talk to the AI companion, and nobody sees any difference. Tic-tac-toe against the computer needs nothing from the database: it comes with the new build, not with these migrations.
 
-**Apply the migrations before deploying the new build.** The new build works without them, tested against a database with Step 4 only: everything as before, nothing new offered except the computer game. But until they're applied, every page load sends one or two requests that the database refuses, for the new `game_rooms.game` column, before the app falls back to asking without it, and the companion's and the switches' functions answer "not found". Each is handled, and players notice nothing, but they'd fill the logs. See [the testing report](testing-report.md#without-the-step-5-migrations).
+**Apply the migrations before deploying the new build.** The new build works without them, tested against a database with Step 4 only: everything as before, nothing new offered except the computer game. But until they're applied, the companion's and the switches' functions answer "not found", and a player who has a room that came from a request in a match (not from an invitation link) sends one request per page load that the database refuses, for the new `game_rooms.game` column, before the app carries on without it. Each is handled, and players notice nothing, but they'd fill the logs. See [the testing report](testing-report.md#without-the-step-5-migrations).
 
 ## What gets applied
 
@@ -149,7 +149,7 @@ with
   new_tables(name) as (values
     ('public.tic_tac_toe_games'), ('public.tic_tac_toe_moves'), ('public.ai_conversations'),
     ('public.ai_messages'), ('public.ai_message_reports'), ('private.ai_settings'),
-    ('private.ai_requests'), ('private.ai_usage_counts'), ('private.ai_spend')),
+    ('private.ai_requests'), ('private.ai_usage_counts'), ('private.ai_spend'), ('private.ai_consents')),
   closed_tables(name) as (select name from new_tables where name <> 'public.tic_tac_toe_games'),
   player_functions(signature) as (values
     ('public.join_tic_tac_toe(uuid)'), ('public.play_tic_tac_toe(uuid, integer, integer)'),
@@ -157,7 +157,8 @@ with
     ('public.get_ai_companion_status()'), ('public.get_ai_conversations()'),
     ('public.get_ai_messages(uuid, uuid, integer)'), ('public.end_ai_conversation(uuid)'),
     ('public.delete_ai_conversation(uuid)'), ('public.delete_ai_history()'),
-    ('public.report_ai_message(uuid, text, text)')),
+    ('public.report_ai_message(uuid, text, text)'), ('public.give_ai_consent(text, text, text)'),
+    ('public.withdraw_ai_consent()')),
   turn_functions(signature) as (values
     ('public.ai_begin_turn(uuid, uuid, uuid, text, text, text, text, bigint)'),
     ('public.ai_finish_turn(uuid, integer, text, boolean, integer, integer, bigint)'),
@@ -171,7 +172,9 @@ with
     ('private.ai_companion_ready()'), ('private.can_use_ai_companion(uuid)'),
     ('private.take_ai_allowance(uuid, private.ai_settings)'),
     ('private.expire_ai_requests(private.ai_settings)'),
-    ('private.ai_message_status(text, uuid, integer)'), ('private.ai_reply_json(uuid)'))
+    ('private.ai_message_status(text, uuid, integer)'), ('private.ai_reply_json(uuid)'),
+    ('private.ai_consent_state(uuid, private.ai_settings)'),
+    ('private.require_ai_consent(uuid, private.ai_settings)'))
 select n, check_name, ok
 from (values
   (1, 'discovery is still switched off',
@@ -179,12 +182,13 @@ from (values
   (2, 'the 3 new switches are there, all off',
     (select count(*) = 3 and not bool_or(enabled) from private.feature_switches
      where name in ('tic_tac_toe', 'ai_companion', 'ai_provider'))),
-  (3, 'one row of AI settings, with test replies not allowed',
-    (select count(*) = 1 and not bool_or(allow_mock_replies) from private.ai_settings)),
-  (4, 'the 9 new tables exist, each with row level security on',
-    (select count(*) = 9 and bool_and(coalesce(c.relrowsecurity, false))
+  (3, 'one row of AI settings: no provider set up, test replies not allowed',
+    (select count(*) = 1 and not bool_or(allow_mock_replies) and bool_and(provider = 'none')
+     from private.ai_settings)),
+  (4, 'the 10 new tables exist, each with row level security on',
+    (select count(*) = 10 and bool_and(coalesce(c.relrowsecurity, false))
      from new_tables t left join pg_class c on c.oid = to_regclass(t.name))),
-  (5, 'players and logged-out visitors can''t read or change 8 of them at all',
+  (5, 'players and logged-out visitors can''t read or change 9 of them at all',
     (select bool_and(not has_table_privilege(r, t.name, 'select, insert, update, delete')
                      and not has_any_column_privilege(r, t.name, 'select, insert, update'))
      from closed_tables t cross join (values ('authenticated'), ('anon')) as roles(r))),
@@ -204,8 +208,8 @@ from (values
                        = (t.name in ('public.tic_tac_toe_games', 'public.tic_tac_toe_moves', 'public.ai_message_reports'))
                      and not has_table_privilege('service_role', t.name, 'insert, update, delete, truncate'))
      from new_tables t)),
-  (9, 'the 11 new player functions run as their owner, with a fixed search path',
-    (select count(*) = 11 and bool_and(coalesce(p.prosecdef and p.proconfig @> array['search_path=""'], false))
+  (9, 'the 13 new player functions run as their owner, with a fixed search path',
+    (select count(*) = 13 and bool_and(coalesce(p.prosecdef and p.proconfig @> array['search_path=""'], false))
      from player_functions f left join pg_proc p on p.oid = to_regprocedure(f.signature))),
   (10, 'players can call them; logged-out visitors and the secret key can''t',
     (select bool_and(has_function_privilege('authenticated', f.signature, 'execute')
@@ -219,8 +223,8 @@ from (values
                          and not has_function_privilege('authenticated', f.signature, 'execute')
                          and not has_function_privilege('anon', f.signature, 'execute'))
      from turn_functions f left join pg_proc p on p.oid = to_regprocedure(f.signature))),
-  (12, 'nobody can call the 14 new private functions through the API',
-    (select count(*) = 14 and bool_and(not has_function_privilege('authenticated', f.signature, 'execute')
+  (12, 'nobody can call the 16 new private functions through the API',
+    (select count(*) = 16 and bool_and(not has_function_privilege('authenticated', f.signature, 'execute')
                                        and not has_function_privilege('anon', f.signature, 'execute'))
      from private_functions f where to_regprocedure(f.signature) is not null)),
   (13, 'interactions can be for Tic-tac-toe, and one game at a time per room',
@@ -236,16 +240,18 @@ from (values
     (select regexp_count(d, 'realtime\.send\(') > 0
             and regexp_count(d, 'realtime\.send\(') = regexp_count(d, 'realtime\.send\(''\{\}''::jsonb')
      from pg_get_functiondef('private.announce_tic_tac_toe()'::regprocedure) as d)),
-  (16, 'test replies are refused unless the settings allow them',
+  (16, 'test replies are refused unless the settings allow them, and nothing is sent without consent',
     pg_get_functiondef('public.ai_begin_turn(uuid, uuid, uuid, text, text, text, text, bigint)'::regprocedure)
-      like '%allow_mock_replies%'),
+      like '%allow_mock_replies%'
+    and pg_get_functiondef('public.ai_begin_turn(uuid, uuid, uuid, text, text, text, text, bigint)'::regprocedure)
+      like '%require_ai_consent%'),
   (17, 'the nightly clean-up includes the games and the companion''s records',
     pg_get_functiondef('private.delete_old_records()'::regprocedure) like '%tic_tac_toe_games%'
     and pg_get_functiondef('private.delete_old_records()'::regprocedure) like '%ai_conversations%'
     and pg_get_functiondef('private.delete_old_records()'::regprocedure) like '%ai_requests%'),
-  (18, 'nobody has played Tic-tac-toe or talked to the companion yet',
+  (18, 'nobody has played Tic-tac-toe, agreed to the companion''s notice or talked to it yet',
     not exists (select 1 from public.tic_tac_toe_games) and not exists (select 1 from public.ai_conversations)
-    and not exists (select 1 from private.ai_requests))
+    and not exists (select 1 from private.ai_requests) and not exists (select 1 from private.ai_consents))
 ) as checks (n, check_name, ok)
 order by n;
 ```
@@ -289,7 +295,9 @@ declare
     'select * from public.get_feature_availability()',
     'select * from public.get_ai_companion_status()',
     'select * from public.get_ai_conversations()',
-    'select public.delete_ai_history()'];
+    'select public.delete_ai_history()',
+    format('select public.give_ai_consent(%L, %L, %L)', '2026-12-14-draft', 'anthropic', 'en'),
+    'select public.withdraw_ai_consent()'];
   answers text[] := array['game_not_found', 'game_not_found', 'game_not_found',
     'ai_conversation_not_found', 'ai_conversation_not_found', 'ai_conversation_not_found',
     'ai_message_not_found'];
@@ -314,7 +322,7 @@ begin
 
   foreach t in array array['public.tic_tac_toe_moves', 'public.ai_conversations', 'public.ai_messages',
     'public.ai_message_reports', 'private.ai_settings', 'private.ai_requests', 'private.ai_usage_counts',
-    'private.ai_spend'] loop
+    'private.ai_spend', 'private.ai_consents'] loop
     begin
       execute format('select 1 from %s limit 1', t);
       report := report || 'FAIL: A read ' || t || E'\n';
@@ -386,6 +394,17 @@ begin
     end;
   end loop;
 
+  -- Agreeing to the notice is refused while the companion is off; withdrawing always works.
+  begin
+    perform public.give_ai_consent('2026-12-14-draft', 'anthropic', 'en');
+    report := report || E'FAIL: A agreed while the companion is off\n';
+  exception when others then
+    report := report || case when sqlerrm = 'ai_unavailable' then 'PASS' else 'FAIL' end
+      || ': A can''t agree to the notice while the companion is off (' || sqlerrm || E')\n';
+  end;
+  perform public.withdraw_ai_consent();
+  report := report || E'PASS: A can always withdraw consent\n';
+
   -- Their own history: empty, and deleting it always works.
   select count(*) into n from public.get_ai_conversations();
   perform public.delete_ai_history();
@@ -412,7 +431,8 @@ begin
     select count(*) into n from public.ai_message_reports;
     select count(*) into n from public.tic_tac_toe_games;
     report := report || E'PASS: the secret key can read reports and games, for moderators\n';
-    foreach t in array array['public.ai_conversations', 'public.ai_messages', 'private.ai_settings'] loop
+    foreach t in array array['public.ai_conversations', 'public.ai_messages', 'private.ai_settings',
+      'private.ai_consents'] loop
       begin
         execute format('select 1 from %s limit 1', t);
         report := report || 'FAIL: the secret key read ' || t || E'\n';
@@ -471,21 +491,21 @@ end;
 $$;
 ```
 
-Expect a message starting **"Finished: 50 passed, 0 failed. Nothing was saved."** Any line starting `FAIL` is a problem: send the message to the developer. To confirm nothing was saved, run `select count(*) from public.game_invitations;`: it should be as in step 1.
+Expect a message starting **"Finished: 56 passed, 0 failed. Nothing was saved."** Any line starting `FAIL` is a problem: send the message to the developer. To confirm nothing was saved, run `select count(*) from public.game_invitations;`: it should be as in step 1.
 
 ### 12. The dashboard's advisor
 
-Open **Advisors > Security Advisor** and refresh it. After Step 4 it showed 51 findings, of three kinds. **What to expect after Step 5 is worked out, not yet seen:** nobody has run the Advisor on a project with these migrations. The test project will show the real numbers first.
+Open **Advisors > Security Advisor** and refresh it. After Step 4 it showed 51 findings, of three kinds. After Step 5 the test project showed 73, of the same three kinds: the numbers below are what it showed.
 
-- **"RLS Enabled No Policy"**, an information notice, for 17 tables: the 13 from before, and 4 new ones in `public`: `tic_tac_toe_moves`, `ai_conversations`, `ai_messages` and `ai_message_reports`. Intended: row level security is on and players have no rights on them. Everything goes through the functions. (`tic_tac_toe_games` has its rule; the 4 new tables in `private` aren't part of the API.)
-- **"Signed-In Users Can Execute SECURITY DEFINER Function"**, a warning, for each function players call: 48 of them, 11 more than before. Intended too: these functions are how players reach the tables, and each checks who's calling and what they may do. The 4 functions for the server function aren't among them: signed-in players can't call them.
+- **"RLS Enabled No Policy"**, an information notice, for 22 tables: the 13 from before, 4 new ones in `public` (`tic_tac_toe_moves`, `ai_conversations`, `ai_messages` and `ai_message_reports`) and 5 in `private` (`ai_settings`, `ai_requests`, `ai_usage_counts`, `ai_spend` and `ai_consents`). Intended: row level security is on and players have no rights on them. Everything goes through the functions. (`tic_tac_toe_games` has its rule. The `private` tables aren't part of the API at all; the Advisor lists them anyway, as it did `private.feature_switches`.)
+- **"Signed-In Users Can Execute SECURITY DEFINER Function"**, a warning, for each function players call: 50 of them, 13 more than before (3 for Tic-tac-toe, 1 for what's available, 9 for the companion, consent included). Intended too: these functions are how players reach the tables, and each checks who's calling and what they may do. The 4 functions for the server function aren't among them: signed-in players can't call them.
 - **"Leaked Password Protection Disabled"**, once, if that setting is still off. Not from the migrations.
 
 **Not expected:** anything else naming the new tables or functions, such as a mutable search path, a table without row level security, or a function logged-out visitors can call. Send those to the developer.
 
 ## Regenerate the database types
 
-`src/types/database.ts` was edited by hand to match the new migrations. Once they're live, generate it from the project, as in Steps 3 and 4. In PowerShell, from the project folder:
+`src/types/database.ts` was written by hand to match the new migrations, then generated from the test project once they were applied there. The hand-written file listed two foreign keys that don't exist, so the generated one replaced it; generated again after the migrations were applied a second time, it was identical. Once they're live, generate it from the live project, as in Steps 3 and 4. In PowerShell, from the project folder:
 
 ```powershell
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -573,5 +593,5 @@ The deployed build keeps working: it was tested against a database without Step 
 ## When you're done
 
 - `npx supabase@3 logout` removes the CLI's login from this computer, if you want.
-- Delete the backup from step 5 once Step 5 has been working for a while. Keep the earlier ones, and the test project, as you asked.
+- Keep the backup from step 5, the earlier ones, and the test project, as you asked.
 - Every switch stays off. [Security and privacy](security-and-privacy.md#switching-things-on) lists what has to happen before any is switched on.

@@ -16,15 +16,22 @@ export interface AiConfig {
   maxReplyTokens: number
   /** How long one call to the provider may take, in milliseconds. */
   timeoutMs: number
-  /** How many times the provider's SDK may try a failed call again: 0 or 1. */
-  maxRetries: number
   /**
    * 'classifier' asks the provider whether each message and reply is safe, on top of the rules
    * that always run here. 'rules_only' is for the test provider, and refused with any other.
    */
   moderation: ModerationMode
-  /** Origins the browser may call from. Empty means any. */
+  /**
+   * Origins the browser may call from: the app's addresses. Needed whenever a provider is set:
+   * without them the function answers no one, rather than everyone. They add to the login check,
+   * never replace it: a request without an Origin header (not from a browser) still needs a session.
+   */
   allowedOrigins: string[]
+  /**
+   * With the test provider only: the end of the email address every account it answers must have,
+   * such as '@example.com' for made-up test accounts. Needed with the test provider.
+   */
+  mockAccountSuffix: string
   /** What's wrong with the settings, if anything: the function then answers no one. */
   problems: string[]
 }
@@ -38,6 +45,11 @@ export const KNOWN_PRICES: Record<string, Pricing> = {
 }
 
 export const DEFAULT_MODEL = 'claude-haiku-5-5'
+
+/** An origin as a browser sends it: a scheme and a host, perhaps a port, nothing else. */
+const ORIGIN = /^(https?|capacitor):\/\/[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?(:\d{1,5})?$/
+/** The end of an email address, with its domain: '@example.com' or '.tp5@example.com'. */
+const MOCK_ACCOUNT_SUFFIX = /^[a-z0-9._+-]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/
 
 function number(value: string | undefined, fallback: number, min: number, max: number): number {
   if (value === undefined || value.trim() === '') return fallback
@@ -81,18 +93,34 @@ export function readConfig(env: (name: string) => string | undefined): AiConfig 
     pricing,
     maxReplyTokens: Math.round(number(env('AI_MAX_REPLY_TOKENS'), 350, 16, 2000)),
     timeoutMs: Math.round(number(env('AI_TIMEOUT_MS'), 20_000, 1_000, 60_000)),
-    maxRetries: Math.round(number(env('AI_MAX_RETRIES'), 0, 0, 1)),
     moderation,
     allowedOrigins: (env('AI_ALLOWED_ORIGINS') ?? '')
       .split(',')
       .map((origin) => origin.trim())
       .filter(Boolean),
+    mockAccountSuffix: (env('AI_MOCK_ACCOUNT_SUFFIX') ?? '').trim().toLowerCase(),
     problems,
+  }
+  // Fail safe: no list of origins means no browser may call, not every one.
+  if (provider !== 'none' && config.allowedOrigins.length === 0) {
+    problems.push('AI_ALLOWED_ORIGINS is needed')
+  }
+  if (config.allowedOrigins.some((origin) => !ORIGIN.test(origin))) {
+    problems.push('AI_ALLOWED_ORIGINS must be full origins, such as https://example.com, never *')
+  }
+  // The SDK never tries a call again by itself: a call that timed out may have been charged, and a
+  // hidden second one couldn't be counted. A message that failed is sent again by the player, as a
+  // new attempt that the database reserves and counts on its own.
+  const retries = env('AI_MAX_RETRIES')
+  if (retries !== undefined && retries.trim() !== '0') {
+    problems.push('AI_MAX_RETRIES is no longer used: remove it, or set it to 0')
+  }
+  if (provider === 'mock' && !MOCK_ACCOUNT_SUFFIX.test(config.mockAccountSuffix)) {
+    problems.push('AI_MOCK_ACCOUNT_SUFFIX is needed with the test provider, such as @example.com')
   }
   for (const [name, value] of Object.entries({
     AI_MAX_REPLY_TOKENS: config.maxReplyTokens,
     AI_TIMEOUT_MS: config.timeoutMs,
-    AI_MAX_RETRIES: config.maxRetries,
   })) {
     if (!Number.isFinite(value)) problems.push(`${name} is not a number`)
   }

@@ -2,12 +2,12 @@
 
 Milestone 2, Step 5. Written on 14 December 2026, for developers and whoever applies them.
 
-Step 5 adds three migrations. They're additive: they add tables, a column, functions, triggers, switches and a settings row, replace four functions with versions that do more, and change no existing row. None of the 24 applied migrations was edited. **None is applied to any Supabase project yet:** [applying the migrations](applying-migrations.md) says how, after [the test project](test-project-validation.md), and only with your approval.
+Step 5 adds three migrations. They're additive: they add tables, a column, functions, triggers, switches and a settings row, replace four functions with versions that do more, and change no existing row. None of the 24 applied migrations was edited. **Not applied to the live project.** On 14 December 2026, with your approval, they were applied to the separate test project, checked there, undone with `rollback.sql`, and applied again ([what happened](test-project-validation.md#what-happened-on-14-december-2026)). [Applying the migrations](applying-migrations.md) says how to apply them to the live project, with your approval.
 
 | Order | File                                                                     | What it adds                                                                                                                                     |
 | ----: | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 |     1 | `supabase/migrations/20261216120000_add_tic_tac_toe.sql`                 | Tic-tac-toe between matches: 2 tables, `game_rooms.game`, the interaction kind, 4 player functions, triggers, the `tic_tac_toe` switch           |
-|     2 | `supabase/migrations/20261216130000_add_ai_companion.sql`                | The AI companion: 7 tables, 7 player functions, 4 functions for the server function, the `ai_companion` and `ai_provider` switches, the settings |
+|     2 | `supabase/migrations/20261216130000_add_ai_companion.sql`                | The AI companion: 8 tables, 9 player functions, 4 functions for the server function, the `ai_companion` and `ai_provider` switches, the settings |
 |     3 | `supabase/migrations/20261216140000_keep_step_5_records_for_a_while.sql` | The nightly clean-up, for the new tables                                                                                                         |
 |       | `docs/milestone-2/step-5/rollback.sql`                                   | Undoes all three, newest first, in one transaction                                                                                               |
 
@@ -26,8 +26,11 @@ Each file is one transaction, and each header says what it does and how to undo 
 | `ai_requests`        | `private` | One row per message sent: status, provider, model, tokens, reserved and real cost. No text.          | Nothing                              | Nothing              |
 | `ai_usage_counts`    | `private` | Each player's requests this minute and today                                                         | Nothing                              | Nothing              |
 | `ai_spend`           | `private` | The whole app's cost, requests and tokens per day                                                    | Nothing                              | Nothing              |
+| `ai_consents`        | `private` | Each consent a player gave: notice version, provider, language, when agreed and when withdrawn       | Nothing directly: through functions  | Nothing              |
 
-Row level security is on for all nine. Only `tic_tac_toe_games` has a rule; the rest are reached only through functions.
+`ai_consents` only grows: agreeing again after withdrawing adds a row, so the record shows every period in which a player's messages were sent with their consent. At most one consent per player, notice version and provider stands at a time. See [consent](ai-consent.md#what-agreeing-records).
+
+Row level security is on for all ten. Only `tic_tac_toe_games` has a rule; the rest are reached only through functions.
 
 **Foreign keys:** every table that names a player references `profiles` with `on delete cascade`, so deleting an account deletes its rows. Games and moves go with their room. Messages go with their conversation. A request or a report keeps its row when the conversation or message it pointed at is deleted (`on delete set null`), for the spending checks and the moderators.
 
@@ -52,19 +55,21 @@ Row level security is on for all nine. Only `tic_tac_toe_games` has a rule; the 
 
 All `security definer`, with an empty, fixed search path and every name qualified by its schema. Each takes the player from `auth.uid()`, checks every argument, and treats anyone else's game or conversation as missing. Players can run them; logged-out visitors and the secret key can't.
 
-| Function                                              | What it does                                                                                  |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `join_tic_tac_toe(game_id)`                           | The player is in the room; the game starts when both are                                      |
-| `play_tic_tac_toe(game_id, square, move_number)`      | A move, checked and applied by the database                                                   |
-| `request_tic_tac_toe_rematch(game_id, wanted)`        | Asks for another game, or takes it back                                                       |
-| `get_feature_availability()`                          | Which of Tic-tac-toe with a match and the companion this player can use now                   |
-| `get_ai_companion_status()`                           | Whether the companion can talk to them, their open conversation, their limits and today's use |
-| `get_ai_conversations()`                              | Their conversations, newest first, at most 20                                                 |
-| `get_ai_messages(conversation_id, before, page_size)` | A page of one of their conversations, oldest first, at most 50 at a time                      |
-| `end_ai_conversation(conversation_id)`                | Ends it; it stays in their history                                                            |
-| `delete_ai_conversation(conversation_id)`             | Deletes it and its messages                                                                   |
-| `delete_ai_history()`                                 | Deletes all their conversations                                                               |
-| `report_ai_message(message_id, reason, details)`      | Reports a reply, once                                                                         |
+| Function                                              | What it does                                                                                                        |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `join_tic_tac_toe(game_id)`                           | The player is in the room; the game starts when both are                                                            |
+| `play_tic_tac_toe(game_id, square, move_number)`      | A move, checked and applied by the database                                                                         |
+| `request_tic_tac_toe_rematch(game_id, wanted)`        | Asks for another game, or takes it back                                                                             |
+| `get_feature_availability()`                          | Which of Tic-tac-toe with a match and the companion this player can use now                                         |
+| `get_ai_companion_status()`                           | Whether the companion can talk to them, their open conversation, their limits and today's use                       |
+| `get_ai_conversations()`                              | Their conversations, newest first, at most 20                                                                       |
+| `get_ai_messages(conversation_id, before, page_size)` | A page of one of their conversations, oldest first, at most 50 at a time                                            |
+| `end_ai_conversation(conversation_id)`                | Ends it; it stays in their history                                                                                  |
+| `delete_ai_conversation(conversation_id)`             | Deletes it and its messages                                                                                         |
+| `delete_ai_history()`                                 | Deletes all their conversations                                                                                     |
+| `report_ai_message(message_id, reason, details)`      | Reports a reply, once                                                                                               |
+| `give_ai_consent(notice_version, provider, language)` | Records the player's consent to this notice and provider, if none stands; only while the companion can talk to them |
+| `withdraw_ai_consent()`                               | Withdraws every consent of theirs that stands; always works                                                         |
 
 Reading, ending and deleting conversations, and reporting, work whatever the switches and the player's standing.
 
@@ -122,7 +127,7 @@ Provisional, until the lawyer answers ([D17](../step-1/decisions-required.md#d17
 
 ## Existing players and data
 
-- **No existing row changes.** The new column defaults to `cards`, which every existing room is. The switches and the settings are new rows. The security review compared every row of the 19 existing tables before and after, column for column: identical.
+- **No existing row changes.** The new column defaults to `cards`, which every existing room is. The switches and the settings are new rows. The security review compared every row of the 19 existing tables before and after, column for column: identical. So did applying them to the test project, twice, against snapshots taken just before: only the three new switch rows were added.
 - **Games in progress carry on**, and invitation links made before still open card rooms.
 - **Nothing is announced:** applying sends no live update.
 - **Nobody gains anything** while the switches are off; logged-out visitors gain nothing at all.
@@ -132,7 +137,7 @@ Provisional, until the lawyer answers ([D17](../step-1/decisions-required.md#d17
 
 All in [applying the migrations](applying-migrations.md): the backup, the dry run, the counts before and after, the checklist, the access test, the Security Advisor, regenerating the types, and rolling back. Every SQL query there was run on a throwaway Postgres 17 server set up the way Supabase is.
 
-The database types in `src/types/database.ts` were edited by hand for the new tables and functions. Regenerate them from the project once the migrations are applied ([how](applying-migrations.md#regenerate-the-database-types)).
+The database types in `src/types/database.ts` are the ones generated from the test project, with the three migrations applied. The hand-edited version they replaced listed two foreign keys that don't exist. Regenerate them from the live project once the migrations are applied there ([how](applying-migrations.md#regenerate-the-database-types)): nothing should change.
 
 ## Changes from the Step 1 plan
 

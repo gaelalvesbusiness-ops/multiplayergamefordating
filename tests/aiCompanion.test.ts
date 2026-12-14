@@ -10,7 +10,14 @@ const db = await createDatabase()
 after(() => db.close())
 const ai = aiFunctions(db)
 await db.setSwitch('ai_companion')
-await db.setAiSettings({ allow_mock_replies: true })
+await db.setAiSettings({ allow_mock_replies: true, provider: 'mock' })
+
+/** A verified adult who has agreed to send their messages to the provider set up now. */
+async function member(...args: Parameters<typeof db.addMember>) {
+  const player = await db.addMember(...args)
+  await ai.consent(player)
+  return player
+}
 
 const DENIED = /permission denied/
 
@@ -81,7 +88,7 @@ async function talk(player: string, conversation: string | null = null, body = '
 }
 
 test('a turn stores the message and the reply, and the next one gets them as context', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   const first = randomUUID()
   const turn = await ai.begin(sam, { request: first, body: '  How do I win?  ' })
   assert.equal(turn.outcome, 'started')
@@ -123,7 +130,7 @@ test('a turn stores the message and the reply, and the next one gets them as con
 })
 
 test('the same request sent again gets the same reply, and counts nothing', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   const { id, conversation } = await talk(sam)
   const used = (await status(sam))?.used_today
   const spent = await spentToday()
@@ -138,12 +145,12 @@ test('the same request sent again gets the same reply, and counts nothing', asyn
   assert.equal(await spentToday(), spent)
   assert.equal((await messages(sam, conversation)).length, 2)
   // Another player can't use it.
-  const kim = await db.addMember()
+  const kim = await member()
   await assert.rejects(ai.begin(kim, { request: id }), /invalid_request/)
 })
 
 test('nothing starts while the companion is off, or for anyone who may not use it', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   await db.setSwitch('ai_companion', false)
   try {
     await assert.rejects(ai.begin(sam), /ai_unavailable/)
@@ -155,14 +162,14 @@ test('nothing starts while the companion is off, or for anyone who may not use i
   assert.equal((await status(sam))?.available, true)
 
   // Not a verified adult.
-  const unverified = await db.addMember(undefined, { verified: false })
+  const unverified = await member(undefined, { verified: false })
   await assert.rejects(ai.begin(unverified), /ai_not_eligible/)
   await assert.rejects(ai.recordBlocked(unverified, randomUUID()), /ai_not_eligible/)
   assert.equal((await status(unverified))?.available, false)
   // Not a player at all.
   await assert.rejects(ai.begin(randomUUID()), /ai_not_eligible/)
   // Suspended.
-  const suspended = await db.addMember()
+  const suspended = await member()
   await db.owner(
     `insert into moderation_actions (user_id, action, reason, starts_at, ends_at, created_by)
      values ($1, 'suspend', 'A test.', now(), now() + interval '7 days', 'tests')`,
@@ -173,7 +180,7 @@ test('nothing starts while the companion is off, or for anyone who may not use i
 })
 
 test('test replies only where they are allowed, and an outside provider only when it is on', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   await db.setAiSettings({ allow_mock_replies: false })
   try {
     await assert.rejects(ai.begin(sam), /ai_unavailable/)
@@ -195,19 +202,46 @@ test('test replies only where they are allowed, and an outside provider only whe
   }
   await ai.fail(id, { reason: 'configuration' })
 
-  await db.setSwitch('ai_provider')
+  // An outside provider: only the one set up in the settings, which Sam has agreed to, and only
+  // while it's switched on.
+  await db.setAiSettings({ provider: 'anthropic' })
   try {
+    // Set up but switched off: not offered, though test replies are allowed.
+    assert.equal((await status(sam))?.available, false)
+    await db.setSwitch('ai_provider')
+    assert.equal((await status(sam))?.available, true)
+    await ai.consent(sam)
     const turn = await ai.begin(sam, { provider: 'anthropic', model: 'claude-haiku-5-5' })
     assert.equal(turn.outcome, 'started')
+    // The Edge Function set up with another provider than the settings name: refused.
+    await assert.rejects(ai.begin(sam, { provider: 'mock' }), /ai_unavailable/)
     await db.setSwitch('ai_provider', false)
     await assert.rejects(ai.begin(sam, { provider: 'anthropic' }), /ai_unavailable/)
   } finally {
     await db.setSwitch('ai_provider', false)
+    await db.setAiSettings({ provider: 'mock' })
+  }
+
+  // No provider set up: nobody writes the replies, whatever the switches, so it isn't offered.
+  await db.setSwitch('ai_provider')
+  await db.setAiSettings({ provider: 'none' })
+  try {
+    assert.equal((await status(sam))?.available, false)
+    const features = await db.as<{ feature: string; available: boolean }>(
+      sam,
+      'select * from get_feature_availability()',
+    )
+    assert.equal(features.find((f) => f.feature === 'ai_companion')?.available, false)
+    await assert.rejects(ai.begin(sam, { provider: 'anthropic' }), /ai_unavailable/)
+    await assert.rejects(ai.begin(sam), /ai_unavailable/)
+  } finally {
+    await db.setSwitch('ai_provider', false)
+    await db.setAiSettings({ provider: 'mock' })
   }
 })
 
 test('messages must have something in them, and not too much', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   await assert.rejects(ai.begin(sam, { body: '   ' }), /ai_message_empty/)
   await assert.rejects(ai.begin(sam, { body: 'a'.repeat(501) }), /ai_message_too_long/)
   await assert.rejects(ai.begin(sam, { language: 'fr' }), /invalid_request/)
@@ -226,7 +260,7 @@ test('messages must have something in them, and not too much', async () => {
 
 test('one message at a time for each player, until the earlier one is given up on', async () => {
   await settle()
-  const sam = await db.addMember()
+  const sam = await member()
   const first = randomUUID()
   const turn = await ai.begin(sam, { request: first })
   await assert.rejects(ai.begin(sam), /ai_busy/)
@@ -256,7 +290,7 @@ test('one message at a time for each player, until the earlier one is given up o
 })
 
 test('a message can be sent again after the provider failed, a few times', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   await db.setAiSettings({ per_minute: 100 })
   try {
     const id = randomUUID()
@@ -288,7 +322,7 @@ test('a message can be sent again after the provider failed, a few times', async
 })
 
 test('an unsafe message loses its text, and is never sent again', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   const { conversation } = await talk(sam)
   const id = randomUUID()
   await ai.begin(sam, { request: id, conversation, body: 'Something the classifier flags' })
@@ -311,7 +345,7 @@ test('an unsafe message loses its text, and is never sent again', async () => {
 })
 
 test('messages stopped before the provider are counted, but nothing of them is stored', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   const id = randomUUID()
   await ai.recordBlocked(sam, id, 'personal_info')
   await ai.recordBlocked(sam, id, 'personal_info')
@@ -319,13 +353,13 @@ test('messages stopped before the provider are counted, but nothing of them is s
   assert.equal((await request(id))?.status, 'blocked')
   assert.deepEqual(await conversations(sam), [])
   await assert.rejects(ai.begin(sam, { request: id }), /ai_message_blocked/)
-  const kim = await db.addMember()
+  const kim = await member()
   await assert.rejects(ai.recordBlocked(kim, id), /invalid_request/)
   await assert.rejects(ai.recordBlocked(sam, randomUUID(), 'Not a reason'), /invalid_request/)
 })
 
 test('each player has a limit a minute and a day', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   // Counted in a minute that won't end during the test.
   await db.owner(
     `insert into private.ai_usage_counts (player_id, minute, this_minute, day, today)
@@ -338,7 +372,7 @@ test('each player has a limit a minute and a day', async () => {
   // Stopped messages count too.
   await assert.rejects(ai.recordBlocked(sam, randomUUID()), /ai_rate_limited/)
 
-  const kim = await db.addMember()
+  const kim = await member()
   await db.setAiSettings({ per_minute: 100, per_day: 3 })
   try {
     for (let i = 0; i < 3; i++) await talk(kim)
@@ -358,10 +392,10 @@ test('the whole app has a limit on replies being written at once', async () => {
   try {
     for (let i = 0; i < 2; i++) {
       const id = randomUUID()
-      await ai.begin(await db.addMember(), { request: id })
+      await ai.begin(await member(), { request: id })
       started.push(id)
     }
-    await assert.rejects(ai.begin(await db.addMember()), /ai_capacity/)
+    await assert.rejects(ai.begin(await member()), /ai_capacity/)
   } finally {
     for (const id of started) await ai.fail(id)
     await db.setAiSettings({ in_flight_total: 25 })
@@ -372,7 +406,7 @@ test('spending stops at the daily and monthly budgets, counting replies being wr
   await settle()
   const spent = await spentToday()
   await db.setAiSettings({ daily_budget_microusd: spent + 2500 })
-  const players = [await db.addMember(), await db.addMember(), await db.addMember()]
+  const players = [await member(), await member(), await member()]
   try {
     const one = randomUUID()
     await ai.begin(players[0], { request: one })
@@ -412,7 +446,7 @@ test('spending stops at the daily and monthly budgets, counting replies being wr
 })
 
 test('conversations: a new one ends the open one, and only the newest are kept', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   await db.setAiSettings({ per_minute: 100, max_conversations: 2 })
   try {
     const first = (await talk(sam)).conversation
@@ -439,7 +473,7 @@ test('conversations: a new one ends the open one, and only the newest are kept',
 })
 
 test('a conversation has a limit on its length', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   await db.setAiSettings({ max_messages_per_conversation: 4 })
   try {
     const { conversation } = await talk(sam)
@@ -451,7 +485,7 @@ test('a conversation has a limit on its length', async () => {
 })
 
 test('the context sent with a message is limited, newest kept', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   await db.setAiSettings({ per_minute: 100, context_messages: 3, context_chars: 25 })
   try {
     let { conversation } = await talk(sam, null, 'one')
@@ -468,7 +502,7 @@ test('the context sent with a message is limited, newest kept', async () => {
 })
 
 test('history is read a page at a time, newest page first', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   await db.setAiSettings({ per_minute: 100 })
   try {
     let conversation: string | null = null
@@ -497,8 +531,8 @@ test('history is read a page at a time, newest page first', async () => {
 })
 
 test('only the player can see, end or delete their conversations', async () => {
-  const sam = await db.addMember()
-  const kim = await db.addMember()
+  const sam = await member()
+  const kim = await member()
   const { conversation } = await talk(sam)
   const [, reply] = await messages(sam, conversation)
 
@@ -530,7 +564,7 @@ test('only the player can see, end or delete their conversations', async () => {
 })
 
 test('ending and deleting conversations, and the whole history', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   await db.setAiSettings({ per_minute: 100 })
   try {
     const { conversation } = await talk(sam)
@@ -573,7 +607,7 @@ test('ending and deleting conversations, and the whole history', async () => {
 })
 
 test('replies can be reported once, and the report outlives the conversation', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   const { conversation } = await talk(sam)
   const [mine, reply] = await messages(sam, conversation)
   const report = (id: string | undefined, reason = 'inaccurate', details: string | null = null) =>
@@ -603,7 +637,7 @@ test('replies can be reported once, and the report outlives the conversation', a
 })
 
 test('deleting an account deletes everything the companion kept about it', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   await db.setAiSettings({ per_minute: 100 })
   try {
     const { conversation } = await talk(sam)
@@ -620,6 +654,7 @@ test('deleting an account deletes everything the companion kept about it', async
       ['ai_message_reports', 'reporter_id'],
       ['private.ai_requests', 'player_id'],
       ['private.ai_usage_counts', 'player_id'],
+      ['private.ai_consents', 'player_id'],
     ]) {
       assert.equal(
         (await db.owner(`select 1 from ${table} where ${column} = $1`, [sam])).length,
@@ -637,7 +672,7 @@ test('deleting an account deletes everything the companion kept about it', async
 })
 
 test('old records are deleted on schedule', async () => {
-  const sam = await db.addMember()
+  const sam = await member()
   const { id, conversation } = await talk(sam)
   const [, reply] = await messages(sam, conversation)
   await db.as(sam, 'select report_ai_message($1, $2)', [reply?.id, 'other'])
@@ -684,4 +719,215 @@ test('old records are deleted on schedule', async () => {
     1,
   )
   assert.equal(await left('select 1 from ai_message_reports where reporter_id = $1', [sam]), 0)
+})
+
+const consentState = async (player: string) =>
+  (
+    await db.as<{
+      provider: string
+      consent_version: string
+      consent: string
+      minute_limit: number
+    }>(
+      player,
+      'select provider, consent_version, consent, minute_limit from get_ai_companion_status()',
+    )
+  )[0]
+const consents = (player: string) =>
+  db.owner<{ notice_version: string; provider: string; language: string; withdrawn: boolean }>(
+    `select notice_version, provider, language, withdrawn_at is not null as withdrawn
+     from private.ai_consents where player_id = $1 order by agreed_at`,
+    [player],
+  )
+
+test('nothing is sent until the player agrees to the notice and the provider', async () => {
+  const sam = await db.addMember()
+  assert.deepEqual(await consentState(sam), {
+    provider: 'mock',
+    consent_version: '2026-12-14-draft',
+    consent: 'needed',
+    minute_limit: 6,
+  })
+  await assert.rejects(ai.begin(sam), /ai_consent_required/)
+  await assert.rejects(ai.recordBlocked(sam, randomUUID()), /ai_consent_required/)
+  // Refused before anything was stored or counted.
+  assert.equal((await status(sam))?.used_today, 0)
+  assert.deepEqual(await conversations(sam), [])
+
+  // Agreeing to a notice or a provider other than the current one is refused: the app must show
+  // the current notice.
+  const agree = (version: string, provider: string, language = 'pt-BR') =>
+    db.as(sam, 'select give_ai_consent($1, $2, $3)', [version, provider, language])
+  await assert.rejects(agree('2026-01-01-old', 'mock'), /ai_consent_outdated/)
+  await assert.rejects(agree('2026-12-14-draft', 'anthropic'), /ai_consent_outdated/)
+  await assert.rejects(agree('2026-12-14-draft', 'mock', 'fr'), /invalid_request/)
+  await agree('2026-12-14-draft', 'mock')
+  await agree('2026-12-14-draft', 'mock') // again: nothing changes
+  assert.deepEqual(await consents(sam), [
+    { notice_version: '2026-12-14-draft', provider: 'mock', language: 'pt-BR', withdrawn: false },
+  ])
+  assert.equal((await consentState(sam))?.consent, 'given')
+  assert.equal((await ai.begin(sam)).outcome, 'started')
+})
+
+test('a player can withdraw, keep their history, and agree again', async () => {
+  const sam = await db.addMember()
+  await ai.agree(sam)
+  const turn = await ai.begin(sam)
+  await ai.finish(
+    (
+      await db.owner<{ id: string }>('select id from private.ai_requests where player_id = $1', [
+        sam,
+      ])
+    )[0].id,
+  )
+
+  await db.as(sam, 'select withdraw_ai_consent()')
+  assert.equal((await consentState(sam))?.consent, 'withdrawn')
+  await assert.rejects(ai.begin(sam, { conversation: turn.conversation_id }), /ai_consent_required/)
+  // Their conversation is still theirs to read and delete.
+  assert.equal((await messages(sam, turn.conversation_id)).length, 2)
+
+  await ai.agree(sam)
+  assert.equal((await consentState(sam))?.consent, 'given')
+  assert.deepEqual(
+    (await consents(sam)).map(({ withdrawn }) => withdrawn),
+    [true, false],
+    'the first consent stays on record, withdrawn; agreeing again adds a second',
+  )
+  // Each period stays provable: the first message was sent while the first consent stood.
+  const [period] = await db.owner<{ inside: boolean }>(
+    `select r.created_at >= c.agreed_at and r.created_at < c.withdrawn_at as inside
+     from private.ai_requests r join private.ai_consents c on c.player_id = r.player_id
+     where r.player_id = $1 and c.withdrawn_at is not null`,
+    [sam],
+  )
+  assert.equal(period.inside, true)
+  await ai.agree(sam) // again, while it stands: nothing changes
+  assert.equal((await consents(sam)).length, 2)
+  assert.equal((await ai.begin(sam, { conversation: turn.conversation_id })).outcome, 'started')
+
+  // Withdrawing works whatever else is off, as deleting does.
+  await db.setSwitch('ai_companion', false)
+  try {
+    await db.as(sam, 'select withdraw_ai_consent()')
+  } finally {
+    await db.setSwitch('ai_companion')
+  }
+  assert.equal((await consentState(sam))?.consent, 'withdrawn')
+})
+
+test('a new notice or another provider asks for consent again; test consent never counts', async () => {
+  const sam = await db.addMember()
+  await ai.agree(sam)
+  try {
+    await db.setAiSettings({ consent_version: '2027-01-01' })
+    assert.equal((await consentState(sam))?.consent, 'renew')
+    await assert.rejects(ai.begin(sam), /ai_consent_required/)
+    await ai.agree(sam, 'es')
+    const first = randomUUID()
+    assert.equal((await ai.begin(sam, { request: first })).outcome, 'started')
+    await ai.fail(first, { reason: 'configuration' })
+    assert.equal((await consents(sam)).length, 2)
+  } finally {
+    await db.setAiSettings({ consent_version: '2026-12-14-draft' })
+  }
+
+  // Consent given to the test provider is test consent: a real provider needs its own.
+  await db.setSwitch('ai_provider')
+  await db.setAiSettings({ provider: 'anthropic' })
+  try {
+    assert.equal((await consentState(sam))?.consent, 'renew')
+    await assert.rejects(
+      ai.begin(sam, { provider: 'anthropic', model: 'claude-haiku-5-5' }),
+      /ai_consent_required/,
+    )
+    await ai.agree(sam)
+    assert.equal(
+      (await ai.begin(sam, { provider: 'anthropic', model: 'claude-haiku-5-5' })).outcome,
+      'started',
+    )
+    assert.deepEqual((await consents(sam)).map(({ provider }) => provider).sort(), [
+      'anthropic',
+      'mock',
+      'mock',
+    ])
+  } finally {
+    await db.setSwitch('ai_provider', false)
+    await db.setAiSettings({ provider: 'mock' })
+  }
+})
+
+test('while no provider can answer, nobody is asked to agree: the companion is unavailable', async () => {
+  // No consent at all: availability is checked first, as the app shows no notice then either.
+  const sam = await db.addMember()
+  const refusedAsUnavailable = async (provider: string) => {
+    await assert.rejects(ai.begin(sam, { provider, model: 'x' }), /ai_unavailable/)
+    await assert.rejects(ai.recordBlocked(sam, randomUUID()), /ai_unavailable/)
+    assert.equal((await status(sam))?.available, false)
+  }
+
+  await db.setAiSettings({ allow_mock_replies: false })
+  try {
+    await refusedAsUnavailable('mock')
+  } finally {
+    await db.setAiSettings({ allow_mock_replies: true })
+  }
+  await db.setAiSettings({ provider: 'anthropic' })
+  try {
+    await refusedAsUnavailable('anthropic') // its switch is off
+  } finally {
+    await db.setAiSettings({ provider: 'mock' })
+  }
+  await db.setSwitch('ai_provider')
+  await db.setAiSettings({ provider: 'none' })
+  try {
+    await refusedAsUnavailable('none') // even with the provider switch on
+  } finally {
+    await db.setSwitch('ai_provider', false)
+    await db.setAiSettings({ provider: 'mock' })
+  }
+
+  // Once a provider can answer, the same player is asked.
+  await assert.rejects(ai.begin(sam), /ai_consent_required/)
+  await assert.rejects(ai.recordBlocked(sam, randomUUID()), /ai_consent_required/)
+  assert.equal((await consentState(sam))?.consent, 'needed')
+})
+
+test('consent can only be given while the companion can talk to the player', async () => {
+  const sam = await db.addMember()
+  const agree = (player: string) =>
+    db.as(player, 'select give_ai_consent($1, $2, $3)', ['2026-12-14-draft', 'mock', 'en'])
+  await assert.rejects(agree(await db.addMember(undefined, { verified: false })), /ai_not_eligible/)
+  await assert.rejects(
+    db.as(null, 'select give_ai_consent($1, $2, $3)', ['x', 'mock', 'en']),
+    DENIED,
+  )
+  await assert.rejects(db.as(null, 'select withdraw_ai_consent()'), DENIED)
+
+  await db.setSwitch('ai_companion', false)
+  try {
+    await assert.rejects(agree(sam), /ai_unavailable/)
+  } finally {
+    await db.setSwitch('ai_companion')
+  }
+  // No provider chosen yet: there's nothing to agree to.
+  await db.setAiSettings({ provider: 'none' })
+  try {
+    await assert.rejects(
+      db.as(sam, 'select give_ai_consent($1, $2, $3)', ['2026-12-14-draft', 'none', 'en']),
+      /ai_unavailable/,
+    )
+  } finally {
+    await db.setAiSettings({ provider: 'mock' })
+  }
+  await db.owner(
+    `insert into moderation_actions (user_id, action, reason, starts_at, ends_at, created_by)
+     values ($1, 'suspend', 'A test.', now(), now() + interval '7 days', 'tests')`,
+    [sam],
+  )
+  await assert.rejects(agree(sam), /ai_not_eligible/)
+  // Players can't touch the records themselves.
+  await assert.rejects(db.as(sam, 'select * from private.ai_consents'), DENIED)
+  await assert.rejects(db.as(sam, 'delete from private.ai_consents'), DENIED)
 })

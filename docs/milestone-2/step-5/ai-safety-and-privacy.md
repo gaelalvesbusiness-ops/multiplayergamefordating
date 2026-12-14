@@ -154,8 +154,8 @@ Moderators should read reports only to handle them, and copy nothing out of Supa
 
 These don't stop the migrations from being applied, since everything stays off:
 
-- **Consent before sharing with the provider.** Step 1 planned it, and Apple's guideline 5.1.2(i) asks for explicit permission before personal data goes to a third-party AI. The notice says messages go to an AI service, but there's no explicit agreement, recorded and naming the provider. It needs the provider chosen first, and the privacy notice updated.
-- **Break reminders** in long sessions, which Step 1 planned and some companion-chatbot laws ask for. Not built: the daily limit of 50 messages bounds a session, and the instructions encourage breaks and friendships with real people. [Known limitations](known-limitations.md) lists it.
+- **The consent wording approved.** The consent screen is built and tested: nothing is sent to the provider until the player agrees to a notice naming it, and the agreement is recorded with the notice's version ([consent](ai-consent.md)). Apple's guideline 5.1.2(i) asks for this. Its wording is a draft, for the client and a lawyer to approve, and it names the provider that's set up, so it must be checked again once a provider is chosen.
+- **The break-reminder interval confirmed.** Break reminders are built and tested: after about 20 minutes of talking, a quiet note suggests a break ([break reminders](ai-consent.md#break-reminders)). Some companion-chatbot laws set their own intervals, so the lawyer should confirm 20 minutes.
 - **The privacy notice:** that the companion is an AI, which provider receives messages, what's stored, and for how long.
 - **The lawyer's answers** on retention, and on the companion-chatbot laws in the launch countries ([R8](../step-1/risk-register.md)).
 - **Age verification**, for anyone on the live project to be eligible at all.

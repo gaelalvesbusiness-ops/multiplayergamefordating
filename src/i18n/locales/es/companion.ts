@@ -54,6 +54,10 @@ export default {
     },
     reached: 'Ya usaste los mensajes de hoy con Rubi. Vuelve mañana.',
   },
+  breakReminder: {
+    text: 'Llevas unos {minutes} minutos hablando con Rubi. ¿Qué tal una pausa? Estírate, toma agua o habla con gente que conoces.',
+    dismiss: 'Vale',
+  },
   stopped: {
     ai_personal_info:
       'Ese mensaje no se envió: parece tener datos personales. Guárdate cosas como correos, teléfonos y documentos.',

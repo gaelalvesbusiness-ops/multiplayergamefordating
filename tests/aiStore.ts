@@ -112,7 +112,11 @@ export function aiFunctions(db: Database) {
   /** A TurnStore for the handler, with session tokens that stand for players. */
   function store(tokens: Map<string, string>): TurnStore {
     return {
-      playerFor: (token) => Promise.resolve(tokens.get(token) ?? null),
+      playerFor: (token) => {
+        const id = tokens.get(token)
+        // Made-up test accounts, as the test provider requires.
+        return Promise.resolve(id ? { id, email: `${id}@example.com` } : null)
+      },
       beginTurn: (turn) =>
         begin(turn.playerId, {
           request: turn.requestId,
@@ -145,5 +149,29 @@ export function aiFunctions(db: Database) {
     }
   }
 
-  return { begin, finish, fail, recordBlocked, store }
+  /**
+   * Records that a player agreed to the notice and provider set up now, as give_ai_consent does,
+   * without its checks: for tests about something else, such as a suspended player.
+   */
+  const consent = (player: string) =>
+    db.owner(
+      `insert into private.ai_consents (player_id, notice_version, provider, language)
+       select $1, s.consent_version, s.provider, 'en' from private.ai_settings s
+       on conflict do nothing`,
+      [player],
+    )
+
+  /** A player agreeing for themselves, through give_ai_consent, to what's set up now. */
+  const agree = async (player: string, language = 'en') => {
+    const [settings] = await db.owner<{ consent_version: string; provider: string }>(
+      'select consent_version, provider from private.ai_settings',
+    )
+    await db.as(player, 'select give_ai_consent($1, $2, $3)', [
+      settings.consent_version,
+      settings.provider,
+      language,
+    ])
+  }
+
+  return { begin, finish, fail, recordBlocked, store, consent, agree }
 }

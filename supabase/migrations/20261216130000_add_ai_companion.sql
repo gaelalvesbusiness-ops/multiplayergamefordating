@@ -24,6 +24,13 @@
 -- test provider ('mock') only where ai_settings.allow_mock_replies is true, which it never is on
 -- the live project. All three are off.
 --
+-- Consent: nothing a player writes is sent to a provider until they've agreed to the notice that
+-- names it (give_ai_consent), for the provider set up in ai_settings.provider and the notice
+-- version in ai_settings.consent_version. A new provider or notice version asks everyone again.
+-- They can withdraw at any time (withdraw_ai_consent). ai_begin_turn and ai_record_blocked refuse
+-- without it, and a withdrawal waits for a message being counted at that moment, so each message is
+-- either sent with consent or refused. Consent to the test provider never counts for a real one.
+--
 -- Costs and limits are in private.ai_settings, which only the project's owner can change, in the
 -- SQL editor. Every request is checked and counted in the transaction that reserves its cost, so
 -- requests made at the same moment can't get past a limit together:
@@ -35,21 +42,22 @@
 -- A request that doesn't finish in time (stale_after_seconds) is counted as interrupted, and its
 -- whole reservation as spent, since the provider may have charged for it.
 --
--- Lock order, so that two requests never wait for each other: the player's profile, their request
--- count, the conversation, the request, then ai_settings (one row, held briefly by every request
--- and reply, which makes the spending checks happen one at a time). Deleting an account takes the
--- profile first, and deleting a conversation takes the conversation first.
+-- Lock order, so that two requests never wait for each other: the player's profile, their consent
+-- (shared), their request count, the conversation, the request, then ai_settings (one row, held
+-- briefly by every request and reply, which makes the spending checks happen one at a time).
+-- Deleting an account takes the profile first, withdrawing consent the profile then the consent,
+-- and deleting a conversation the conversation first.
 --
 -- To undo this: drop the functions in the public schema created below whose names start with ai_,
--- and get_ai_companion_status, get_ai_conversations, get_ai_messages, end_ai_conversation,
--- delete_ai_conversation, delete_ai_history and report_ai_message; restore
--- get_feature_availability() from add_tic_tac_toe.sql; drop the private functions
--- can_use_ai_companion, ai_companion_ready, take_ai_allowance and expire_ai_requests; drop the
--- tables ai_message_reports, private.ai_requests, ai_messages, ai_conversations,
--- private.ai_usage_counts, private.ai_spend and private.ai_settings; delete the switches
--- 'ai_companion' and 'ai_provider' and put back feature_switches_name_known as in
--- add_tic_tac_toe.sql. Conversations with the companion, their reports and the usage records are
--- lost.
+-- and get_ai_companion_status, give_ai_consent, withdraw_ai_consent, get_ai_conversations,
+-- get_ai_messages, end_ai_conversation, delete_ai_conversation, delete_ai_history and
+-- report_ai_message; restore get_feature_availability() from add_tic_tac_toe.sql; drop the private
+-- functions can_use_ai_companion, ai_companion_ready, ai_consent_state, require_ai_consent,
+-- take_ai_allowance and expire_ai_requests; drop the tables ai_message_reports,
+-- private.ai_requests, ai_messages, ai_conversations, private.ai_usage_counts, private.ai_spend,
+-- private.ai_consents and private.ai_settings; delete the switches 'ai_companion' and
+-- 'ai_provider' and put back feature_switches_name_known as in add_tic_tac_toe.sql.
+-- Conversations with the companion, their reports, consents and the usage records are lost.
 
 
 -- Switches --------------------------------------------------------------------------
@@ -89,6 +97,12 @@ create table private.ai_settings (
   stale_after_seconds integer not null default 90,
   -- Only where the test provider may be used: never on the live project.
   allow_mock_replies boolean not null default false,
+  -- The provider the Edge Function is set up with, which players are told about and agree to:
+  -- 'none' until one is chosen. The Edge Function's own setting must match it.
+  provider text not null default 'none',
+  -- The version of the consent notice players agree to (the app's texts carry the same one).
+  -- Changing it, or the provider, asks every player to agree again.
+  consent_version text not null default '2026-12-14-draft',
   updated_at timestamptz not null default now(),
   constraint ai_settings_one_row check (id),
   constraint ai_settings_limits_positive check (
@@ -100,7 +114,9 @@ create table private.ai_settings (
     and daily_budget_microusd >= 0 and monthly_budget_microusd >= 0
     and min_reservation_microusd > 0 and max_cost_per_turn_microusd >= min_reservation_microusd
     and stale_after_seconds between 10 and 3600
-  )
+  ),
+  constraint ai_settings_provider check (provider in ('none', 'mock', 'anthropic')),
+  constraint ai_settings_consent_version check (consent_version ~ '^[A-Za-z0-9._-]{1,40}$')
 );
 
 insert into private.ai_settings default values;
@@ -214,6 +230,31 @@ create table private.ai_usage_counts (
   today integer not null
 );
 
+-- A player's consent to sending their messages to a provider: for one version of the notice and
+-- one provider, so a new notice or another provider needs a new consent. The record of what they
+-- agreed to, when and in which language, kept while the account exists. Never changed but to note
+-- a withdrawal: agreeing again after withdrawing adds a row, so each period a player's messages
+-- were sent with their consent stays on record, from agreed_at until withdrawn_at. At most one
+-- stands at a time for a notice and a provider. Consent to the test provider ('mock') is test
+-- consent: it never counts for a real provider.
+create table private.ai_consents (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.profiles (id) on delete cascade,
+  notice_version text not null,
+  provider text not null,
+  language text not null,
+  agreed_at timestamptz not null default now(),
+  withdrawn_at timestamptz,
+  constraint ai_consents_provider_known check (provider in ('mock', 'anthropic')),
+  constraint ai_consents_language_known check (language in ('pt-BR', 'en', 'es')),
+  constraint ai_consents_version_format check (notice_version ~ '^[A-Za-z0-9._-]{1,40}$'),
+  constraint ai_consents_withdrawn_after check (withdrawn_at is null or withdrawn_at >= agreed_at)
+);
+-- One standing consent per notice and provider: agreeing twice at once records it once.
+create unique index ai_consents_one_standing on private.ai_consents (player_id, notice_version, provider)
+  where withdrawn_at is null;
+create index ai_consents_player_idx on private.ai_consents (player_id, agreed_at);
+
 -- What the whole app has spent each day, without saying on whom.
 create table private.ai_spend (
   day date primary key,
@@ -258,17 +299,19 @@ alter table public.ai_message_reports enable row level security;
 alter table private.ai_requests enable row level security;
 alter table private.ai_usage_counts enable row level security;
 alter table private.ai_spend enable row level security;
+alter table private.ai_consents enable row level security;
 revoke all on public.ai_conversations, public.ai_messages, public.ai_message_reports
   from public, anon, authenticated, service_role;
-revoke all on private.ai_requests, private.ai_usage_counts, private.ai_spend
+revoke all on private.ai_requests, private.ai_usage_counts, private.ai_spend, private.ai_consents
   from public, anon, authenticated, service_role;
 grant select on public.ai_message_reports to service_role;
 
 
 -- Helpers ------------------------------------------------------------------------------
 
--- Whether the companion can answer anyone at all: it's switched on, and replies can come from
--- somewhere allowed.
+-- Whether the companion can answer anyone at all: it's switched on, and the provider set up in
+-- private.ai_settings may write replies: the real one with the switch 'ai_provider' on, the test
+-- one only where test replies are allowed, and with no provider, nobody.
 create function private.ai_companion_ready()
 returns boolean
 language sql
@@ -276,10 +319,14 @@ stable
 set search_path = ''
 as $$
   select private.feature_is_on('ai_companion')
-    and (
-      private.feature_is_on('ai_provider')
-      or coalesce((select s.allow_mock_replies from private.ai_settings s), false)
-    );
+    and coalesce((
+      select case s.provider
+        when 'anthropic' then private.feature_is_on('ai_provider')
+        when 'mock' then s.allow_mock_replies
+        else false
+      end
+      from private.ai_settings s
+    ), false);
 $$;
 
 -- Whether this player may talk to the companion: a verified adult in good standing, with a
@@ -293,6 +340,58 @@ as $$
   select private.feature_is_on('ai_companion')
     and private.in_good_standing(can_use_ai_companion.player)
     and private.is_verified_adult(can_use_ai_companion.player);
+$$;
+
+-- Where this player's consent stands, for the provider and notice in `settings`:
+--
+--   given      they agreed to this notice and this provider, and haven't withdrawn
+--   renew      they agreed to an earlier notice or another provider: something has changed
+--   withdrawn  they withdrew, and haven't agreed since
+--   needed     they've never agreed
+create function private.ai_consent_state(player uuid, settings private.ai_settings)
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select case
+    when exists (
+      select 1 from private.ai_consents c
+      where c.player_id = ai_consent_state.player
+        and c.notice_version = settings.consent_version
+        and c.provider = settings.provider
+        and c.withdrawn_at is null
+    ) then 'given'
+    when exists (
+      select 1 from private.ai_consents c
+      where c.player_id = ai_consent_state.player and c.withdrawn_at is null
+    ) then 'renew'
+    when exists (
+      select 1 from private.ai_consents c where c.player_id = ai_consent_state.player
+    ) then 'withdrawn'
+    else 'needed'
+  end;
+$$;
+
+-- Stops a request unless the player has agreed to the notice and the provider now set up, and
+-- keeps their consent from being withdrawn until this transaction ends: a message is either
+-- counted as sent with consent, or refused.
+create function private.require_ai_consent(player uuid, settings private.ai_settings)
+returns void
+language plpgsql
+set search_path = ''
+as $$
+begin
+  perform 1 from private.ai_consents c
+  where c.player_id = require_ai_consent.player
+    and c.notice_version = settings.consent_version
+    and c.provider = settings.provider
+    and c.withdrawn_at is null
+  for share;
+  if not found then
+    raise exception 'ai_consent_required';
+  end if;
+end;
 $$;
 
 -- Counts a request, or stops it if the player has made too many. A request that's refused isn't
@@ -400,6 +499,8 @@ $$;
 revoke execute on function
   private.ai_companion_ready(),
   private.can_use_ai_companion(uuid),
+  private.ai_consent_state(uuid, private.ai_settings),
+  private.require_ai_consent(uuid, private.ai_settings),
   private.take_ai_allowance(uuid, private.ai_settings),
   private.expire_ai_requests(private.ai_settings),
   private.ai_message_status(text, uuid, integer),
@@ -475,15 +576,23 @@ begin
   end if;
 
   select s.* into settings from private.ai_settings s;
+  -- Only the provider players were told about and agreed to: the Edge Function's setting must
+  -- match the database's.
+  if ai_begin_turn.provider <> settings.provider or settings.provider = 'none' then
+    raise exception 'ai_unavailable';
+  end if;
   -- The test provider never answers where it isn't allowed, and an outside one only while it's
   -- switched on. Nothing falls back to the other.
-  if ai_begin_turn.provider = 'mock' then
+  if settings.provider = 'mock' then
     if not settings.allow_mock_replies then
       raise exception 'ai_unavailable';
     end if;
   elsif not private.feature_is_on('ai_provider') then
     raise exception 'ai_unavailable';
   end if;
+  -- Then the player's agreement, once the provider can answer at all: nobody is asked to agree to
+  -- one that can't, as the app doesn't show the notice then either (ai_companion_ready).
+  perform private.require_ai_consent(ai_begin_turn.player_id, settings);
 
   -- Sent again after its reply was stored: the same reply, with nothing counted.
   select r.* into existing from private.ai_requests r where r.id = ai_begin_turn.request_id;
@@ -926,6 +1035,15 @@ begin
   if not private.can_use_ai_companion(ai_record_blocked.player_id) then
     raise exception 'ai_not_eligible';
   end if;
+  select s.* into settings from private.ai_settings s;
+  -- As ai_begin_turn: nothing is recorded while no provider could answer, then only with consent.
+  if settings.provider = 'none'
+    or (settings.provider = 'mock' and not settings.allow_mock_replies)
+    or (settings.provider <> 'mock' and not private.feature_is_on('ai_provider'))
+  then
+    raise exception 'ai_unavailable';
+  end if;
+  perform private.require_ai_consent(ai_record_blocked.player_id, settings);
   if exists (select 1 from private.ai_requests r where r.id = ai_record_blocked.request_id) then
     if exists (
       select 1 from private.ai_requests r
@@ -936,7 +1054,6 @@ begin
     return;
   end if;
 
-  select s.* into settings from private.ai_settings s;
   perform private.take_ai_allowance(ai_record_blocked.player_id, settings);
 
   insert into private.ai_requests (
@@ -970,14 +1087,20 @@ to service_role;
 -- Each takes the player from auth.uid() and touches only their own conversations: another
 -- player's is reported as missing.
 
--- Whether the companion can talk to this player now, their open conversation, and their limits.
+-- Whether the companion can talk to this player now, their open conversation, their limits, the
+-- provider their messages would go to, and whether they need to agree to that first
+-- (private.ai_consent_state), for the notice version in `consent_version`.
 create function public.get_ai_companion_status()
 returns table (
   available boolean,
   conversation_id uuid,
   daily_limit integer,
   used_today integer,
-  max_message_length integer
+  max_message_length integer,
+  minute_limit integer,
+  provider text,
+  consent_version text,
+  consent text
 )
 language plpgsql
 stable
@@ -1000,8 +1123,96 @@ begin
         select u.today from private.ai_usage_counts u
         where u.player_id = me and u.day = (clock_timestamp() at time zone 'utc')::date
       ), 0),
-      s.max_input_chars
+      s.max_input_chars,
+      s.per_minute,
+      s.provider,
+      s.consent_version,
+      private.ai_consent_state(me, s)
     from private.ai_settings s;
+end;
+$$;
+
+-- Agrees to send this player's messages to `provider`, under the notice `notice_version`, as shown
+-- to them in `language`. Both must be the ones set up now (private.ai_settings), or it's refused
+-- with ai_consent_outdated: the app has to show the current notice. Agreeing again changes nothing;
+-- after withdrawing, it records when they agreed again.
+create function public.give_ai_consent(notice_version text, provider text, language text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  settings private.ai_settings;
+begin
+  if me is null then
+    raise exception 'not_logged_in';
+  end if;
+  if give_ai_consent.notice_version is null or give_ai_consent.provider is null
+    or give_ai_consent.language is null
+    or give_ai_consent.language not in ('pt-BR', 'en', 'es')
+    or char_length(give_ai_consent.notice_version) > 40
+    or char_length(give_ai_consent.provider) > 40
+  then
+    raise exception 'invalid_request';
+  end if;
+
+  -- The player first, as deleting an account does.
+  perform 1 from public.profiles p where p.id = me for key share;
+  if not found then
+    raise exception 'not_logged_in';
+  end if;
+  if not private.ai_companion_ready() then
+    raise exception 'ai_unavailable';
+  end if;
+  if not private.can_use_ai_companion(me) then
+    raise exception 'ai_not_eligible';
+  end if;
+
+  select s.* into settings from private.ai_settings s;
+  if settings.provider = 'none' then
+    raise exception 'ai_unavailable';
+  end if;
+  if give_ai_consent.notice_version <> settings.consent_version
+    or give_ai_consent.provider <> settings.provider
+  then
+    raise exception 'ai_consent_outdated';
+  end if;
+
+  -- A new row, unless this consent already stands: an earlier, withdrawn one stays as it was.
+  insert into private.ai_consents (player_id, notice_version, provider, language)
+  values (me, settings.consent_version, settings.provider, give_ai_consent.language)
+  on conflict do nothing; -- ai_consents_one_standing: the only unique rule a new row can meet
+end;
+$$;
+
+-- Withdraws every consent this player has given: nothing more of theirs is sent to a provider
+-- until they agree again. Their conversations stay, to read or delete. Works whatever the
+-- switches and the player's standing, like deleting.
+create function public.withdraw_ai_consent()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    raise exception 'not_logged_in';
+  end if;
+
+  perform 1 from public.profiles p where p.id = me for key share;
+  if not found then
+    raise exception 'not_logged_in';
+  end if;
+
+  -- The time it actually ends: after any message already holding it (require_ai_consent) has
+  -- gone through, so every message on record was sent before its consent's withdrawn_at.
+  update private.ai_consents c
+  set withdrawn_at = clock_timestamp()
+  where c.player_id = me and c.withdrawn_at is null;
 end;
 $$;
 
@@ -1250,6 +1461,8 @@ $$;
 
 revoke execute on function
   public.get_ai_companion_status(),
+  public.give_ai_consent(text, text, text),
+  public.withdraw_ai_consent(),
   public.get_ai_conversations(),
   public.get_ai_messages(uuid, uuid, integer),
   public.end_ai_conversation(uuid),
@@ -1260,6 +1473,8 @@ from public, anon, authenticated, service_role;
 
 grant execute on function
   public.get_ai_companion_status(),
+  public.give_ai_consent(text, text, text),
+  public.withdraw_ai_consent(),
   public.get_ai_conversations(),
   public.get_ai_messages(uuid, uuid, integer),
   public.end_ai_conversation(uuid),

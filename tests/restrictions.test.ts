@@ -355,6 +355,13 @@ test('every function players can call has been decided for suspended players', a
       [],
       RESTRICTED,
     ],
+    // Agreeing to send messages to the AI companion's provider: here the companion is off for
+    // everyone; with it on, a suspended player is refused too (aiCompanion.test.ts).
+    'give_ai_consent(text,text,text)': [
+      'select give_ai_consent($1, $2, $3)',
+      ['2026-12-14-draft', 'mock', 'en'],
+      /ai_unavailable/,
+    ],
     'get_discovery_candidates(integer,uuid[])': [
       'select * from get_discovery_candidates()',
       [],
@@ -411,6 +418,7 @@ test('every function players can call has been decided for suspended players', a
     'end_ai_conversation(uuid)',
     'delete_ai_conversation(uuid)',
     'delete_ai_history()',
+    'withdraw_ai_consent()',
   ]
   // Keeping safe works for everyone: blocking, reporting, removing a match, and saying no to,
   // or stopping, an interaction.
@@ -467,6 +475,7 @@ test('every function players can call has been decided for suspended players', a
   )
   assert.deepEqual(await db.as(sam, 'select * from get_ai_conversations()'), [])
   await db.as(sam, 'select delete_ai_history()')
+  await db.as(sam, 'select withdraw_ai_consent()')
   // The suspension closed Sam's interactions, so there's nothing left to cancel, read or end.
   await db.as(sam, 'select cancel_interaction($1)', [samAsked])
   await db.as(sam, 'select mark_interactions_read($1, $2)', [match, 'conversation'])

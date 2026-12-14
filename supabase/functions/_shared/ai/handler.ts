@@ -8,12 +8,14 @@
 //   POST { request_id, conversation_id | null, message, language }
 //   Authorization: Bearer <the player's session token>
 //
-// 1. Who's asking: the token must be a logged-in player's.
+// 1. Who's asking: the token must be a logged-in player's. The Origin, if the browser sent one,
+//    must be one of the app's, as well: it adds to the login check, never replaces it. With the
+//    test provider, only made-up test accounts are answered.
 // 2. The rules (moderation.ts) check the message. Personal details, attempts to change the
 //    companion's instructions and explicit content stop here, counted but not stored; self-harm
 //    gets the support message instead of the companion.
-// 3. The database checks the player, the switches and every limit, reserves the cost and stores
-//    the message, all at once (ai_begin_turn). The same request sent again gets the stored reply,
+// 3. The database checks the player, the switches, their consent to the provider and every limit,
+//    reserves the cost and stores the message, all at once (ai_begin_turn). The same request sent again gets the stored reply,
 //    and the provider isn't called twice.
 // 4. The classifier checks the message, the provider writes the reply, and the rules and the
 //    classifier check the reply. Each call has a time limit, and stops if the player leaves.
@@ -58,10 +60,17 @@ export type BeginResult =
 export type FinishResult =
   { outcome: 'completed' | 'duplicate'; reply: StoredReply | null } | { outcome: 'discarded' }
 
+/** A logged-in player, from their session. */
+export interface Player {
+  id: string
+  /** Their account's email address, to tell made-up test accounts apart. Never logged. */
+  email: string | null
+}
+
 /** The database functions for the Edge Function (add_ai_companion.sql), and the login check. */
 export interface TurnStore {
   /** The player a session token belongs to, or null if it isn't a valid one. */
-  playerFor(token: string): Promise<string | null>
+  playerFor(token: string): Promise<Player | null>
   beginTurn(turn: {
     playerId: string
     requestId: string
@@ -116,6 +125,7 @@ const STATUS_FOR_CODE: Record<string, number> = {
   ai_message_empty: 400,
   ai_message_too_long: 400,
   ai_not_eligible: 403,
+  ai_consent_required: 403,
   ai_conversation_not_found: 404,
   ai_conversation_ended: 409,
   ai_conversation_full: 409,
@@ -249,22 +259,24 @@ function parseTurn(value: unknown): TurnRequest | null {
 }
 
 export function createHandler({ config, store, provider, log = () => {} }: HandlerOptions) {
+  /** Whether a browser at this origin may call. Never any origin when none are listed. */
+  const originAllowed = (origin: string | null) =>
+    origin === null || config.allowedOrigins.includes(origin)
+
   function headersFor(request: Request): Record<string, string> {
     const origin = request.headers.get('origin')
-    const allowed =
-      config.allowedOrigins.length === 0
-        ? '*'
-        : origin && config.allowedOrigins.includes(origin)
-          ? origin
-          : (config.allowedOrigins[0] ?? '*')
-    return {
-      'Access-Control-Allow-Origin': allowed,
-      'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    const headers: Record<string, string> = {
       Vary: 'Origin',
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store',
     }
+    // Only the app's own origins are told they may read the answer.
+    if (origin !== null && config.allowedOrigins.includes(origin)) {
+      headers['Access-Control-Allow-Origin'] = origin
+      headers['Access-Control-Allow-Headers'] = 'authorization, x-client-info, apikey, content-type'
+      headers['Access-Control-Allow-Methods'] = 'POST, OPTIONS'
+    }
+    return headers
   }
 
   return async function handle(request: Request): Promise<Response> {
@@ -272,10 +284,13 @@ export function createHandler({ config, store, provider, log = () => {} }: Handl
     const reply = (status: number, body: object) =>
       new Response(JSON.stringify(body), { status, headers })
 
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
+    const originOk = originAllowed(request.headers.get('origin'))
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: originOk ? 204 : 403, headers })
+    }
     if (request.method !== 'POST') return reply(405, { error: 'invalid_request' })
-    const origin = request.headers.get('origin')
-    if (origin && config.allowedOrigins.length > 0 && !config.allowedOrigins.includes(origin)) {
+    if (!originOk) {
+      log('origin_refused', {})
       return reply(403, { error: 'invalid_request' })
     }
 
@@ -294,18 +309,27 @@ export function createHandler({ config, store, provider, log = () => {} }: Handl
     }
     if (!turn) return reply(400, { error: 'invalid_request' })
 
-    let playerId: string | null
+    let player: Player | null
     try {
-      playerId = await store.playerFor(token)
+      player = await store.playerFor(token)
     } catch {
       log('login_check_failed', {})
       return reply(503, { error: 'ai_unavailable' })
     }
-    if (!playerId) return reply(401, { error: 'not_logged_in' })
+    if (!player) return reply(401, { error: 'not_logged_in' })
+    const playerId = player.id
 
     if (!provider || config.problems.length > 0 || config.provider === 'none') {
       log('not_configured', { problems: config.problems.length })
       return reply(503, { error: 'ai_unavailable' })
+    }
+    // The test provider answers made-up test accounts only, never a real player.
+    if (
+      config.provider === 'mock' &&
+      !(player.email ?? '').toLowerCase().endsWith(config.mockAccountSuffix)
+    ) {
+      log('test_provider_refused', {})
+      return reply(403, { error: 'ai_not_eligible' })
     }
 
     const refused = (error: unknown) => {

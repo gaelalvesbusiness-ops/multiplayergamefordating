@@ -972,13 +972,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'tic_tac_toe_games_ended_by_fkey'
-            columns: ['ended_by']
-            isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
-          },
-          {
             foreignKeyName: 'tic_tac_toe_games_player_o_id_fkey'
             columns: ['player_o_id']
             isOneToOne: false
@@ -997,13 +990,6 @@ export type Database = {
             columns: ['room_id']
             isOneToOne: false
             referencedRelation: 'game_rooms'
-            referencedColumns: ['id']
-          },
-          {
-            foreignKeyName: 'tic_tac_toe_games_winner_id_fkey'
-            columns: ['winner_id']
-            isOneToOne: false
-            referencedRelation: 'profiles'
             referencedColumns: ['id']
           },
         ]
@@ -1143,7 +1129,10 @@ export type Database = {
         Args: { conversation_id: string }
         Returns: undefined
       }
-      delete_ai_history: { Args: Record<PropertyKey, never>; Returns: undefined }
+      delete_ai_history: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       draw_card: {
         Args: { session_id: string; turn: number }
         Returns: undefined
@@ -1158,9 +1147,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           available: boolean
+          consent: string
+          consent_version: string
           conversation_id: string
           daily_limit: number
           max_message_length: number
+          minute_limit: number
+          provider: string
           used_today: number
         }[]
       }
@@ -1306,6 +1299,10 @@ export type Database = {
           username: string
         }[]
       }
+      give_ai_consent: {
+        Args: { language: string; notice_version: string; provider: string }
+        Returns: undefined
+      }
       join_tic_tac_toe: { Args: { game_id: string }; Returns: undefined }
       like_player: {
         Args: { target: string }
@@ -1381,6 +1378,10 @@ export type Database = {
           country_code: string
           show_country: boolean
         }[]
+      }
+      withdraw_ai_consent: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
     }
     Enums: {

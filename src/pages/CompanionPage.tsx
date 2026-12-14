@@ -1,4 +1,12 @@
-import { Flag, LifeBuoy, MessageSquarePlus, RotateCcw, Send, ShieldAlert } from 'lucide-react'
+import {
+  Coffee,
+  Flag,
+  LifeBuoy,
+  MessageSquarePlus,
+  RotateCcw,
+  Send,
+  ShieldAlert,
+} from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -17,6 +25,7 @@ import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ConfirmButton } from '@/components/ui/ConfirmButton'
 import { SuccessNotice } from '@/components/ui/SuccessNotice'
+import { useBreakReminder } from '@/hooks/useBreakReminder'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useNow } from '@/hooks/useNow'
 import { useTranslation, type Translation } from '@/hooks/useTranslation'
@@ -26,6 +35,7 @@ import { cn } from '@/lib/cn'
 import { formatDateTime, formatMessageTime } from '@/lib/dates'
 import { paths } from '@/routes/paths'
 import {
+  AI_CONSENT_VERSION,
   COMPANION_NAME,
   deleteConversation,
   deleteHistory,
@@ -33,10 +43,12 @@ import {
   getCompanionStatus,
   getConversations,
   getMessages,
+  giveConsent,
   PAGE_SIZE,
   REPORT_REASONS,
   reportReply,
   sendToCompanion,
+  withdrawConsent,
   type CompanionConversation,
   type CompanionMessage,
   type CompanionStatus,
@@ -55,6 +67,29 @@ const REASON_TEXTS: Record<ReportReason, MessageKey> = {
 
 /** Codes that mean the player has used up their messages for now. */
 const LIMITS = new Set(['ai_daily_limit', 'ai_budget_reached'])
+
+/**
+ * Codes after which the page asks the server again: the limits, or something changed that the
+ * page shows (consent, the companion being switched off).
+ */
+const CHANGED = new Set([
+  ...LIMITS,
+  'ai_rate_limited',
+  'ai_consent_required',
+  'ai_unavailable',
+  'ai_not_eligible',
+])
+
+/** The consent notice's parts, in order (aiConsent.ts). */
+const CONSENT_SECTIONS = [
+  'ai',
+  'provider',
+  'sent',
+  'kept',
+  'deleting',
+  'rules',
+  'withdraw',
+] as const
 
 type Loaded<T> =
   { status: 'loading' } | { status: 'failed'; message: string } | { status: 'ready'; data: T }
@@ -92,12 +127,21 @@ export function CompanionPage() {
   const [sending, setSending] = useState<Sending | null>(null)
   const [notice, setNotice] = useState<Notice>(null)
   const [done, setDone] = useState<string | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  // Once the player agrees, the notice goes away and the message box takes its place, and focus.
+  const [justAgreed, setJustAgreed] = useState(false)
   const inFlight = useRef<AbortController | null>(null)
   // Starters and "Try again" go away once pressed, so focus moves to the message box.
   const composer = useRef<HTMLTextAreaElement>(null)
   // Ending or deleting the conversation takes its buttons away: focus moves to "New conversation".
   const newConversationId = useId()
   const focusNewConversation = () => document.getElementById(newConversationId)?.focus()
+  const talking =
+    status.status === 'ready' &&
+    status.data.available &&
+    status.data.provider !== 'none' &&
+    status.data.consent === 'given'
+  const breakReminder = useBreakReminder(talking)
 
   const loadStatus = useCallback(async () => {
     const { data, failure } = await getCompanionStatus()
@@ -196,7 +240,9 @@ export function CompanionPage() {
     const into = retry ? retry.conversationId : isEnded ? null : conversationId
     setNotice(null)
     setDone(null)
+    setProblem(null)
     setSending({ requestId, body: message, failure: null, conversationId: into })
+    breakReminder.noteUse()
 
     const controller = new AbortController()
     inFlight.current = controller
@@ -216,7 +262,7 @@ export function CompanionPage() {
         setConversationId(null)
       }
       setSending({ requestId, body: message, failure: failure.message, conversationId: into })
-      if (LIMITS.has(failure.code) || failure.code === 'ai_rate_limited') void loadStatus()
+      if (CHANGED.has(failure.code)) void loadStatus()
       return
     }
 
@@ -249,10 +295,14 @@ export function CompanionPage() {
   }
 
   const settings = status.data
+  // Without a provider, there's nobody to write the replies.
+  const offered = settings.available && settings.provider !== 'none'
+  // Nothing is sent until the player agrees to the notice, and to the provider, set up now.
+  const needsConsent = offered && settings.consent !== 'given'
   const left = Math.max(0, settings.dailyLimit - settings.usedToday)
-  const atLimit = settings.available && left === 0
+  const atLimit = offered && !needsConsent && left === 0
   const messages = history.status === 'ready' ? history.data.messages : []
-  const canWrite = settings.available && !atLimit && !isEnded
+  const canWrite = offered && !needsConsent && !atLimit && !isEnded
 
   return (
     <>
@@ -261,7 +311,18 @@ export function CompanionPage() {
         <div className="grid gap-4">
           <Disclosure />
 
-          {!settings.available && (
+          {needsConsent && (
+            <ConsentNotice
+              settings={settings}
+              onAgreed={async () => {
+                const data = await loadStatus()
+                if (data?.consent === 'given') setJustAgreed(true)
+              }}
+              onChanged={() => void loadStatus()}
+            />
+          )}
+
+          {!offered && (
             <Card className="grid gap-3">
               <h2 className="font-display text-xl font-bold">{t('companion.unavailable.title')}</h2>
               <p className="text-ink-muted">{t('companion.unavailable.text')}</p>
@@ -276,22 +337,24 @@ export function CompanionPage() {
             </Card>
           )}
 
-          <History
-            history={history}
-            messages={messages}
-            sending={sending}
-            onRetryLoad={() => void openConversation(conversationId)}
-            onLoadEarlier={loadEarlier}
-            onResend={(message) =>
-              void send(message.body, { requestId: message.requestId, conversationId })
-            }
-            canResend={canWrite}
-            showStarters={canWrite && messages.length === 0 && !sending}
-            onStarter={(text) => {
-              composer.current?.focus()
-              void send(text)
-            }}
-          />
+          {(!needsConsent || conversationId) && (
+            <History
+              history={history}
+              messages={messages}
+              sending={sending}
+              onRetryLoad={() => void openConversation(conversationId)}
+              onLoadEarlier={loadEarlier}
+              onResend={(message) =>
+                void send(message.body, { requestId: message.requestId, conversationId })
+              }
+              canResend={canWrite}
+              showStarters={canWrite && messages.length === 0 && !sending}
+              onStarter={(text) => {
+                composer.current?.focus()
+                void send(text)
+              }}
+            />
+          )}
 
           {notice?.kind === 'support' && <SupportNotice />}
           {notice?.kind === 'stopped' && (
@@ -328,15 +391,25 @@ export function CompanionPage() {
               <p className="font-semibold">{t('companion.usage.reached')}</p>
             </Card>
           )}
+          {canWrite && breakReminder.minutes !== null && (
+            <BreakReminder
+              minutes={breakReminder.minutes}
+              onDismiss={() => {
+                breakReminder.dismiss()
+                composer.current?.focus()
+              }}
+            />
+          )}
           {canWrite && (
             <Composer
               inputRef={composer}
+              autoFocus={justAgreed}
               maxLength={settings.maxMessageLength}
               busy={sending !== null && sending.failure === null}
               onSend={(text) => send(text)}
             />
           )}
-          {settings.available && !atLimit && (
+          {offered && !needsConsent && !atLimit && (
             <p className="text-sm text-velvet-200">{t('companion.usage.left', { count: left })}</p>
           )}
         </div>
@@ -344,7 +417,8 @@ export function CompanionPage() {
         <aside className="grid gap-4">
           <Card className="grid gap-3">
             {done && <SuccessNotice>{done}</SuccessNotice>}
-            {settings.available && (
+            {problem && <Alert>{problem}</Alert>}
+            {offered && !needsConsent && (
               <Button
                 id={newConversationId}
                 variant="secondary"
@@ -404,6 +478,27 @@ export function CompanionPage() {
                 }}
               />
             )}
+            {settings.consent === 'given' && settings.provider !== 'none' && (
+              <ConfirmButton
+                label={t('aiConsent.withdrawAction.label')}
+                question={t('aiConsent.withdrawAction.question', {
+                  toProvider: t(`aiConsent.toProvider.${settings.provider}`),
+                })}
+                confirmLabel={t('aiConsent.withdrawAction.confirm')}
+                keepLabel={t('companion.actions.keep')}
+                onConfirm={async () => {
+                  setDone(null)
+                  setProblem(null)
+                  const failure = await withdrawConsent()
+                  if (failure) setProblem(failure.message)
+                  else {
+                    setJustAgreed(false)
+                    setDone(t('aiConsent.withdrawAction.done'))
+                  }
+                  await loadStatus()
+                }}
+              />
+            )}
           </Card>
           <PastConversations
             conversations={conversations}
@@ -444,6 +539,111 @@ function Disclosure() {
         </p>
       </div>
     </Card>
+  )
+}
+
+/**
+ * What talking with the companion involves, and the player's agreement to it: shown until they
+ * agree, and again whenever the notice or the provider changes, or after they withdraw. The
+ * wording is a draft, to be approved (src/i18n/locales/en/aiConsent.ts).
+ */
+function ConsentNotice({
+  settings,
+  onAgreed,
+  onChanged,
+}: {
+  settings: CompanionStatus
+  onAgreed: () => Promise<void>
+  onChanged: () => void
+}) {
+  const { t, language } = useTranslation()
+  const headingId = useId()
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  // Only offered with a provider: 'none' never gets this far.
+  const provider = settings.provider === 'anthropic' ? 'anthropic' : 'mock'
+  // This app's notice isn't the one the server asks consent to: it can't be agreed to here.
+  const outdated = settings.consentVersion !== AI_CONSENT_VERSION
+
+  async function agree() {
+    setBusy(true)
+    setFailure(null)
+    const refused = await giveConsent(provider, language)
+    if (refused) {
+      setBusy(false)
+      setFailure(refused.message)
+      onChanged()
+      return
+    }
+    await onAgreed()
+  }
+
+  return (
+    <section aria-labelledby={headingId}>
+      <Card className="grid gap-4">
+        <h2 id={headingId} className="font-display text-2xl leading-tight font-extrabold">
+          {t('aiConsent.title')}
+        </h2>
+        {settings.consent === 'renew' && (
+          <p className="font-semibold text-wine">{t('aiConsent.renew')}</p>
+        )}
+        {settings.consent === 'withdrawn' && (
+          <p className="font-semibold text-wine">{t('aiConsent.withdrawn')}</p>
+        )}
+        <p>{t('aiConsent.intro')}</p>
+        {CONSENT_SECTIONS.map((section) => (
+          <div key={section} className="grid gap-1">
+            <h3 className="font-semibold">{t(`aiConsent.sections.${section}.heading`)}</h3>
+            <p className="text-sm text-ink-muted">
+              {section === 'provider'
+                ? t(`aiConsent.sections.provider.${provider}`)
+                : section === 'rules'
+                  ? t('aiConsent.sections.rules.text', {
+                      perMinute: settings.minuteLimit,
+                      perDay: settings.dailyLimit,
+                      length: settings.maxMessageLength,
+                    })
+                  : t(`aiConsent.sections.${section}.text`)}
+            </p>
+          </div>
+        ))}
+        {outdated ? (
+          <Alert>{t('aiConsent.outdatedApp')}</Alert>
+        ) : (
+          <p className="font-semibold">
+            {t('aiConsent.statement', { toProvider: t(`aiConsent.toProvider.${provider}`) })}
+          </p>
+        )}
+        {failure && <Alert>{failure}</Alert>}
+        <div className="flex flex-wrap gap-3">
+          {!outdated && (
+            <Button loading={busy} onClick={() => void agree()}>
+              {t('aiConsent.agree')}
+            </Button>
+          )}
+          <ButtonLink to={paths.discover} variant="secondary">
+            {t('aiConsent.notNow')}
+          </ButtonLink>
+        </div>
+      </Card>
+    </section>
+  )
+}
+
+/** A suggestion to take a break, after a long talk. Dismissing it is all it asks. */
+function BreakReminder({ minutes, onDismiss }: { minutes: number; onDismiss: () => void }) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-control bg-ivory-tint p-3 text-ink ring-1 ring-ivory-edge">
+      <Coffee aria-hidden className="size-5 shrink-0 text-crimson" />
+      <p role="status" className="min-w-0 flex-1 text-sm">
+        {t('companion.breakReminder.text', { minutes })}
+      </p>
+      <Button variant="secondary" size="sm" onClick={onDismiss}>
+        {t('companion.breakReminder.dismiss')}
+      </Button>
+    </div>
   )
 }
 
@@ -828,11 +1028,13 @@ function ReportSent({ text }: { text: string }) {
 
 function Composer({
   inputRef,
+  autoFocus,
   maxLength,
   busy,
   onSend,
 }: {
   inputRef: RefObject<HTMLTextAreaElement | null>
+  autoFocus: boolean
   maxLength: number
   busy: boolean
   onSend: (text: string) => Promise<void>
@@ -863,6 +1065,7 @@ function Composer({
         <textarea
           ref={inputRef}
           id={id}
+          autoFocus={autoFocus}
           value={text}
           maxLength={maxLength}
           rows={2}
