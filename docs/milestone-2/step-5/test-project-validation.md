@@ -276,4 +276,11 @@ The developer carried this out with scripts that do what each part says, through
 | 7                | Every box, and much more, through the API, the deployed function, and two browsers: see [the testing report](testing-report.md#on-the-test-project).                                                                                                                                                                                                                                                            |
 | 8                | Done. Everything switched off, the settings at their defaults, the function left deployed with no provider, refusing every request, and its test-only settings removed.                                                                                                                                                                                                                                         |
 
+**On 15 December**, before the live project, two more things were run here:
+
+- the older builds, with every switch off ([older builds](old-build-compatibility.md));
+- the race script, once more in full: the function was given the test provider again, and part 7's SQL switched things on for the race's made-up players ([the results](testing-report.md#at-the-same-instant-on-supabase)).
+
+Part 8 was then carried out again, and checked.
+
 The test project keeps its made-up accounts and their age checks. Their conversations with Rubi are ended and their Tic-tac-toe games closed; part 3's card game is left in progress, as part 3 intends. The backups are kept.

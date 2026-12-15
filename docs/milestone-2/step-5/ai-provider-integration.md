@@ -92,6 +92,26 @@ Sources (read on 14 December 2026; no API calls were made):
 
 Each call turns thinking off and asks for low effort: short replies, quickly and cheaply. It sends no temperature or other sampling settings, which this model refuses. Sonnet 5.5 or Opus 5.5 can be used by changing one setting, at 20 or 40 times the cost. **The recommendation still stands after the check:** the checked prices, policy and retention terms are as assumed when it was made. What would change it is the quality of real replies, which only a paid trial can show.
 
+### Sexual content: a limit to weigh when choosing the provider
+
+Anthropic's [Usage Policy](https://www.anthropic.com/legal/aup), in effect from 8 December 2026, lists "Do Not Generate Sexually Explicit Content" among its **universal standards**, which apply to every use of its models. That section forbids using them to:
+
+- "Depict or request sexual intercourse or sex acts";
+- "Generate content related to sexual fetishes or fantasies";
+- "Engage in erotic chats".
+
+Separately, the policy forbids anything that sexualises minors, including in fiction or role-play.
+
+**What it means for this project:**
+
+- **The companion as built fits:** it's for verified adults, and never sexual, erotic or romantic ([its instructions](ai-companion.md)). Its rules and classifier stop sexual content before it reaches the provider, and withhold any reply that has it ([AI safety and privacy](ai-safety-and-privacy.md)).
+- **Anthropic can't be used for any sexual or erotic AI feature, whoever the users are.** That includes verified adults only, a version outside the app stores, and any setting or other Claude model. The rule is in the provider's terms, not in this app, so the app can't relax it. Using a provider against its terms risks the account being closed: risk R18 in [the risk register](../step-1/risk-register.md).
+- **So the provider choice depends on where the product is going.**
+  - If the AI features stay non-sexual, as in Step 1's store-safe plan, the recommendation above stands.
+  - If the client ever wants adult or erotic AI interactions, they need a different provider whose terms allow them **in writing**, or a self-hosted open-weight model whose licence doesn't forbid it. Either way, legal review comes first, and the business carries all the moderation itself. Step 1 found that mainstream AI providers mostly don't allow it ([sexually explicit AI interactions](../step-1/app-store-compliance.md#7-sexually-explicit-ai-interactions)).
+  - OpenAI's and Google's current terms on this weren't checked again for this note.
+- **Decide this before paying for a provider and building on it,** together with the provider and limits decision ([D13](../step-1/decisions-required.md#d13-ai-provider-and-limits)). Changing provider later means only a new adapter ([changing the provider](#changing-the-provider)). Moving sexual content onto a separate provider would also mean separate moderation, consent and age checks.
+
 ## How it's built
 
 ```
@@ -211,7 +231,7 @@ To remove it: `npx supabase@3 functions delete ai-companion --remote=<project-id
 
 **Not to be done without your approval: it starts paid usage.** The companion also needs verified adults, so on the live project nobody can use it until age verification exists. When the time comes, in this order:
 
-1. **Decide:** the provider and model, the daily and monthly caps, and the per-player limits ([D13](../step-1/decisions-required.md#d13-ai-provider-and-limits)).
+1. **Decide:** the provider and model, the daily and monthly caps, and the per-player limits ([D13](../step-1/decisions-required.md#d13-ai-provider-and-limits)). Weigh whether any AI feature will ever be sexual: Anthropic forbids it ([above](#sexual-content-a-limit-to-weigh-when-choosing-the-provider)).
 2. **Before anyone can use it:** the consent and the privacy notice that name the provider, and the lawyer's answers ([still to do](ai-safety-and-privacy.md#still-to-do-before-the-provider-is-switched-on)).
 3. **The provider's account:** create it, create an API key for this project only, and **set a monthly spending limit there**.
 4. **On the test project first:** set the key and `AI_PROVIDER=anthropic`, and run [part 7 of the test project procedure](test-project-validation.md#7-try-the-whole-of-step-5-on-the-test-project-only) with the `ai_provider` switch on instead of test replies. Check replies in the three languages, the safety cases, the costs recorded in `private.ai_requests` against the provider's console, and how long replies take.

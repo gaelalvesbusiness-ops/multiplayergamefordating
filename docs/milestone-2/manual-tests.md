@@ -1,6 +1,6 @@
 # Manual tests still to do: Steps 2 to 5
 
-Milestone 2. Written on 14 December 2026, at the end of Step 5, for the comprehensive testing phase planned for Step 7. Updated the same day, after Step 5 was validated on the test project.
+Milestone 2. Written on 14 December 2026, at the end of Step 5, for the comprehensive testing phase planned for Step 7. Updated the same day, after Step 5 was validated on the test project, and on 15 December, after the older builds were checked.
 
 Every test here needs a person, a real device, a real account or a decision. None of them has been done. Automated and scripted tests are in each step's testing report. Tick an item only once it has really been done, and note the date and what was seen.
 
@@ -12,8 +12,7 @@ Each step's guide has a test with two accounts. They need two real accounts, log
 - [ ] **Step 3:** the app against the migrated database, and live updates through the live project's Realtime server. Discovery stays off. [How](step-3/applying-migrations.md#test-it-with-two-accounts)
 - [ ] **Step 4:** the same, after Step 4. Interactions can't be used while discovery is off. [How](step-4/applying-migrations.md#test-it-with-two-accounts)
 - [ ] **Step 5:** once its migrations are applied to the live project, which they aren't yet. With every switch off, nothing new appears except the computer game, and card rooms work as before. [How](step-5/applying-migrations.md#test-it-with-two-accounts)
-- [ ] **The build that's deployed now**, against the live database after Step 5, before the new build replaces it. On the test project, a script ran the Step 4 build against the Step 5 database: Milestone 1, Steps 3 and 4 worked, and a Tic-tac-toe request it doesn't know was simply not shown.
-- [ ] **An older build, if one is installed**, such as an earlier Android build: log in, open Profile and play a turn. By analysis it keeps working, but it hasn't been tried (Step 3).
+- [ ] **An installed Android build on a phone**, such as the Milestone 1 build sent to the client, against the live database after Step 5: log in, open Profile and play a turn. No web build is deployed. On the test project, with Step 5 applied and every switch off, the web app inside the Milestone 1 Android builds and the Step 4 build were run in Chrome, and everything worked ([older builds](step-5/old-build-compatibility.md)). On a phone, they haven't been tried.
 - [ ] **The dashboard's Security Advisor page** after each step's migrations. Its checks were read through the CLI, which runs the same ones, not on the page (Steps 2 to 5). For Step 5 on the test project: 22 notices and 50 warnings of the expected kinds, and Auth's leaked-password warning.
 - [ ] **The server function's logs** on the dashboard (Edge Functions, `ai-companion`, Logs), once it's deployed: they should hold event names, codes and counts only, never what anyone wrote. The CLI can't read them, so on the test project they were checked only through the code and the tests.
 
@@ -58,6 +57,11 @@ Nothing has been tried on a physical device since Milestone 1.
 - [ ] **An account deleted during a Tic-tac-toe game**, seen from the other player's screen (Step 5). Tested in the database, and through the API on the test project, but not on the other player's screen.
 - [ ] **The break reminder by really talking for 20 minutes** (Step 5). Tested with the page's clock moved forward.
 - [ ] **Limits by waiting**: a day's limits and a request expiring, by waiting rather than by moving the stored times (Steps 3 to 5).
+- [ ] **The discovery choices right after a first profile** (Step 4). A new player saves their profile, and on the same page the discovery choices stay greyed out, as if the profile were unfinished, until Profile is opened again.
+  - The app reads the status again every minute, and when the player comes back to the app, so it corrects itself.
+  - Seen by a script in the Step 4 build, during [the older-build check](step-5/old-build-compatibility.md#seen-along-the-way). It doesn't depend on the database.
+  - The Step 5 build reads the status the same way, so expect the same; it wasn't tried there.
+  - Check how long it lasts on a phone, and decide whether it's worth fixing. It wasn't changed, so as not to touch working code.
 
 ## Before anything is switched on for players
 

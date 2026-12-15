@@ -10,6 +10,8 @@ This puts Step 5's three migrations on a Supabase project, checks that they work
 
 **Apply the migrations before deploying the new build.** The new build works without them, tested against a database with Step 4 only: everything as before, nothing new offered except the computer game. But until they're applied, the companion's and the switches' functions answer "not found", and a player who has a room that came from a request in a match (not from an invitation link) sends one request per page load that the database refuses, for the new `game_rooms.game` column, before the app carries on without it. Each is handled, and players notice nothing, but they'd fill the logs. See [the testing report](testing-report.md#without-the-step-5-migrations).
 
+**The builds already out need nothing.** No web build is deployed. The Milestone 1 Android builds and the Step 4 build were run against the test project with all three migrations applied and every switch off, and everything worked as before: see [Older builds on the Step 5 database](old-build-compatibility.md). So the migrations can go on the live project before the new build is deployed.
+
 ## What gets applied
 
 Three files in `supabase/migrations`, applied in this order, which their names set. They come after `20261215140000_connect_interactions_to_safety.sql`, the last one applied in Step 4. Nothing else is waiting.
@@ -584,7 +586,7 @@ Only if Step 5 has to be taken away again, and only after the backup in step 5. 
 
 5. Run step 9's query from [Step 4's guide](../step-4/applying-migrations.md#9-the-checklist-query): all its rows should say `true` again. Rows 9 and 17 may say `false` once players have used interactions, as that guide explains.
 
-The deployed build keeps working: it was tested against a database without Step 5. `rollback.sql` was carried out as written, as `postgres`, on a throwaway Postgres 17 copy with all three applied, a played Tic-tac-toe game, a card room from an invitation, one from an interaction, and a conversation with the companion. Afterwards its tables, columns, rights, functions, rules, triggers, constraints, indexes and switches were identical to a copy that never had Step 5, and Step 5 applied again cleanly: see [the testing report](testing-report.md#security-review).
+The new build keeps working, if it's deployed by then: it was tested against a database without Step 5. The older builds never used anything of Step 5. `rollback.sql` was carried out as written, as `postgres`, on a throwaway Postgres 17 copy with all three applied, a played Tic-tac-toe game, a card room from an invitation, one from an interaction, and a conversation with the companion. Afterwards its tables, columns, rights, functions, rules, triggers, constraints, indexes and switches were identical to a copy that never had Step 5, and Step 5 applied again cleanly: see [the testing report](testing-report.md#security-review).
 
 ## The AI companion's server function
 
