@@ -1,6 +1,7 @@
 // English. `satisfies Messages` makes the compiler check that every text is here, and no others.
 import type { Messages } from '../../types.ts'
 import aiConsent from './aiConsent.ts'
+import area from './area.ts'
 import auth from './auth.ts'
 import cardGame from './cardGame.ts'
 import common from './common.ts'
@@ -21,6 +22,7 @@ import validation from './validation.ts'
 
 export default {
   aiConsent,
+  area,
   auth,
   cardGame,
   common,

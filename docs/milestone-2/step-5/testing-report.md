@@ -75,11 +75,13 @@ Every run above was repeated after the last change to the code or the migrations
 | The backup, restored into a throwaway Postgres and compared                                                                      |          21 |            21 | [The live project](#the-live-project-15-december-2026) |
 | Applying the three migrations                                                                                                    |           – |             ✓ | [The live project](#the-live-project-15-december-2026) |
 | After applying: the history, a second dry run, the recorded SQL, the checklist's 18 rows, the switches, the settings, no records |          13 |            13 | [The live project](#the-live-project-15-december-2026) |
-| Every existing row, before and after, in 21 tables                                                                               |     86 rows |     unchanged | [The live project](#the-live-project-15-december-2026) |
+| Every existing row, before and after, in 21 tables: the 19 app tables (86 rows) and `auth`'s users and identities (4 rows) ¹     |     90 rows |     unchanged | [The live project](#the-live-project-15-december-2026) |
 | Step 11's access test, undone by its own error                                                                                   |          56 |            56 | [The live project](#the-live-project-15-december-2026) |
 | The Security Advisor                                                                                                             | 73 findings | each expected | [The live project](#the-live-project-15-december-2026) |
 | The schema compared with the test project's, 11 kinds of object                                                                  |          11 |            11 | [The live project](#the-live-project-15-december-2026) |
 | Database types generated from the live project                                                                                   |           – |     identical | [The live project](#the-live-project-15-december-2026) |
+
+¹ Corrected on 15 December 2026, in Step 6. This row first said "21 tables, 86 rows". The snapshot fingerprinted 21 tables, which held 90 rows. The backup, which covers only the app's schemas, could compare only the 19 app tables, which held 86. Both comparisons found every row unchanged. [Step 6's overview](../step-6/implementation-overview.md#the-19-tables-and-the-21-tables-in-step-5s-report) explains the difference.
 
 ## Automated tests
 

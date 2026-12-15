@@ -2,14 +2,16 @@ import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/cn'
 import {
+  experienceMessagesIn,
   GESTURES,
   MESSAGE_CATEGORIES,
   messagesIn,
   quickReplies,
+  type ExperienceCategory,
   type MessageCategory,
   type PredefinedMessageId,
 } from '@/lib/messageCatalog'
-import { gestureIcons } from './interactionIcons'
+import { gestureIcons, messageIcons } from './interactionIcons'
 
 const choice =
   'min-h-11 rounded-control px-3.5 py-2 text-left font-semibold ring-1 transition outline-none focus-visible:ring-4 focus-visible:ring-champagne'
@@ -169,6 +171,124 @@ export function GesturePicker({ onSend }: { onSend: (messageId: PredefinedMessag
           )
         })}
       </ul>
+    </section>
+  )
+}
+
+/**
+ * An experience's messages: only from the categories its theme offers, in its order. Gestures,
+ * if it offers them, have their pictures.
+ */
+export function ExperiencePicker({
+  categories,
+  onSend,
+}: {
+  categories: readonly ExperienceCategory[]
+  onSend: (messageId: PredefinedMessageId) => void
+}) {
+  const { t } = useTranslation()
+  const id = useId()
+  const [chosen, setChosen] = useState<ExperienceCategory | null>(null)
+  const category = chosen && categories.includes(chosen) ? chosen : (categories[0] ?? null)
+  const tabs = useRef<Partial<Record<ExperienceCategory, HTMLButtonElement | null>>>({})
+
+  function moveWithKeys(event: KeyboardEvent) {
+    if (!category) return
+    const index = categories.indexOf(category)
+    const last = categories.length - 1
+    const next = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowDown: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      ArrowUp: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last,
+    }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    const target = categories[next]
+    if (!target) return
+    setChosen(target)
+    tabs.current[target]?.focus()
+  }
+
+  if (!category) return null
+
+  return (
+    <section aria-labelledby={`${id}-all`} className="grid gap-3">
+      <h3 id={`${id}-all`} className="text-sm font-bold tracking-wide text-ink-muted uppercase">
+        {t('interactions.talk.choose')}
+      </h3>
+      <div
+        role="tablist"
+        aria-label={t('interactions.talk.categoriesLabel')}
+        className="flex flex-wrap gap-1.5"
+        onKeyDown={moveWithKeys}
+      >
+        {categories.map((name) => {
+          const selected = name === category
+          return (
+            <button
+              key={name}
+              ref={(button) => {
+                tabs.current[name] = button
+              }}
+              type="button"
+              role="tab"
+              id={`${id}-tab-${name}`}
+              aria-selected={selected}
+              aria-controls={`${id}-panel`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setChosen(name)}
+              className={cn(
+                'min-h-11 rounded-full px-3.5 text-sm font-semibold transition outline-none focus-visible:ring-4 focus-visible:ring-champagne',
+                selected
+                  ? 'bg-velvet-900 text-white shadow-card'
+                  : 'bg-ivory-tint text-ink ring-1 ring-ivory-edge hover:bg-white',
+              )}
+            >
+              {t(`interactions.talk.categories.${name}`)}
+            </button>
+          )
+        })}
+      </div>
+      <div
+        role="tabpanel"
+        id={`${id}-panel`}
+        aria-labelledby={`${id}-tab-${category}`}
+        className="outline-none"
+      >
+        <ul
+          className={cn(
+            'grid gap-2',
+            category === 'gestures' ? 'grid-cols-2 min-[25rem]:grid-cols-4' : 'sm:grid-cols-2',
+          )}
+        >
+          {experienceMessagesIn(category).map((messageId) => {
+            const Icon = messageIcons[messageId]
+            return (
+              <li key={messageId}>
+                <button
+                  type="button"
+                  className={cn(
+                    choice,
+                    'w-full bg-ivory-tint text-ink ring-ivory-edge hover:bg-white hover:ring-blush',
+                    Icon && 'grid justify-items-center gap-1.5 py-3 text-center text-sm',
+                  )}
+                  onClick={() => onSend(messageId)}
+                >
+                  {Icon && (
+                    <span className="grid size-10 place-items-center rounded-full passion-gradient text-white shadow-glow">
+                      <Icon aria-hidden className="size-5" />
+                    </span>
+                  )}
+                  {t(`messages.${messageId}`)}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </section>
   )
 }

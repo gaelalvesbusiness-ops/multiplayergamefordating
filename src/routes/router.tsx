@@ -59,6 +59,8 @@ export const router = createBrowserRouter([
                   { path: paths.room, lazy: screens.room },
                   { path: paths.ticTacToe, lazy: screens.ticTacToe },
                   { path: paths.companion, lazy: screens.companion },
+                  { path: paths.area, lazy: screens.area },
+                  { path: paths.experience, lazy: screens.experience },
                 ],
               },
             ],

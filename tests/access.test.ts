@@ -13,6 +13,7 @@ const TABLES = [
   'ai_messages',
   'discovery_actions',
   'discovery_preferences',
+  'experience_themes',
   'game_cards',
   'game_invitations',
   'game_rooms',
@@ -68,8 +69,9 @@ test('every function players can run needs a login, and has a fixed search path'
   )
   // 14 from Milestone 1 and Step 2, 14 for discovery, matching, blocking and reporting, 9 for
   // interactions, 4 for tic-tac-toe and what's available, 9 for players' AI conversations and
-  // consent, and 4 that only the AI companion's Edge Function can run.
-  assert.equal(functions.length, 54)
+  // consent, 4 that only the AI companion's Edge Function can run, and 13 for the 18+ area's
+  // themed experiences.
+  assert.equal(functions.length, 67)
   for (const { name, anyone, fixed } of functions) {
     assert.equal(anyone, false, name)
     assert.equal(fixed, true, name)
@@ -119,6 +121,54 @@ test('players cannot run the functions behind the scenes', async () => {
     db.as(player, 'select private.require_ai_consent($1, null)', [player]),
     DENIED,
   )
+  // The 18+ area: its settings, agreements, consents and preferences, and the checks behind it.
+  for (const table of [
+    'experience_settings',
+    'area_agreements',
+    'experience_consents',
+    'experience_preferences',
+  ]) {
+    await assert.rejects(db.as(player, `select * from private.${table}`), DENIED, table)
+  }
+  await assert.rejects(
+    db.as(player, `update private.experience_settings set required_assurance = 'basic'`),
+    DENIED,
+  )
+  await assert.rejects(
+    db.as(
+      player,
+      `insert into private.area_agreements (player_id, guidelines_version, language)
+       values ($1, '2026-12-15-draft', 'en')`,
+      [player],
+    ),
+    DENIED,
+  )
+  await assert.rejects(
+    db.as(
+      player,
+      `insert into private.experience_preferences (player_id, open_to_invitations, themes)
+       values ($1, true, '{elegant_lounge}')`,
+      [player],
+    ),
+    DENIED,
+  )
+  for (const sql of [
+    'select private.can_enter_area($1)',
+    'select * from private.themes_between($1, $1)',
+    'select private.close_open_experiences($1, $1, null)',
+    'select private.area_agreement_state($1, null)',
+    'select private.area_check_until($1, null)',
+  ]) {
+    await assert.rejects(db.as(player, sql, [player]), DENIED, sql)
+  }
+  // Nor hold the area's switch, which would keep it from being turned off.
+  for (const exclusive of [true, false]) {
+    await assert.rejects(
+      db.as(player, 'select private.lock_area_switch($1)', [exclusive]),
+      DENIED,
+      String(exclusive),
+    )
+  }
 })
 
 test('only the secret key can run the AI companion’s server functions', async () => {

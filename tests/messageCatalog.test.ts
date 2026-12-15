@@ -9,13 +9,19 @@ import ptBR from '../src/i18n/locales/pt-BR/index.ts'
 import { getLanguage, setLanguage, translate } from '../src/i18n/translate.ts'
 import type { MessageKey } from '../src/i18n/types.ts'
 import {
+  ALL_MESSAGE_IDS,
   CONVERSATION_MESSAGES,
+  experienceMessagesIn,
   GESTURES,
   idsFor,
+  isExperienceCategory,
   isMessageId,
   MESSAGE_CATEGORIES,
   MESSAGE_IDS,
   quickReplies,
+  THEMED_CATEGORIES,
+  THEMED_MESSAGE_IDS,
+  THEMED_MESSAGES,
   type PredefinedMessageId,
 } from '../src/lib/messageCatalog.ts'
 import { createDatabase } from './database.ts'
@@ -42,24 +48,31 @@ test('the database offers exactly the app’s messages and gestures, in the same
   }>(
     `select id, category, interaction_kind, content_rating, is_active
      from predefined_messages
-     order by category = 'gestures', array_position($1::text[], category), sort_order`,
-    [[...MESSAGE_CATEGORIES, 'gestures']],
+     order by array_position($1::text[], category), sort_order`,
+    [[...MESSAGE_CATEGORIES, 'gestures', ...THEMED_CATEGORIES]],
   )
 
+  // The conversation's messages and gestures, then the themed experiences' own.
   assert.deepEqual(
     rows.map((row) => row.id),
-    MESSAGE_IDS,
+    [...MESSAGE_IDS, ...THEMED_MESSAGE_IDS],
   )
+  assert.deepEqual(ALL_MESSAGE_IDS, [...MESSAGE_IDS, ...THEMED_MESSAGE_IDS])
   assert.equal(MESSAGE_IDS.length, 53)
+  assert.equal(THEMED_MESSAGE_IDS.length, 37)
   assert.equal(idsFor('conversation').length, 45)
   assert.deepEqual(
     idsFor('social'),
     GESTURES.map((gesture) => `gestures.${gesture}`),
   )
 
+  const themed = new Set<string>(THEMED_CATEGORIES)
   for (const row of rows) {
     assert.equal(row.category, row.id.split('.')[0])
-    assert.equal(row.interaction_kind, row.category === 'gestures' ? 'social' : 'conversation')
+    assert.equal(
+      row.interaction_kind,
+      row.category === 'gestures' ? 'social' : themed.has(row.category) ? 'themed' : 'conversation',
+    )
     // Nothing but general messages, and all of them can be sent.
     assert.equal(row.content_rating, 'general')
     assert.equal(row.is_active, true)
@@ -81,21 +94,88 @@ test('every category of the brief has messages', () => {
   }
 })
 
+test('themed experiences have their own categories, each with messages, and know every category', () => {
+  assert.deepEqual(THEMED_CATEGORIES, [
+    'atmosphere',
+    'questions',
+    'couples',
+    'compliments',
+    'challenges',
+    'boundaries',
+  ])
+  for (const category of THEMED_CATEGORIES) {
+    assert.ok(THEMED_MESSAGES[category].length >= 4, category)
+    assert.equal(isExperienceCategory(category), true, category)
+  }
+  for (const category of [...MESSAGE_CATEGORIES, 'gestures']) {
+    assert.equal(isExperienceCategory(category), true, category)
+  }
+  assert.equal(isExperienceCategory('explicit'), false)
+  assert.deepEqual(experienceMessagesIn('gestures'), idsFor('social'))
+  assert.deepEqual(experienceMessagesIn('boundaries'), [
+    'boundaries.slow_down',
+    'boundaries.not_comfortable',
+    'boundaries.change_topic',
+    'boundaries.need_a_break',
+    'boundaries.all_good',
+    'boundaries.thanks_for_respect',
+  ])
+  // Themed messages are never offered in an ordinary conversation.
+  for (const id of THEMED_MESSAGE_IDS) {
+    assert.equal(idsFor('conversation').includes(id), false, id)
+    assert.equal(isMessageId(id), true, id)
+  }
+})
+
 test('every message and gesture has a text in every language, and every category a name', () => {
   for (const [language, locale] of Object.entries(LOCALES)) {
-    for (const id of MESSAGE_IDS) {
+    for (const id of ALL_MESSAGE_IDS) {
       const text = textIn(locale, id)
       assert.equal(typeof text, 'string', `${language} ${id}`)
       assert.ok((text as string).trim().length > 0, `${language} ${id}`)
     }
-    for (const category of MESSAGE_CATEGORIES) {
+    for (const category of [...MESSAGE_CATEGORIES, ...THEMED_CATEGORIES, 'gestures'] as const) {
       assert.ok(locale.interactions.talk.categories[category].trim(), `${language} ${category}`)
     }
     // No texts for messages that don't exist.
     const known = Object.entries(locale.messages).flatMap(([category, names]) =>
       Object.keys(names).map((name) => `${category}.${name}`),
     )
-    assert.deepEqual(known.sort(), [...MESSAGE_IDS].sort(), language)
+    assert.deepEqual(known.sort(), [...ALL_MESSAGE_IDS].sort(), language)
+  }
+})
+
+test('every theme offers only categories and activities this app knows, named in every language', async () => {
+  const themes = await db.owner<{ id: string; activities: string[]; message_categories: string[] }>(
+    'select id, activities, message_categories from experience_themes order by sort_order',
+  )
+  assert.equal(themes.length, 6)
+  for (const theme of themes) {
+    for (const category of theme.message_categories) {
+      assert.equal(isExperienceCategory(category), true, `${theme.id} ${category}`)
+      for (const [language, locale] of Object.entries(LOCALES)) {
+        const names = locale.interactions.talk.categories as Record<string, string | undefined>
+        assert.ok(names[category]?.trim(), `${language} ${theme.id} ${category}`)
+      }
+    }
+    for (const activity of theme.activities) {
+      for (const [language, locale] of Object.entries(LOCALES)) {
+        const names = locale.area.themes.activities as Record<string, string | undefined>
+        assert.ok(names[activity]?.trim(), `${language} ${theme.id} ${activity}`)
+      }
+    }
+  }
+})
+
+test('the 18+ area’s own texts are as non-explicit as its messages, in every language', () => {
+  const suggestive =
+    /sex|nud|nude|kiss|beij|beso|bes[aá]r|sensual|er[oó]tic|hot\b|quente|caliente|gostos|bed\b|cama\b|naked|pelad|desnud|hookup|ficada/i
+  const texts = (tree: unknown): string[] =>
+    typeof tree === 'string' ? [tree] : Object.values(tree as object).flatMap(texts)
+  for (const [language, locale] of Object.entries(LOCALES)) {
+    for (const text of texts(locale.area)) {
+      assert.doesNotMatch(text, suggestive, `${language}: ${text}`)
+    }
   }
 })
 
@@ -103,7 +183,7 @@ test('the messages are friendly, with nothing suggestive in any language', () =>
   const suggestive =
     /sex|nud|nude|kiss|beij|beso|bes[aá]r|sensual|er[oó]tic|hot\b|quente|caliente|gostos|bed\b|cama\b|naked|pelad|desnud/i
   for (const [language, locale] of Object.entries(LOCALES)) {
-    for (const id of MESSAGE_IDS) {
+    for (const id of ALL_MESSAGE_IDS) {
       const text = textIn(locale, id) as string
       assert.doesNotMatch(text, suggestive, `${language} ${id}: ${text}`)
     }

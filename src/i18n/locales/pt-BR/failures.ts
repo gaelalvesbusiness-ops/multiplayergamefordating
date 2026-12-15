@@ -81,6 +81,12 @@ export default {
     ai_timeout: 'A Rubi demorou demais para responder. Tente de novo.',
     ai_reply_discarded: 'Essa resposta chegou tarde demais. Tente de novo.',
     ai_message_not_found: 'Não encontramos essa resposta.',
+    area_unavailable: 'A área 18+ não está disponível na sua conta agora.',
+    guidelines_outdated: 'As regras da área 18+ mudaram. Leia de novo para continuar.',
+    consent_outdated: 'O que você aceita nas experiências mudou. Leia de novo para continuar.',
+    consent_required: 'Vocês dois precisam aceitar antes de a experiência começar.',
+    experience_unavailable: 'Essa experiência não está disponível com esse match agora.',
+    experience_cooldown: 'A pessoa disse que agora não. Você pode convidar de novo mais tarde.',
   },
   auth: {
     invalid_credentials: 'O e-mail e a senha não conferem. Confira e tente de novo.',

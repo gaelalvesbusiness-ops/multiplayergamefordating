@@ -1,4 +1,4 @@
-import { HeartHandshake } from 'lucide-react'
+import { HeartHandshake, LockKeyhole } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { PlayerFacts } from '@/components/discovery/PlayerFacts'
@@ -9,9 +9,14 @@ import { AvatarPicture } from '@/components/profile/AvatarPicture'
 import { portraitFrame } from '@/components/profile/portraitStyles'
 import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { LinkCard } from '@/components/ui/LinkCard'
 import { SuccessNotice } from '@/components/ui/SuccessNotice'
+import { useArea } from '@/hooks/useArea'
 import { useDiscovery } from '@/hooks/useDiscovery'
+import { useExperiences } from '@/hooks/useExperiences'
+import { useFeatures } from '@/hooks/useFeatures'
 import { useInteractions } from '@/hooks/useInteractions'
+import { useNow } from '@/hooks/useNow'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useTranslation } from '@/hooks/useTranslation'
 import { findAvatar } from '@/lib/avatars'
@@ -75,9 +80,45 @@ export function MatchesPage() {
       <PageHeader title={t('matches.title')} description={t('matches.description')} />
       <div className="mt-6 grid gap-6">
         {notice && <SuccessNotice>{notice}</SuccessNotice>}
+        {matches.status === 'ready' && <AreaLink />}
         {content}
       </div>
     </>
+  )
+}
+
+/**
+ * The way into the 18+ area, only while it's switched on and the player can use discovery. It
+ * says how many invitations are waiting once they've entered.
+ */
+function AreaLink() {
+  const { t } = useTranslation()
+  const { features } = useFeatures()
+  const on = features?.adultArea === true
+  const area = useArea(on)
+  const inside = area.state.status === 'ready' && area.state.info.status === 'ready'
+  const experiences = useExperiences(on && inside)
+  const now = useNow()
+  if (!on) return null
+  const waiting =
+    experiences.state.status === 'ready'
+      ? experiences.state.experiences.filter(
+          (found) =>
+            found.status === 'pending' && !found.isMine && Date.parse(found.expiresAt) > now,
+        ).length
+      : 0
+  return (
+    <div className="max-w-xl">
+      <LinkCard
+        to={paths.area}
+        icon={LockKeyhole}
+        accent="text-crimson"
+        title={t('area.link.title')}
+        description={
+          waiting > 0 ? t('area.link.waiting', { count: waiting }) : t('area.link.description')
+        }
+      />
+    </div>
   )
 }
 

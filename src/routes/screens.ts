@@ -11,9 +11,11 @@ export const screens = {
   register: async () => ({ Component: (await account()).RegisterPage }),
   resetPassword: async () => ({ Component: (await account()).ResetPasswordPage }),
 
+  area: async () => ({ Component: (await player()).AreaPage }),
   companion: async () => ({ Component: (await player()).CompanionPage }),
   conversation: async () => ({ Component: (await player()).ConversationPage }),
   discover: async () => ({ Component: (await player()).DiscoverPage }),
+  experience: async () => ({ Component: (await player()).ExperiencePage }),
   gestures: async () => ({ Component: (await player()).GesturesPage }),
   friends: async () => ({ Component: (await player()).FriendsPage }),
   invitations: async () => ({ Component: (await player()).InvitationsPage }),

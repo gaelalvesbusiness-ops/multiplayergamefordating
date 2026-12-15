@@ -65,8 +65,101 @@ type ConversationMessageId = {
 
 export type GestureId = `gestures.${Gesture}`
 
-/** Any message or gesture's id. */
-export type PredefinedMessageId = ConversationMessageId | GestureId
+/**
+ * Messages only for themed experiences in the 18+ area, by category, in the order they're
+ * offered (supabase/migrations/20261217120000_add_themed_experiences.sql). Each theme offers some
+ * of these categories, and some of the conversation's; 'boundaries' is in every theme. Nothing
+ * here is explicit.
+ */
+export const THEMED_MESSAGES = {
+  atmosphere: [
+    'cozy_here',
+    'love_this_music',
+    'cheers',
+    'lovely_evening',
+    'great_spot',
+    'feel_relaxed',
+  ],
+  questions: [
+    'best_memory',
+    'ideal_weekend',
+    'hidden_talent',
+    'favorite_place',
+    'dream_job',
+    'makes_you_laugh',
+    'recommend_series',
+  ],
+  couples: [
+    'perfect_date',
+    'first_impression',
+    'hobby_together',
+    'travel_together',
+    'little_things',
+    'show_you_care',
+  ],
+  compliments: [
+    'fun_to_talk',
+    'great_taste',
+    'good_energy',
+    'nice_style',
+    'made_me_smile',
+    'great_company',
+  ],
+  challenges: [
+    'you_are_on',
+    'best_of_three',
+    'good_move',
+    'rematch',
+    'well_played',
+    'my_turn_to_win',
+  ],
+  boundaries: [
+    'slow_down',
+    'not_comfortable',
+    'change_topic',
+    'need_a_break',
+    'all_good',
+    'thanks_for_respect',
+  ],
+} as const
+
+export type ThemedCategory = keyof typeof THEMED_MESSAGES
+
+type ThemedMessageId = {
+  [Category in ThemedCategory]: `${Category}.${(typeof THEMED_MESSAGES)[Category][number]}`
+}[ThemedCategory]
+
+/** Any message or gesture's id, themed ones included. */
+export type PredefinedMessageId = ConversationMessageId | GestureId | ThemedMessageId
+
+export const THEMED_CATEGORIES = Object.keys(THEMED_MESSAGES) as ThemedCategory[]
+
+/** Every themed id, in the database's order: by category, then as offered. */
+export const THEMED_MESSAGE_IDS: ThemedMessageId[] = THEMED_CATEGORIES.flatMap((category) =>
+  THEMED_MESSAGES[category].map((name) => `${category}.${name}` as ThemedMessageId),
+)
+
+/** Any category a themed experience can offer: the conversation's, the themed ones, gestures. */
+export type ExperienceCategory = MessageCategory | ThemedCategory | 'gestures'
+
+/** Whether this app knows the category, which a newer database might add to a theme. */
+export function isExperienceCategory(category: string): category is ExperienceCategory {
+  return (
+    category === 'gestures' ||
+    (MESSAGE_CATEGORIES as string[]).includes(category) ||
+    (THEMED_CATEGORIES as string[]).includes(category)
+  )
+}
+
+/** A category's messages, for any category a themed experience can offer. */
+export function experienceMessagesIn(category: ExperienceCategory): PredefinedMessageId[] {
+  if (category === 'gestures') return GESTURES.map((gesture) => `gestures.${gesture}` as const)
+  if (category in THEMED_MESSAGES) {
+    const themed = category as ThemedCategory
+    return THEMED_MESSAGES[themed].map((name) => `${themed}.${name}` as ThemedMessageId)
+  }
+  return messagesIn(category as MessageCategory)
+}
 
 /** The interactions that have messages. */
 export type TalkKind = 'conversation' | 'social'
@@ -81,7 +174,10 @@ export const MESSAGE_IDS: PredefinedMessageId[] = [
   ...GESTURES.map((gesture) => `gestures.${gesture}` as const),
 ]
 
-const KNOWN = new Set<string>(MESSAGE_IDS)
+/** Every id this app knows: conversation messages, gestures and themed messages. */
+export const ALL_MESSAGE_IDS: PredefinedMessageId[] = [...MESSAGE_IDS, ...THEMED_MESSAGE_IDS]
+
+const KNOWN = new Set<string>(ALL_MESSAGE_IDS)
 
 /** Whether this app knows the id. A newer app may send one this version doesn't have yet. */
 export function isMessageId(id: unknown): id is PredefinedMessageId {

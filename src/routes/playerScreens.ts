@@ -1,7 +1,9 @@
 // Screens for playing. They're downloaded together: see screens.ts.
+export { AreaPage } from '@/pages/AreaPage'
 export { CompanionPage } from '@/pages/CompanionPage'
 export { ConversationPage, GesturesPage } from '@/pages/TalkPage'
 export { DiscoverPage } from '@/pages/DiscoverPage'
+export { ExperiencePage } from '@/pages/ExperiencePage'
 export { FriendsPage } from '@/pages/FriendsPage'
 export { InvitationsPage } from '@/pages/InvitationsPage'
 export { InvitePage } from '@/pages/InvitePage'

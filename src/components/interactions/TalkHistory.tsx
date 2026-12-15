@@ -10,7 +10,8 @@ import type { PredefinedMessageId, TalkKind } from '@/lib/messageCatalog'
 import { messageIcons } from './interactionIcons'
 
 interface TalkHistoryProps {
-  kind: TalkKind
+  /** Whose messages: a conversation's, a match's gestures, or an experience's, which has both. */
+  kind: TalkKind | 'experience'
   username: string
   history: HistoryState
   pending: PendingMessage[]

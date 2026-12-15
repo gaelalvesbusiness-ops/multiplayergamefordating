@@ -18,6 +18,8 @@ import {
 interface ReportFormProps {
   player: { id: string; username: string }
   context: ReportContext
+  /** The reasons to choose from. The usual ones unless given. */
+  reasons?: readonly ReportReason[]
   onCancel: () => void
   /** The report has been sent. `blocked` says whether the player was blocked too. */
   onDone: (outcome: { blocked: boolean }) => void
@@ -28,7 +30,14 @@ interface ReportFormProps {
  * Reports a player to the people who look after the game. Only they can read it: the player
  * reported isn't told, and can't find out who sent it.
  */
-export function ReportForm({ player, context, onCancel, onDone, className }: ReportFormProps) {
+export function ReportForm({
+  player,
+  context,
+  reasons = REPORT_REASONS,
+  onCancel,
+  onDone,
+  className,
+}: ReportFormProps) {
   const { t } = useTranslation()
   const id = useId()
   const [reason, setReason] = useState<ReportReason | null>(null)
@@ -53,7 +62,7 @@ export function ReportForm({ player, context, onCancel, onDone, className }: Rep
     event.preventDefault()
     if (!reason) {
       setReasonMissing(true)
-      document.getElementById(`${id}-reason-${REPORT_REASONS[0]}`)?.focus()
+      document.getElementById(`${id}-reason-${reasons[0]}`)?.focus()
       return
     }
     setBusy(true)
@@ -101,7 +110,7 @@ export function ReportForm({ player, context, onCancel, onDone, className }: Rep
         <fieldset aria-describedby={reasonMissing ? `${id}-reason-error` : undefined}>
           <legend className="font-semibold">{t('safety.report.reason')}</legend>
           <div className="mt-2 grid gap-1.5">
-            {REPORT_REASONS.map((option) => (
+            {reasons.map((option) => (
               <label
                 key={option}
                 className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border-2 border-field px-3 py-2 transition hover:border-crimson/70 has-checked:border-crimson has-checked:bg-crimson/6"

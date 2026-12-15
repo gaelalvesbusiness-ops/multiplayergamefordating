@@ -267,6 +267,46 @@ export type Database = {
           },
         ]
       }
+      experience_themes: {
+        Row: {
+          activities: string[]
+          content_rating: string
+          created_at: string
+          id: string
+          is_active: boolean
+          labels: Json
+          message_categories: string[]
+          sort_order: number
+          style: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activities: string[]
+          content_rating?: string
+          created_at?: string
+          id: string
+          is_active?: boolean
+          labels: Json
+          message_categories: string[]
+          sort_order: number
+          style: string
+          updated_at?: string
+        }
+        Update: {
+          activities?: string[]
+          content_rating?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          labels?: Json
+          message_categories?: string[]
+          sort_order?: number
+          style?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       game_cards: {
         Row: {
           body: string
@@ -520,6 +560,7 @@ export type Database = {
           requester_id: string
           requester_read_at: string | null
           status: string
+          theme_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -537,6 +578,7 @@ export type Database = {
           requester_id: string
           requester_read_at?: string | null
           status?: string
+          theme_id?: string | null
         }
         Update: {
           accepted_at?: string | null
@@ -553,6 +595,7 @@ export type Database = {
           requester_id?: string
           requester_read_at?: string | null
           status?: string
+          theme_id?: string | null
         }
         Relationships: [
           {
@@ -581,6 +624,13 @@ export type Database = {
             columns: ['requester_id']
             isOneToOne: false
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'interactions_theme_id_fkey'
+            columns: ['theme_id']
+            isOneToOne: false
+            referencedRelation: 'experience_themes'
             referencedColumns: ['id']
           },
         ]
@@ -1042,6 +1092,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_experience: {
+        Args: {
+          consent_version: string
+          interaction_id: string
+          language: string
+        }
+        Returns: {
+          status: string
+        }[]
+      }
       accept_interaction: {
         Args: { interaction_id: string }
         Returns: {
@@ -1181,6 +1241,18 @@ export type Database = {
           status: string
         }[]
       }
+      get_area_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          agreement: string
+          consent_version: string
+          guidelines_version: string
+          open_to_invitations: boolean
+          status: string
+          themes: string[]
+          verified_until: string
+        }[]
+      }
       get_blocked_players: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1214,6 +1286,37 @@ export type Database = {
           status: string
         }[]
       }
+      get_experience_messages: {
+        Args: {
+          after_id?: string
+          before_id?: string
+          interaction_id: string
+          page_size?: number
+        }
+        Returns: {
+          created_at: string
+          id: string
+          is_mine: boolean
+          message_id: string
+        }[]
+      }
+      get_experience_options: {
+        Args: { match_id: string }
+        Returns: {
+          theme_id: string
+        }[]
+      }
+      get_experience_themes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activities: string[]
+          is_active: boolean
+          labels: Json
+          message_categories: string[]
+          style: string
+          theme_id: string
+        }[]
+      }
       get_feature_availability: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1242,6 +1345,23 @@ export type Database = {
           interaction_id: string
           is_mine: boolean
           message_id: string
+        }[]
+      }
+      get_my_experiences: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_at: string
+          closed_at: string
+          closed_by_me: boolean
+          created_at: string
+          expires_at: string
+          interaction_id: string
+          is_mine: boolean
+          last_message_at: string
+          match_id: string
+          status: string
+          theme_id: string
+          unread_count: number
         }[]
       }
       get_my_interactions: {
@@ -1303,6 +1423,10 @@ export type Database = {
         Args: { language: string; notice_version: string; provider: string }
         Returns: undefined
       }
+      give_area_agreement: {
+        Args: { guidelines_version: string; language: string }
+        Returns: undefined
+      }
       join_tic_tac_toe: { Args: { game_id: string }; Returns: undefined }
       like_player: {
         Args: { target: string }
@@ -1310,6 +1434,10 @@ export type Database = {
           match_id: string
           outcome: string
         }[]
+      }
+      mark_experience_read: {
+        Args: { interaction_id: string }
+        Returns: undefined
       }
       mark_interactions_read: {
         Args: { kind: string; match_id: string }
@@ -1334,6 +1462,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      request_experience: {
+        Args: {
+          consent_version: string
+          language: string
+          match_id: string
+          theme: string
+        }
+        Returns: {
+          interaction_id: string
+          is_mine: boolean
+          status: string
+          theme_id: string
+        }[]
+      }
       request_interaction: {
         Args: { kind: string; match_id: string }
         Returns: {
@@ -1347,12 +1489,23 @@ export type Database = {
         Returns: undefined
       }
       restart_game: { Args: { session_id: string }; Returns: undefined }
+      send_experience_message: {
+        Args: { client_id: string; interaction_id: string; message_id: string }
+        Returns: {
+          created_at: string
+          id: string
+        }[]
+      }
       send_interaction_message: {
         Args: { client_id: string; interaction_id: string; message_id: string }
         Returns: {
           created_at: string
           id: string
         }[]
+      }
+      set_experience_preferences: {
+        Args: { open_to_invitations: boolean; themes: string[] }
+        Returns: undefined
       }
       set_ready: {
         Args: { ready: boolean; room_id: string }
@@ -1381,6 +1534,14 @@ export type Database = {
       }
       withdraw_ai_consent: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      withdraw_area_agreement: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      withdraw_experience_consent: {
+        Args: { interaction_id: string }
         Returns: undefined
       }
     }

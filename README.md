@@ -131,6 +131,17 @@ Built in Milestone 2, Step 5. Its migrations were applied to the live project on
 - **With a match:** a fourth kind of interaction. The database is the referee, in functions such as `play_tic_tac_toe`, and `useTicTacToeGame()` keeps the app in step. Switch: `tic_tac_toe`.
 - **Rubi, the AI companion:** offered when there's nobody to meet. Its replies come from the `ai-companion` server function in `supabase/functions`, which alone holds the AI provider's key; the app never does. Switches: `ai_companion` and `ai_provider`. `supabase/functions/.env.example` names its settings; with `AI_PROVIDER` unset or `none`, nothing is sent anywhere.
 
+## The 18+ area and themed experiences
+
+Built in Milestone 2, Step 6. **Its migrations aren't applied anywhere yet**, and when they are, the area starts switched off. [docs/milestone-2/step-6](docs/milestone-2/step-6/implementation-overview.md) explains it, and what has to happen before it's switched on: real age verification at a high level of assurance, a lawyer's answers, the client's approval of the themes and wording, and each store's review.
+
+- **Entering:** `/area`, linked from Matches once the area is on. It needs a recent, strong age check recorded by the trusted service, never by the player, and agreement to the area's guidelines. `useArea()` reads where a player stands.
+- **Themes** are rows in `experience_themes`, none of them explicit. Each sets a look, its predefined messages and its games. [Themed experiences](docs/milestone-2/step-6/themed-experiences.md#adding-changing-or-retiring-a-theme) says how to add, change or retire one.
+- **Experiences** are a kind of interaction, `experience`, between two matches. Each needs a yes from both players to that theme, and either can leave at any time, without a reason. `useExperiences()` lists a player's experiences, and `src/services/experiences.ts` calls the database.
+- **Preferences** are off until a player chooses. A match sees only the themes the two have in common.
+- **Safety:** reporting and blocking in every experience, with two more reasons, and a pause from the area for anyone a match reports as seeming under 18.
+- **The switch:** `adult_area`, in `private.feature_switches`. Switching it off ends every experience at once.
+
 ## Database changes
 
 Every change to the database is a SQL file in `supabase/migrations`. Don't edit tables in the dashboard, or the files and the database will stop matching.
@@ -171,7 +182,7 @@ Anyone can change what the app does in their own browser, so the database makes 
 npm test
 ```
 
-This checks the access rules, accounts, invitations, the card game, languages and settings, discovery, matching, blocking and reporting, the nightly clean-up and the forms. It takes about 15 seconds, and needs no network or Supabase project: each file in `tests` applies the real migrations to its own empty database in memory.
+This checks the access rules, accounts, invitations, the card game, languages and settings, discovery, matching, blocking and reporting, interactions, Tic-tac-toe, the companion, the 18+ area, the nightly clean-up and the forms. It takes about a minute, and needs no network or Supabase project: each file in `tests` applies the real migrations to its own empty database in memory.
 
 The tests don't open a browser, send email or use live updates. [The production checklist](docs/deployment.md#5-test-it) covers those by hand.
 
@@ -198,9 +209,15 @@ src/
   components/  Reusable components
     auth/        Login and registration
     cardGame/    The card game
+    companion/   Rubi, the AI companion
+    discovery/   Cards to like or skip, matches and discovery settings
+    experiences/ The 18+ area's consent notice and invitations
     games/       Invitations and rooms
+    interactions/ Requests, conversations and gestures between matches
     navigation/  Header, tab bar and brand
     profile/     Player card, avatar picker, profile form and settings
+    safety/      Reporting and safety settings
+    ticTacToe/   Tic-tac-toe with a match
     ui/          Buttons, inputs and cards
   hooks/       Reusable React hooks
   i18n/        Languages, and every text in each of them
@@ -256,7 +273,7 @@ Set the two Supabase variables on your host, run `npm run build`, and publish `d
 - **Invitation links** can only be copied from the browser tab that made them.
 - **Friends** can't be saved: each new room needs a new invitation. The Friends and Profile screens each have a section marked "Coming soon".
 - **Email addresses** can't be changed in the app.
-- **Age** is whatever the player says it is. That's why discovery is switched off: it needs a real age check.
+- **Age** is whatever the player says it is. That's why discovery is switched off: it needs a real age check. The 18+ area needs a stronger one still.
 - **There's no privacy policy or terms of use yet.** Write them before inviting anyone you don't know.
 - **It hasn't been tried on a real phone.** Testing used phone-sized windows, and the browser engines behind Chrome, Firefox and Safari. The Android app has debug and release builds and an app bundle for Google Play, but neither app has been installed on a phone: see [the native apps guide](docs/native-apps.md#where-its-up-to).
 

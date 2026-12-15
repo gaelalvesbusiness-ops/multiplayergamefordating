@@ -28,9 +28,13 @@ erDiagram
   profiles ||--o{ ai_conversations : "talks with the companion in"
   ai_conversations ||--o{ ai_messages : "holds"
   ai_messages ||--o{ ai_message_reports : "is reported in"
+  experience_themes ||--o{ interactions : "sets the theme of"
+  interactions ||--o{ experience_consents : "needs"
+  profiles ||--o{ area_agreements : "agrees to the guidelines in"
+  profiles ||--o| experience_preferences : "chooses themes in"
 ```
 
-The Tic-tac-toe and companion tables come from Step 5, whose migrations aren't applied yet ([below](#tic-tac-toe-and-the-ai-companion)).
+The Tic-tac-toe and companion tables come from Step 5, applied to the live project on 15 December 2026 ([below](#tic-tac-toe-and-the-ai-companion)). The themes, agreements, consents and preferences come from Step 6, whose migrations aren't applied anywhere yet ([below](#the-18-area)).
 
 Supabase Auth owns `auth.users`, which holds email addresses and hashed passwords. The rest belong to the app.
 
@@ -158,37 +162,52 @@ Added in Milestone 2, Step 5. Applied to the live project on 15 December 2026, b
 
 The companion's replies come from the `ai-companion` server function (a Supabase Edge Function), which alone holds the AI provider's key. It writes to these tables only through four functions of its own ([below](#who-can-do-what)).
 
+### The 18+ area
+
+Added in Milestone 2, Step 6. **Not applied anywhere yet**: not to the test project, not to the live project. When it is, the area starts switched off, under its own switch. An experience is a kind of interaction (Step 4), `experience`, in a theme, and needs a yes from both players. [Step 6's database guide](milestone-2/step-6/database-migrations.md) has the details.
+
+| Table               | What it holds                                                                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `experience_themes` | The six themes, none explicit: their names and descriptions in three languages, their colours, message categories and games, and whether each is on |
+
+`interactions` gains `theme_id`, and the kind `experience`. `predefined_messages` gains the kind `themed`, with 37 messages. `player_reports` gains two reasons, `unwanted_interaction` and `consent_violation`, and the context `experience`.
+
 ### `private` tables
 
-Players can't reach the `private` schema: only the database's own functions use it. The secret key can't read or change the two Step 3 tables or the five Step 5 tables either.
+Players can't reach the `private` schema: only the database's own functions use it. The secret key can't read or change the two Step 3 tables, the five Step 5 tables or the four Step 6 tables either.
 
-| Table                | What it holds                                                                                                                                                                          |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `game_action_counts` | How many moves each player has made this minute and today                                                                                                                              |
-| `request_counts`     | How many discovery, matching and safety requests each player has made, by kind                                                                                                         |
-| `feature_switches`   | Four rows, all off: `discovery` ([switching it on](milestone-2/step-3/security-and-privacy.md#switching-discovery-on)), and Step 5's `tic_tac_toe`, `ai_companion` and `ai_provider`.  |
-| `ai_settings`        | One row (Step 5): the companion's limits, lengths and spending caps, and whether test replies are allowed (they aren't, by default)                                                    |
-| `ai_requests`        | One row per message sent to the companion (Step 5): its status, provider, model, tokens and cost. Never any text.                                                                      |
-| `ai_usage_counts`    | How many messages each player has sent the companion this minute and today (Step 5)                                                                                                    |
-| `ai_spend`           | What the companion has cost the whole app each day (Step 5)                                                                                                                            |
-| `ai_consents`        | Each consent a player gave to the companion's notice (Step 5): the notice's version, the provider, the language, and when it was given and withdrawn. Never anything the player wrote. |
+| Table                    | What it holds                                                                                                                                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game_action_counts`     | How many moves each player has made this minute and today                                                                                                                                                                     |
+| `request_counts`         | How many discovery, matching and safety requests each player has made, by kind                                                                                                                                                |
+| `feature_switches`       | Four rows, all off: `discovery` ([switching it on](milestone-2/step-3/security-and-privacy.md#switching-discovery-on)), and Step 5's `tic_tac_toe`, `ai_companion` and `ai_provider`. Step 6 adds a fifth, `adult_area`, off. |
+| `ai_settings`            | One row (Step 5): the companion's limits, lengths and spending caps, and whether test replies are allowed (they aren't, by default)                                                                                           |
+| `ai_requests`            | One row per message sent to the companion (Step 5): its status, provider, model, tokens and cost. Never any text.                                                                                                             |
+| `ai_usage_counts`        | How many messages each player has sent the companion this minute and today (Step 5)                                                                                                                                           |
+| `ai_spend`               | What the companion has cost the whole app each day (Step 5)                                                                                                                                                                   |
+| `ai_consents`            | Each consent a player gave to the companion's notice (Step 5): the notice's version, the provider, the language, and when it was given and withdrawn. Never anything the player wrote.                                        |
+| `experience_settings`    | One row (Step 6): the age check the area needs (high assurance) and how long it counts (24 hours), the guidelines' and consent notice's versions, and the area's limits                                                       |
+| `area_agreements`        | Each time a player agreed to the area's guidelines (Step 6): the version, the language, and when it was given and withdrawn                                                                                                   |
+| `experience_consents`    | Each player's consent to each experience (Step 6): the theme, the notice's version, the language, and when it was given and withdrawn. Never a reason.                                                                        |
+| `experience_preferences` | Whether a player is open to invitations, and to which themes (Step 6). Deleted when they leave the area.                                                                                                                      |
 
 ## Who can do what
 
 Row level security is on for every table. Nobody who's logged out can read or change anything.
 
-| Table                        | Players can read                                 | Players can change directly                                |
-| ---------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
-| `profiles`                   | Their own                                        | Their own `username`, `avatar_id` and `preferred_language` |
-| `public_profiles`            | Their own                                        | Nothing                                                    |
-| `game_invitations`           | The ones they sent                               | Nothing                                                    |
-| `game_rooms`                 | The ones they're in                              | Nothing                                                    |
-| `game_sessions`              | The ones they're in                              | Nothing                                                    |
-| `game_cards`                 | Only the card that's in play in a game of theirs | Nothing                                                    |
-| The seven Step 3 tables      | Nothing                                          | Nothing                                                    |
-| The three Step 4 tables      | Nothing                                          | Nothing                                                    |
-| `tic_tac_toe_games`          | The ones they play in (Step 5)                   | Nothing                                                    |
-| The other four Step 5 tables | Nothing                                          | Nothing                                                    |
+| Table                        | Players can read                                  | Players can change directly                                |
+| ---------------------------- | ------------------------------------------------- | ---------------------------------------------------------- |
+| `profiles`                   | Their own                                         | Their own `username`, `avatar_id` and `preferred_language` |
+| `public_profiles`            | Their own                                         | Nothing                                                    |
+| `game_invitations`           | The ones they sent                                | Nothing                                                    |
+| `game_rooms`                 | The ones they're in                               | Nothing                                                    |
+| `game_sessions`              | The ones they're in                               | Nothing                                                    |
+| `game_cards`                 | Only the card that's in play in a game of theirs  | Nothing                                                    |
+| The seven Step 3 tables      | Nothing                                           | Nothing                                                    |
+| The three Step 4 tables      | Nothing                                           | Nothing                                                    |
+| `tic_tac_toe_games`          | The ones they play in (Step 5)                    | Nothing                                                    |
+| The other four Step 5 tables | Nothing                                           | Nothing                                                    |
+| `experience_themes` (Step 6) | Nothing: players get the themes through functions | Nothing                                                    |
 
 Everything else goes through these functions. Each one works out who's asking from their session.
 
@@ -213,7 +232,9 @@ Discovery, matching, blocking and reporting have 14 more functions, from `get_di
 
 Interactions have 9 more, from `request_interaction()` to `mark_interactions_read()`: see [Step 4's list](milestone-2/step-4/database-migrations.md#the-functions-players-call). They are for the same players as discovery, and only between two players with an active match and no block.
 
-Step 5 adds 11, not yet applied: see [its list](milestone-2/step-5/database-migrations.md#for-players). `get_feature_availability()` says what a player can use now. `join_tic_tac_toe()`, `play_tic_tac_toe()` and `request_tic_tac_toe_rematch()` are the moves in a game between matches, checked by the database, which decides the result. Seven are for conversations with the companion, from `get_ai_companion_status()` to `report_ai_message()`. Players can always read, end, delete and report their own conversations, whatever the switches. Four more, from `ai_begin_turn()` to `ai_record_blocked()`, are only for the server function, with the secret key: players can't run them.
+Step 5 adds 11, applied to the live project on 15 December 2026: see [its list](milestone-2/step-5/database-migrations.md#for-players). `get_feature_availability()` says what a player can use now. `join_tic_tac_toe()`, `play_tic_tac_toe()` and `request_tic_tac_toe_rematch()` are the moves in a game between matches, checked by the database, which decides the result. Seven are for conversations with the companion, from `get_ai_companion_status()` to `report_ai_message()`. Players can always read, end, delete and report their own conversations, whatever the switches. Four more, from `ai_begin_turn()` to `ai_record_blocked()`, are only for the server function, with the secret key: players can't run them.
+
+Step 6 adds 13, not applied anywhere yet: see [its list](milestone-2/step-6/database-migrations.md#for-players). `get_area_status()` says whether a player can enter the 18+ area, and what they still need. Entering takes a recent, strong age check recorded by the trusted service, never by the player, and agreeing to the guidelines. Inside, players choose their themes, ask a match for an experience and accept one, send the theme's predefined messages, and leave whenever they like. Leaving the area and withdrawing consent always work, whatever the switch.
 
 ### Limits
 
@@ -223,6 +244,7 @@ Step 5 adds 11, not yet applied: see [its list](milestone-2/step-5/database-migr
 | Moves in a game, card or Tic-tac-toe, and changes to profiles and settings, put together | 120 a minute and 2,000 a day for each player                                                                                                                                                                                                                 |
 | Discovery, matching, blocking and reporting                                              | Separate limits for each kind: see [discovery](milestone-2/step-3/discovery-system.md#limits). Reports: 3 a minute, 10 a day.                                                                                                                                |
 | Interactions (Step 4)                                                                    | Separate limits for asking, sending and reading: see [interactions](milestone-2/step-4/interaction-system.md#the-rules).                                                                                                                                     |
+| The 18+ area (Step 6)                                                                    | Step 4's limits for asking, sending and reading, and 3 requests per match a day, a day's wait after a "not now", and an hour before a request expires: see [consent and boundaries](milestone-2/step-6/consent-and-boundaries.md#limits-and-cool-downs).     |
 | Messages to the companion (Step 5)                                                       | 6 a minute and 50 a day for each player, one at a time. 25 waiting for a reply across the app. Spending caps of $2 a day and $30 a month for the whole app. All in `private.ai_settings`: see [the cost estimates](milestone-2/step-5/ai-cost-estimates.md). |
 
 Requests that fail don't count. A message to the companion is the exception: it counts once it has been sent, even if no reply comes, since the provider may have charged for it, and so does one the server function stopped for holding personal details.
@@ -232,7 +254,9 @@ Requests that fail don't count. A message to the companion is the exception: it 
 Players do this themselves, on the Profile screen. They have to enter their password, and the database checks that they did so in the last five minutes. Then:
 
 1. Their open rooms are closed, so friends' apps hear about it.
-2. The account is deleted, along with their profile and settings, the invitations they sent, their rooms, and every game in those rooms. So are their discovery settings, likes, skips, matches, blocks, age checks and suspensions, and their interactions, with every message in them. With Step 5: their Tic-tac-toe games and moves, their conversations with the companion and every message in them, the records and counts of their requests, and the reports they made about the companion's replies.
+2. The account is deleted, along with their profile and settings, the invitations they sent, their rooms, and every game in those rooms. So are their discovery settings, likes, skips, matches, blocks, age checks and suspensions, and their interactions, with every message in them. With Step 5: their Tic-tac-toe games and moves, their conversations with the companion and every message in them, the records and counts of their requests, and the reports they made about the companion's replies. With Step 6: their agreements to the area's guidelines, their preferences, every experience they were in, with its messages and both players' consents.
+
+With Step 6, it first waits for any request of theirs already under way, for instance from another device, and requests that come after wait for it, then fail.
 
 Invitations that they accepted belong to the friend who sent them. Those stay, without any link to the deleted account. So do reports they made or that were made about them, for moderators. Nothing else of theirs is left in the app's tables, and it can't be undone.
 
@@ -242,26 +266,28 @@ Supabase keeps its own logs and backups for a while. See your plan for how long.
 
 `private.delete_old_records()` runs every night at 03:30 UTC:
 
-| What                                                           | Deleted                       |
-| -------------------------------------------------------------- | ----------------------------- |
-| Invitations that were declined, cancelled or expired           | 30 days after that            |
-| Closed rooms, with their invitations and games                 | 30 days after they close      |
-| Earlier games in a room that's still open                      | 30 days after they finish     |
-| Counts of moves, and of discovery requests                     | The next day                  |
-| Skips                                                          | After 30 days                 |
-| Likes that didn't lead to a match                              | After 180 days                |
-| Reports, once a moderator has closed them                      | 2 years after that            |
-| Interaction requests declined, cancelled or expired (Step 4)   | 30 days after that            |
-| Ended interactions, and messages (Step 4)                      | After a year                  |
-| Earlier Tic-tac-toe games in a room that's still open (Step 5) | 30 days after they finish     |
-| Conversations with the companion, with their messages (Step 5) | A year after the last message |
-| Records of messages sent to the companion (Step 5)             | After 90 days                 |
-| Counts of messages to the companion (Step 5)                   | The next day                  |
-| The companion's daily spending (Step 5)                        | After 400 days                |
-| Reports about the companion's replies, once closed (Step 5)    | 2 years after that            |
-| Interactions of a match that ended (Step 4)                    | 30 days after it ended        |
+| What                                                                   | Deleted                                 |
+| ---------------------------------------------------------------------- | --------------------------------------- |
+| Invitations that were declined, cancelled or expired                   | 30 days after that                      |
+| Closed rooms, with their invitations and games                         | 30 days after they close                |
+| Earlier games in a room that's still open                              | 30 days after they finish               |
+| Counts of moves, and of discovery requests                             | The next day                            |
+| Skips                                                                  | After 30 days                           |
+| Likes that didn't lead to a match                                      | After 180 days                          |
+| Reports, once a moderator has closed them                              | 2 years after that                      |
+| Interaction requests declined, cancelled or expired (Step 4)           | 30 days after that                      |
+| Ended interactions, and messages (Step 4)                              | After a year                            |
+| Earlier Tic-tac-toe games in a room that's still open (Step 5)         | 30 days after they finish               |
+| Conversations with the companion, with their messages (Step 5)         | A year after the last message           |
+| Records of messages sent to the companion (Step 5)                     | After 90 days                           |
+| Counts of messages to the companion (Step 5)                           | The next day                            |
+| The companion's daily spending (Step 5)                                | After 400 days                          |
+| Reports about the companion's replies, once closed (Step 5)            | 2 years after that                      |
+| Interactions of a match that ended (Step 4)                            | 30 days after it ended                  |
+| Experiences that took place, with their messages and consents (Step 6) | 90 days after they end                  |
+| Invitations to an experience that never started (Step 6)               | 30 days after they closed, as in Step 4 |
 
-It never deletes open rooms, games in progress, the latest game in an open room, or invitations that can still be answered. Closed Tic-tac-toe rooms go with their interaction, as in Step 4. The Step 5 periods are provisional, until the lawyer answers ([D17](milestone-2/step-1/decisions-required.md#d17-how-long-data-is-kept)), and start once its migrations are applied. Nor does it delete interactions or messages between two players while a report between them is open or being reviewed. Matches, including ended ones, and blocks are kept while both accounts exist: they stop two players meeting again. Accounts are kept until their owner deletes them.
+It never deletes open rooms, games in progress, the latest game in an open room, or invitations that can still be answered. Closed Tic-tac-toe rooms go with their interaction, as in Step 4. The Step 5 and Step 6 periods are provisional, until the lawyer answers ([D17](milestone-2/step-1/decisions-required.md#d17-how-long-data-is-kept)). Step 6's start once its migrations are applied. A player's experience preferences are deleted when they leave the area, and their agreements are kept until they delete their account. Nor does it delete interactions or messages between two players while a report between them is open or being reviewed. Matches, including ended ones, and blocks are kept while both accounts exist: they stop two players meeting again. Accounts are kept until their owner deletes them.
 
 Dates of birth aren't kept at all: they're checked when someone registers, then discarded.
 
@@ -269,41 +295,43 @@ Dates of birth aren't kept at all: they're checked when someone registers, then 
 
 Triggers send messages over private Supabase Realtime channels. They only say that something has changed, and the app then reads it again.
 
-| Channel       | Who can listen     | What it carries                                                                                                                                                                                 |
-| ------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `player:<id>` | That player        | `changed`: their invitations or rooms have changed. `matches`: their matches have, or a match partner's settings. `interactions` (Step 4): their interactions or messages have.                 |
-| `room:<id>`   | The room's players | Its game has changed, and which of them is in the room now. A Tic-tac-toe game (Step 5) sends the same `changed` message after each change to it: a player arriving, a move, a rematch request. |
+| Channel       | Who can listen     | What it carries                                                                                                                                                                                                                                                                          |
+| ------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `player:<id>` | That player        | `changed`: their invitations or rooms have changed. `matches`: their matches have, or a match partner's settings. `interactions` (Step 4): their interactions or messages have, experiences included (Step 6). Every message is empty: what changed is read again through the functions. |
+| `room:<id>`   | The room's players | Its game has changed, and which of them is in the room now. A Tic-tac-toe game (Step 5) sends the same `changed` message after each change to it: a player arriving, a move, a rematch request.                                                                                          |
 
 ## Migrations
 
-| File                                 | What it adds                                                                                                                                                                                  |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `create_profiles`                    | Profiles, made automatically for each account                                                                                                                                                 |
-| `restrict_profile_reads`             | Players can only see their own                                                                                                                                                                |
-| `screen_age_at_sign_up`              | The check that players are 18 or over                                                                                                                                                         |
-| `add_avatars_and_reserved_usernames` |                                                                                                                                                                                               |
-| `create_invitations_and_rooms`       |                                                                                                                                                                                               |
-| `send_live_updates_privately`        | Private Realtime channels                                                                                                                                                                     |
-| `create_card_game`                   | Games and their rules                                                                                                                                                                         |
-| `add_cards`                          | The 24 cards                                                                                                                                                                                  |
-| `show_friends_in_rooms`              | `get_friend`                                                                                                                                                                                  |
-| `limit_game_actions`                 | The limit on moves                                                                                                                                                                            |
-| `keep_new_objects_private`           | New tables and functions start out private                                                                                                                                                    |
-| `delete_accounts`                    | `delete_account`                                                                                                                                                                              |
-| `limit_profile_edits`                | Profile edits count towards the limit                                                                                                                                                         |
-| `delete_old_records`                 | The nightly clean-up. Turns on the `pg_cron` extension.                                                                                                                                       |
-| `translate_cards_to_portuguese`      | The same 24 cards, in Brazilian Portuguese                                                                                                                                                    |
-| `add_player_preferences`             | Language, country and availability                                                                                                                                                            |
-| `translate_cards`                    | The cards in English and Spanish                                                                                                                                                              |
-| `add_eligibility_checks`             | The discovery switch, age checks, suspensions and bans, and their limits. Applied to the live project on 14 December 2026.                                                                    |
-| `add_discovery_and_matching`         | Discovery, likes, skips and matches. Applied to the live project on 14 December 2026.                                                                                                         |
-| `add_blocking_and_reports`           | Blocking and reporting. Applied to the live project on 14 December 2026.                                                                                                                      |
-| `restrict_suspended_players`         | Suspended and banned players kept out of invitations and games. Applied to the live project on 14 December 2026.                                                                              |
-| `add_message_catalog`                | The 53 predefined messages and gestures. Applied to the live project on 14 December 2026: see [applying them](milestone-2/step-4/applying-migrations.md).                                     |
-| `add_interactions`                   | Interactions, their messages, and rooms from a game interaction. Applied to the live project on 14 December 2026.                                                                             |
-| `connect_interactions_to_safety`     | Blocks, removed matches, suspensions and deleted accounts close interactions; reports from a conversation. Applied to the live project on 14 December 2026.                                   |
-| `add_tic_tac_toe`                    | Tic-tac-toe between matches, the rooms' `game` column, the feature switches. Applied to the live project on 15 December 2026: see [applying them](milestone-2/step-5/applying-migrations.md). |
-| `add_ai_companion`                   | The AI companion: conversations, messages, reports, limits and spending caps. Applied to the live project on 15 December 2026.                                                                |
-| `keep_step_5_records_for_a_while`    | The nightly clean-up, for Step 5's tables. Applied to the live project on 15 December 2026.                                                                                                   |
+| File                                 | What it adds                                                                                                                                                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_profiles`                    | Profiles, made automatically for each account                                                                                                                                                                           |
+| `restrict_profile_reads`             | Players can only see their own                                                                                                                                                                                          |
+| `screen_age_at_sign_up`              | The check that players are 18 or over                                                                                                                                                                                   |
+| `add_avatars_and_reserved_usernames` |                                                                                                                                                                                                                         |
+| `create_invitations_and_rooms`       |                                                                                                                                                                                                                         |
+| `send_live_updates_privately`        | Private Realtime channels                                                                                                                                                                                               |
+| `create_card_game`                   | Games and their rules                                                                                                                                                                                                   |
+| `add_cards`                          | The 24 cards                                                                                                                                                                                                            |
+| `show_friends_in_rooms`              | `get_friend`                                                                                                                                                                                                            |
+| `limit_game_actions`                 | The limit on moves                                                                                                                                                                                                      |
+| `keep_new_objects_private`           | New tables and functions start out private                                                                                                                                                                              |
+| `delete_accounts`                    | `delete_account`                                                                                                                                                                                                        |
+| `limit_profile_edits`                | Profile edits count towards the limit                                                                                                                                                                                   |
+| `delete_old_records`                 | The nightly clean-up. Turns on the `pg_cron` extension.                                                                                                                                                                 |
+| `translate_cards_to_portuguese`      | The same 24 cards, in Brazilian Portuguese                                                                                                                                                                              |
+| `add_player_preferences`             | Language, country and availability                                                                                                                                                                                      |
+| `translate_cards`                    | The cards in English and Spanish                                                                                                                                                                                        |
+| `add_eligibility_checks`             | The discovery switch, age checks, suspensions and bans, and their limits. Applied to the live project on 14 December 2026.                                                                                              |
+| `add_discovery_and_matching`         | Discovery, likes, skips and matches. Applied to the live project on 14 December 2026.                                                                                                                                   |
+| `add_blocking_and_reports`           | Blocking and reporting. Applied to the live project on 14 December 2026.                                                                                                                                                |
+| `restrict_suspended_players`         | Suspended and banned players kept out of invitations and games. Applied to the live project on 14 December 2026.                                                                                                        |
+| `add_message_catalog`                | The 53 predefined messages and gestures. Applied to the live project on 14 December 2026: see [applying them](milestone-2/step-4/applying-migrations.md).                                                               |
+| `add_interactions`                   | Interactions, their messages, and rooms from a game interaction. Applied to the live project on 14 December 2026.                                                                                                       |
+| `connect_interactions_to_safety`     | Blocks, removed matches, suspensions and deleted accounts close interactions; reports from a conversation. Applied to the live project on 14 December 2026.                                                             |
+| `add_tic_tac_toe`                    | Tic-tac-toe between matches, the rooms' `game` column, the feature switches. Applied to the live project on 15 December 2026: see [applying them](milestone-2/step-5/applying-migrations.md).                           |
+| `add_ai_companion`                   | The AI companion: conversations, messages, reports, limits and spending caps. Applied to the live project on 15 December 2026.                                                                                          |
+| `keep_step_5_records_for_a_while`    | The nightly clean-up, for Step 5's tables. Applied to the live project on 15 December 2026.                                                                                                                             |
+| `add_themed_experiences`             | The 18+ area: its switch (off), settings, themes, themed messages, agreements, consents and preferences, and experiences. **Not applied anywhere yet:** see [applying them](milestone-2/step-6/applying-migrations.md). |
+| `connect_experiences_to_safety`      | The area's report reasons, the pause on a report that someone seems under 18, the clean-up for experiences, and the player's gate when deleting an account. Not applied anywhere yet.                                   |
 
 Never edit one that has been applied. [The README](../README.md#database-changes) explains how to add one, and [the deployment guide](deployment.md#applying-migrations) how to set up a new project.

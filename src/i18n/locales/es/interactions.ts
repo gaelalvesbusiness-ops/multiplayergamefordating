@@ -81,6 +81,7 @@ export default {
     empty: {
       conversation: 'Aún no hay mensajes. Elige uno abajo para saludar.',
       social: 'Aún no hay gestos. Envía el primero.',
+      experience: 'Aún no hay nada aquí. Elige un mensaje o gesto abajo para empezar.',
     },
     nothingYet: 'Aún no han intercambiado nada aquí.',
     earlier: 'Mostrar mensajes anteriores',
@@ -107,6 +108,13 @@ export default {
       reactions: 'Reacciones',
       responses: 'Respuestas amistosas',
       endings: 'Despedidas',
+      atmosphere: 'Ambiente',
+      questions: 'Preguntas',
+      couples: 'En pareja',
+      compliments: 'Cumplidos',
+      challenges: 'Retos',
+      boundaries: 'Límites',
+      gestures: 'Gestos',
     },
   },
   notices: {

@@ -76,6 +76,12 @@ export default {
     ai_timeout: 'Rubi took too long to answer. Try again.',
     ai_reply_discarded: 'That reply arrived too late. Try again.',
     ai_message_not_found: 'We couldn’t find that reply.',
+    area_unavailable: 'The 18+ area isn’t available on your account right now.',
+    guidelines_outdated: 'The 18+ area’s guidelines have changed. Read them again to carry on.',
+    consent_outdated: 'What you agree to for experiences has changed. Read it again to carry on.',
+    consent_required: 'You both need to agree before this experience can start.',
+    experience_unavailable: 'That experience isn’t available with this match right now.',
+    experience_cooldown: 'They said not now. You can invite them again later.',
   },
   auth: {
     invalid_credentials: 'That email and password don’t match. Check them and try again.',

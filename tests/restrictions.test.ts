@@ -302,6 +302,8 @@ test('a suspended player’s matches disappear for both at once, and come back w
 })
 
 test('every function players can call has been decided for suspended players', async () => {
+  // The 18+ area is on here, so what refuses Sam is the suspension, not the switch.
+  await db.setSwitch('adult_area')
   const sam = await db.addMember('Sam_F', { languages: ['pt'] })
   const ana = await db.addMember('Ana_F', { languages: ['pt'] })
   const bo = await db.addMember('Bo_F', { languages: ['pt'] })
@@ -392,6 +394,44 @@ test('every function players can call has been decided for suspended players', a
       [match, 'conversation'],
       /discovery_unavailable/,
     ],
+    // The 18+ area: a suspended player can't enter it (experiences.test.ts has the rest).
+    'give_area_agreement(text,text)': [
+      'select give_area_agreement($1, $2)',
+      ['2026-12-15-draft', 'en'],
+      /area_unavailable/,
+    ],
+    'get_experience_themes()': ['select * from get_experience_themes()', [], /area_unavailable/],
+    'set_experience_preferences(boolean,text[])': [
+      'select set_experience_preferences(true, $1)',
+      [['elegant_lounge']],
+      /area_unavailable/,
+    ],
+    'get_experience_options(uuid)': [
+      'select * from get_experience_options($1)',
+      [match],
+      /area_unavailable/,
+    ],
+    'request_experience(uuid,text,text,text)': [
+      'select * from request_experience($1, $2, $3, $4)',
+      [match, 'elegant_lounge', '2026-12-15-draft', 'en'],
+      /area_unavailable/,
+    ],
+    'accept_experience(uuid,text,text)': [
+      'select * from accept_experience(gen_random_uuid(), $1, $2)',
+      ['2026-12-15-draft', 'en'],
+      /area_unavailable/,
+    ],
+    'get_my_experiences()': ['select * from get_my_experiences()', [], /discovery_unavailable/],
+    'send_experience_message(uuid,text,uuid)': [
+      'select * from send_experience_message(gen_random_uuid(), $1, gen_random_uuid())',
+      ['boundaries.slow_down'],
+      /discovery_unavailable/,
+    ],
+    'get_experience_messages(uuid,uuid,uuid,integer)': [
+      'select * from get_experience_messages(gen_random_uuid())',
+      [],
+      /discovery_unavailable/,
+    ],
   }
   // Answers, but shows nobody.
   const hidden = ['get_friend(uuid)']
@@ -419,6 +459,9 @@ test('every function players can call has been decided for suspended players', a
     'delete_ai_conversation(uuid)',
     'delete_ai_history()',
     'withdraw_ai_consent()',
+    // Where they stand with the 18+ area (restricted), and marking an experience read.
+    'get_area_status()',
+    'mark_experience_read(uuid)',
   ]
   // Keeping safe works for everyone: blocking, reporting, removing a match, and saying no to,
   // or stopping, an interaction.
@@ -430,6 +473,9 @@ test('every function players can call has been decided for suspended players', a
     'decline_interaction(uuid)',
     'end_interaction(uuid)',
     'report_ai_message(uuid,text,text)',
+    // Leaving the 18+ area, or an experience, always works.
+    'withdraw_area_agreement()',
+    'withdraw_experience_consent(uuid)',
   ]
 
   // A function added later fails here until it's been decided.
@@ -465,9 +511,16 @@ test('every function players can call has been decided for suspended players', a
   await db.as(sam, 'select * from get_blocked_players()')
   await db.as(sam, 'select * from get_my_reports()')
   assert.deepEqual(await db.as(sam, 'select * from get_feature_availability() order by feature'), [
+    { feature: 'adult_area', available: false },
     { feature: 'ai_companion', available: false },
     { feature: 'tic_tac_toe', available: false },
   ])
+  assert.equal(
+    (await db.as<{ status: string }>(sam, 'select status from get_area_status()'))[0]?.status,
+    'restricted',
+  )
+  await db.as(sam, 'select mark_experience_read(gen_random_uuid())')
+  await db.as(sam, 'select withdraw_area_agreement()')
   assert.equal(
     (await db.as<{ available: boolean }>(sam, 'select available from get_ai_companion_status()'))[0]
       ?.available,

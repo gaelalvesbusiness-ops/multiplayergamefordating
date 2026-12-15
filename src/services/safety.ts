@@ -12,10 +12,26 @@ export const REPORT_REASONS = [
   'other_safety',
 ] as const
 
-export type ReportReason = (typeof REPORT_REASONS)[number]
+/** The reasons offered in an experience in the 18+ area: see services/experiences.ts. */
+export const EXPERIENCE_REPORT_REASONS = [
+  'harassment',
+  'underage',
+  'unwanted_interaction',
+  'consent_violation',
+  'inappropriate',
+  'other_safety',
+] as const
 
-/** Where the reporter saw the player. From a conversation, moderators can read its messages. */
-export type ReportContext = 'discovery' | 'match' | 'profile' | 'conversation'
+export type ReportReason =
+  (typeof REPORT_REASONS)[number] | (typeof EXPERIENCE_REPORT_REASONS)[number]
+
+const ALL_REASONS: readonly string[] = [...REPORT_REASONS, ...EXPERIENCE_REPORT_REASONS]
+
+/**
+ * Where the reporter saw the player. From a conversation or an experience, moderators can read
+ * its messages.
+ */
+export type ReportContext = 'discovery' | 'match' | 'profile' | 'conversation' | 'experience'
 
 export type ReportStatus = 'open' | 'reviewing' | 'actioned' | 'dismissed'
 
@@ -90,9 +106,7 @@ export async function getMyReports(): Promise<Result<SentReport[]>> {
     data: data.map((row) => ({
       id: row.report_id,
       username: row.username ?? null,
-      reason: (REPORT_REASONS as readonly string[]).includes(row.reason)
-        ? (row.reason as ReportReason)
-        : 'other_safety',
+      reason: ALL_REASONS.includes(row.reason) ? (row.reason as ReportReason) : 'other_safety',
       status: (['open', 'reviewing', 'actioned', 'dismissed'] as const).includes(
         row.status as ReportStatus,
       )

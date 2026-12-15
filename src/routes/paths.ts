@@ -14,6 +14,10 @@ export const paths = {
   ticTacToe: '/play/tic-tac-toe',
   /** The AI companion. */
   companion: '/companion',
+  /** The 18+ area: who can enter, its guidelines, and the player's experiences. */
+  area: '/area',
+  /** A themed experience in the 18+ area. */
+  experience: '/area/experiences/:experienceId',
   friends: '/friends',
   profile: '/profile',
   login: '/login',
@@ -30,6 +34,10 @@ export const paths = {
 
 export function roomPath(roomId: string): string {
   return paths.room.replace(':roomId', roomId)
+}
+
+export function experiencePath(experienceId: string): string {
+  return paths.experience.replace(':experienceId', experienceId)
 }
 
 export function matchPath(matchId: string): string {

@@ -194,13 +194,25 @@ export async function createDatabase({ before }: { before?: string } = {}) {
   async function recordAgeCheck(
     player: string,
     outcome = 'passed',
-    { checkedAt, validUntil }: { checkedAt?: string; validUntil?: string } = {},
+    {
+      checkedAt,
+      validUntil,
+      assurance = 'basic',
+    }: { checkedAt?: string; validUntil?: string; assurance?: 'basic' | 'high' } = {},
   ) {
     await asService(
       `insert into age_verifications
-         (user_id, provider, provider_reference, method, outcome, checked_at, valid_until)
-       values ($1, 'test-provider', $2, 'facial_estimation', $3, coalesce($4, now()), $5)`,
-      [player, `check-${++checks}`, outcome, checkedAt ?? null, validUntil ?? null],
+         (user_id, provider, provider_reference, method, outcome, checked_at, valid_until, assurance)
+       values ($1, 'test-provider', $2, $6, $3, coalesce($4, now()), $5, $7)`,
+      [
+        player,
+        `check-${++checks}`,
+        outcome,
+        checkedAt ?? null,
+        validUntil ?? null,
+        assurance === 'high' ? 'document_liveness' : 'facial_estimation',
+        assurance,
+      ],
     )
   }
 

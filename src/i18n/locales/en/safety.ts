@@ -12,6 +12,8 @@ export default {
       fake_profile: 'Fake profile',
       spam: 'Spam',
       other_safety: 'Another safety concern',
+      unwanted_interaction: 'Unwanted interaction',
+      consent_violation: 'Didn’t respect consent or a limit',
     },
     details: 'More details (optional)',
     detailsHint: 'Up to {count} characters. Don’t include passwords or bank details.',

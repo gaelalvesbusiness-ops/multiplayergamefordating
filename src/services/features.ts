@@ -8,13 +8,16 @@ import { isMissingFromDatabase, toFailure, type Result } from './failures'
  *
  * - `ticTacToe`: playing Tic-tac-toe with a match. Playing against the computer needs nothing.
  * - `aiCompanion`: talking with the AI companion.
+ * - `adultArea`: the 18+ area is switched on, and the player can use discovery. Entering it
+ *   needs more: see getAreaInfo in experiences.ts.
  */
 export interface Features {
   ticTacToe: boolean
   aiCompanion: boolean
+  adultArea: boolean
 }
 
-export const NO_FEATURES: Features = { ticTacToe: false, aiCompanion: false }
+export const NO_FEATURES: Features = { ticTacToe: false, aiCompanion: false, adultArea: false }
 
 export async function getFeatures(): Promise<Result<Features>> {
   const { data, error, status } = await getSupabase().rpc('get_feature_availability')
@@ -23,7 +26,11 @@ export async function getFeatures(): Promise<Result<Features>> {
   if (error) return { data: null, failure: toFailure(error, status) }
   const isOn = (name: string) => data.some((row) => row.feature === name && row.available)
   return {
-    data: { ticTacToe: isOn('tic_tac_toe'), aiCompanion: isOn('ai_companion') },
+    data: {
+      ticTacToe: isOn('tic_tac_toe'),
+      aiCompanion: isOn('ai_companion'),
+      adultArea: isOn('adult_area'),
+    },
     failure: null,
   }
 }

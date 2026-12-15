@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { MatchGone } from '@/components/discovery/MatchGone'
 import { PlayerFacts } from '@/components/discovery/PlayerFacts'
+import { ExperienceOption } from '@/components/experiences/ExperienceOption'
 import { InteractionOptions } from '@/components/interactions/InteractionOptions'
 import { LoadingScreen } from '@/components/LoadingScreen'
 import { PlayerCard } from '@/components/profile/PlayerCard'
@@ -107,6 +108,9 @@ function MatchDetails({ match }: { match: Match }) {
         </div>
 
         <InteractionOptions match={match} />
+
+        {/* Only for players who can enter the 18+ area. */}
+        <ExperienceOption match={match} />
 
         {reporting ? (
           <ReportForm

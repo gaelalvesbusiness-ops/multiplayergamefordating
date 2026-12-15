@@ -79,6 +79,7 @@ export default {
     empty: {
       conversation: 'No messages yet. Choose one below to say hello.',
       social: 'No gestures yet. Send the first one.',
+      experience: 'Nothing here yet. Choose a message or gesture below to begin.',
     },
     nothingYet: 'You haven’t swapped anything here yet.',
     earlier: 'Show earlier messages',
@@ -105,6 +106,13 @@ export default {
       reactions: 'Reactions',
       responses: 'Friendly replies',
       endings: 'Goodbyes',
+      atmosphere: 'Atmosphere',
+      questions: 'Questions',
+      couples: 'For two',
+      compliments: 'Compliments',
+      challenges: 'Challenges',
+      boundaries: 'Boundaries',
+      gestures: 'Gestures',
     },
   },
   notices: {

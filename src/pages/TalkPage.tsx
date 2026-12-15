@@ -21,6 +21,7 @@ import { useFeatures } from '@/hooks/useFeatures'
 import { currentInteraction, useInteractions } from '@/hooks/useInteractions'
 import { useTalkMessages } from '@/hooks/useTalkMessages'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useVisible } from '@/hooks/useVisible'
 import { findAvatar } from '@/lib/avatars'
 import type { TalkKind } from '@/lib/messageCatalog'
 import { matchPath, paths } from '@/routes/paths'
@@ -302,15 +303,4 @@ function Talk({ match, kind }: { match: Match; kind: TalkKind }) {
       </div>
     </div>
   )
-}
-
-/** Whether the page is in view, rather than in a hidden tab or a backgrounded app. */
-function useVisible(): boolean {
-  const [visible, setVisible] = useState(() => !document.hidden)
-  useEffect(() => {
-    const update = () => setVisible(!document.hidden)
-    document.addEventListener('visibilitychange', update)
-    return () => document.removeEventListener('visibilitychange', update)
-  }, [])
-  return visible
 }
