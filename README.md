@@ -125,7 +125,7 @@ To read a player's discovery status and matches in a component, call `useDiscove
 
 ## Tic-tac-toe and the AI companion
 
-Built in Milestone 2, Step 5. **Its migrations aren't applied yet**, and once they are, everything that needs them starts switched off. [docs/milestone-2/step-5](docs/milestone-2/step-5/implementation-overview.md) explains it.
+Built in Milestone 2, Step 5. Its migrations were applied to the live project on 15 December 2026, and everything that needs them is switched off. [docs/milestone-2/step-5](docs/milestone-2/step-5/implementation-overview.md) explains it.
 
 - **Against the computer:** on the Play screen, for every player, easy, medium or hard. It runs on the device and needs no switch. The rules and the computer's moves are in `src/lib/ticTacToe.ts`.
 - **With a match:** a fourth kind of interaction. The database is the referee, in functions such as `play_tic_tac_toe`, and `useTicTacToeGame()` keeps the app in step. Switch: `tic_tac_toe`.
@@ -247,7 +247,7 @@ The screenshots in `docs/screenshots` show an earlier, English design. `docs/red
 
 Set the two Supabase variables on your host, run `npm run build`, and publish `dist/` over HTTPS. The host has to serve `index.html` for unknown addresses and send some security headers. The settings for Netlify, Vercel and Cloudflare Pages are included.
 
-**Before inviting players, follow [the deployment guide](docs/deployment.md)** from the start. It begins with changing the database password, which has been shared in a chat.
+**Before inviting players, follow [the deployment guide](docs/deployment.md)** from the start. Its first step, changing the database password that had been shared in a chat, was done on 15 December 2026.
 
 ## Known limitations
 

@@ -2,7 +2,7 @@
 
 Milestone 2, Step 5. Written on 14 December 2026, for developers and whoever applies them.
 
-Step 5 adds three migrations. They're additive: they add tables, a column, functions, triggers, switches and a settings row, replace four functions with versions that do more, and change no existing row. None of the 24 applied migrations was edited. **Not applied to the live project.** On 14 December 2026, with your approval, they were applied to the separate test project, checked there, undone with `rollback.sql`, and applied again ([what happened](test-project-validation.md#what-happened-on-14-december-2026)). [Applying the migrations](applying-migrations.md) says how to apply them to the live project, with your approval.
+Step 5 adds three migrations. They're additive: they add tables, a column, functions, triggers, switches and a settings row, replace four functions with versions that do more, and change no existing row. None of the 24 applied migrations was edited. On 14 December 2026, with your approval, they were applied to the separate test project, checked there, undone with `rollback.sql`, and applied again ([what happened](test-project-validation.md#what-happened-on-14-december-2026)). **On 15 December 2026 they were applied to the live project,** with your approval, by [the guide](applying-migrations.md), with every switch left off ([the results](testing-report.md#on-the-live-project)).
 
 | Order | File                                                                     | What it adds                                                                                                                                     |
 | ----: | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -137,7 +137,7 @@ Provisional, until the lawyer answers ([D17](../step-1/decisions-required.md#d17
 
 All in [applying the migrations](applying-migrations.md): the backup, the dry run, the counts before and after, the checklist, the access test, the Security Advisor, regenerating the types, and rolling back. Every SQL query there was run on a throwaway Postgres 17 server set up the way Supabase is.
 
-The database types in `src/types/database.ts` are the ones generated from the test project, with the three migrations applied. The hand-edited version they replaced listed two foreign keys that don't exist. Regenerate them from the live project once the migrations are applied there ([how](applying-migrations.md#regenerate-the-database-types)): nothing should change.
+The database types in `src/types/database.ts` were generated from the test project, with the three migrations applied. The hand-edited version they replaced listed two foreign keys that don't exist. On 15 December they were generated again from the live project, after the migrations, and came out identical, byte for byte, so the file didn't change.
 
 ## Changes from the Step 1 plan
 

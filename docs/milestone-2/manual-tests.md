@@ -1,8 +1,8 @@
 # Manual tests still to do: Steps 2 to 5
 
-Milestone 2. Written on 14 December 2026, at the end of Step 5, for the comprehensive testing phase planned for Step 7. Updated the same day, after Step 5 was validated on the test project, and on 15 December, after the older builds were checked.
+Milestone 2. Written on 14 December 2026, at the end of Step 5, for the comprehensive testing phase planned for Step 7. Updated the same day, after Step 5 was validated on the test project, and on 15 December, after the older builds were checked and Step 5 went on the live project.
 
-Every test here needs a person, a real device, a real account or a decision. None of them has been done. Automated and scripted tests are in each step's testing report. Tick an item only once it has really been done, and note the date and what was seen.
+Every test here needs a person, a real device, a real account or a decision. None of them has been done, and none is needed before Step 7. Automated and scripted tests are in each step's testing report. Tick an item only once it has really been done, and note the date and what was seen.
 
 ## On the live project, with your own accounts
 
@@ -11,9 +11,9 @@ Each step's guide has a test with two accounts. They need two real accounts, log
 - [ ] **Step 2:** language, country, availability, cards in two languages, and who can see what. [How](step-2/applying-migrations.md#test-it-with-two-accounts)
 - [ ] **Step 3:** the app against the migrated database, and live updates through the live project's Realtime server. Discovery stays off. [How](step-3/applying-migrations.md#test-it-with-two-accounts)
 - [ ] **Step 4:** the same, after Step 4. Interactions can't be used while discovery is off. [How](step-4/applying-migrations.md#test-it-with-two-accounts)
-- [ ] **Step 5:** once its migrations are applied to the live project, which they aren't yet. With every switch off, nothing new appears except the computer game, and card rooms work as before. [How](step-5/applying-migrations.md#test-it-with-two-accounts)
+- [ ] **Step 5:** its migrations were applied to the live project on 15 December 2026 and checked at the database, but no app has been used against it since. With every switch off, nothing new appears except the computer game, and card rooms work as before. [How](step-5/applying-migrations.md#test-it-with-two-accounts)
 - [ ] **An installed Android build on a phone**, such as the Milestone 1 build sent to the client, against the live database after Step 5: log in, open Profile and play a turn. No web build is deployed. On the test project, with Step 5 applied and every switch off, the web app inside the Milestone 1 Android builds and the Step 4 build were run in Chrome, and everything worked ([older builds](step-5/old-build-compatibility.md)). On a phone, they haven't been tried.
-- [ ] **The dashboard's Security Advisor page** after each step's migrations. Its checks were read through the CLI, which runs the same ones, not on the page (Steps 2 to 5). For Step 5 on the test project: 22 notices and 50 warnings of the expected kinds, and Auth's leaked-password warning.
+- [ ] **The dashboard's Security Advisor page** after each step's migrations. Its checks were read through the CLI, which runs the same ones, not on the page (Steps 2 to 5). For Step 5, on the test project and then on the live one: the same 22 notices and 50 warnings of the expected kinds, and Auth's leaked-password warning.
 - [ ] **The server function's logs** on the dashboard (Edge Functions, `ai-companion`, Logs), once it's deployed: they should hold event names, codes and counts only, never what anyone wrote. The CLI can't read them, so on the test project they were checked only through the code and the tests.
 
 ## On the test project, with your approval

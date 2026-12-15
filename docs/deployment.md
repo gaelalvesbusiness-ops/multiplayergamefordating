@@ -13,7 +13,7 @@ Wherever this says `your-address`, use your own, such as `play.example.com`.
 
 ## 1. Change the database password
 
-**Do this before anything else.** The current password has been shared in a chat, so treat it as known.
+**Done on 15 December 2026.** The old password had been shared in a chat, so you reset it. If a password is ever shared again, reset it the same way.
 
 In the Supabase dashboard, open the database settings and choose **Reset database password**. The app doesn't use this password, so nothing in it has to change. Keep the new one in a password manager, not in this folder.
 
@@ -351,7 +351,7 @@ Data that has been deleted only comes back from a backup.
 
 ## Checklist
 
-- [ ] Database password changed
+- [x] Database password changed (15 December 2026)
 - [ ] Supabase settings changed, with **Confirm email** back on
 - [ ] Test players deleted
 - [ ] Supabase plan chosen

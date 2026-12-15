@@ -103,4 +103,4 @@ Nothing in Step 5 is switched on anywhere. Before each switch is turned on, on t
 - **Age verification**, moderators and the lawyer's answers, before discovery or the companion is used by anyone: unchanged from Steps 3 and 4.
 - **The consent wording and the break-reminder interval,** both built and tested but drafts, approved by the client and a lawyer before the provider is switched on ([consent](ai-consent.md#still-to-decide)).
 - **Moderation tools:** moderators still work in the SQL editor, which gives them access to everything.
-- **The database types** are now generated from the test project, with the migrations applied (the hand-written ones had two wrong foreign keys). They need generating again from the live project once the migrations are applied there.
+- **The database types** were generated from the test project, with the migrations applied (the hand-written ones had two wrong foreign keys), and again from the live project on 15 December, after the migrations: identical.

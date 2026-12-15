@@ -144,7 +144,7 @@ Added in Milestone 2, Step 4, and applied to the live project on 14 December 202
 
 ### Tic-tac-toe and the AI companion
 
-Added in Milestone 2, Step 5. **Not applied to any Supabase project yet:** [applying them](milestone-2/step-5/applying-migrations.md) needs your approval. Once applied, their switches are off: nobody can play Tic-tac-toe with a match or talk to the companion until one is switched on. The game against the computer runs on the device and uses none of this. [Their database guide](milestone-2/step-5/database-migrations.md) has the details.
+Added in Milestone 2, Step 5. Applied to the live project on 15 December 2026, by [the guide](milestone-2/step-5/applying-migrations.md), with their switches off: nobody can play Tic-tac-toe with a match or talk to the companion until one is switched on. The game against the computer runs on the device and uses none of this. [Their database guide](milestone-2/step-5/database-migrations.md) has the details.
 
 | Table                | What it holds                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -160,17 +160,18 @@ The companion's replies come from the `ai-companion` server function (a Supabase
 
 ### `private` tables
 
-Players can't reach the `private` schema: only the database's own functions use it. The secret key can't read or change the two Step 3 tables or the four Step 5 tables either.
+Players can't reach the `private` schema: only the database's own functions use it. The secret key can't read or change the two Step 3 tables or the five Step 5 tables either.
 
-| Table                | What it holds                                                                                                                                                                                   |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `game_action_counts` | How many moves each player has made this minute and today                                                                                                                                       |
-| `request_counts`     | How many discovery, matching and safety requests each player has made, by kind                                                                                                                  |
-| `feature_switches`   | One row, `discovery`, which is off. [Switching it on](milestone-2/step-3/security-and-privacy.md#switching-discovery-on). Step 5 adds `tic_tac_toe`, `ai_companion` and `ai_provider`, all off. |
-| `ai_settings`        | One row (Step 5): the companion's limits, lengths and spending caps, and whether test replies are allowed (they aren't, by default)                                                             |
-| `ai_requests`        | One row per message sent to the companion (Step 5): its status, provider, model, tokens and cost. Never any text.                                                                               |
-| `ai_usage_counts`    | How many messages each player has sent the companion this minute and today (Step 5)                                                                                                             |
-| `ai_spend`           | What the companion has cost the whole app each day (Step 5)                                                                                                                                     |
+| Table                | What it holds                                                                                                                                                                          |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game_action_counts` | How many moves each player has made this minute and today                                                                                                                              |
+| `request_counts`     | How many discovery, matching and safety requests each player has made, by kind                                                                                                         |
+| `feature_switches`   | Four rows, all off: `discovery` ([switching it on](milestone-2/step-3/security-and-privacy.md#switching-discovery-on)), and Step 5's `tic_tac_toe`, `ai_companion` and `ai_provider`.  |
+| `ai_settings`        | One row (Step 5): the companion's limits, lengths and spending caps, and whether test replies are allowed (they aren't, by default)                                                    |
+| `ai_requests`        | One row per message sent to the companion (Step 5): its status, provider, model, tokens and cost. Never any text.                                                                      |
+| `ai_usage_counts`    | How many messages each player has sent the companion this minute and today (Step 5)                                                                                                    |
+| `ai_spend`           | What the companion has cost the whole app each day (Step 5)                                                                                                                            |
+| `ai_consents`        | Each consent a player gave to the companion's notice (Step 5): the notice's version, the provider, the language, and when it was given and withdrawn. Never anything the player wrote. |
 
 ## Who can do what
 
@@ -275,34 +276,34 @@ Triggers send messages over private Supabase Realtime channels. They only say th
 
 ## Migrations
 
-| File                                 | What it adds                                                                                                                                                      |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `create_profiles`                    | Profiles, made automatically for each account                                                                                                                     |
-| `restrict_profile_reads`             | Players can only see their own                                                                                                                                    |
-| `screen_age_at_sign_up`              | The check that players are 18 or over                                                                                                                             |
-| `add_avatars_and_reserved_usernames` |                                                                                                                                                                   |
-| `create_invitations_and_rooms`       |                                                                                                                                                                   |
-| `send_live_updates_privately`        | Private Realtime channels                                                                                                                                         |
-| `create_card_game`                   | Games and their rules                                                                                                                                             |
-| `add_cards`                          | The 24 cards                                                                                                                                                      |
-| `show_friends_in_rooms`              | `get_friend`                                                                                                                                                      |
-| `limit_game_actions`                 | The limit on moves                                                                                                                                                |
-| `keep_new_objects_private`           | New tables and functions start out private                                                                                                                        |
-| `delete_accounts`                    | `delete_account`                                                                                                                                                  |
-| `limit_profile_edits`                | Profile edits count towards the limit                                                                                                                             |
-| `delete_old_records`                 | The nightly clean-up. Turns on the `pg_cron` extension.                                                                                                           |
-| `translate_cards_to_portuguese`      | The same 24 cards, in Brazilian Portuguese                                                                                                                        |
-| `add_player_preferences`             | Language, country and availability                                                                                                                                |
-| `translate_cards`                    | The cards in English and Spanish                                                                                                                                  |
-| `add_eligibility_checks`             | The discovery switch, age checks, suspensions and bans, and their limits. Applied to the live project on 14 December 2026.                                        |
-| `add_discovery_and_matching`         | Discovery, likes, skips and matches. Applied to the live project on 14 December 2026.                                                                             |
-| `add_blocking_and_reports`           | Blocking and reporting. Applied to the live project on 14 December 2026.                                                                                          |
-| `restrict_suspended_players`         | Suspended and banned players kept out of invitations and games. Applied to the live project on 14 December 2026.                                                  |
-| `add_message_catalog`                | The 53 predefined messages and gestures. Applied to the live project on 14 December 2026: see [applying them](milestone-2/step-4/applying-migrations.md).         |
-| `add_interactions`                   | Interactions, their messages, and rooms from a game interaction. Applied to the live project on 14 December 2026.                                                 |
-| `connect_interactions_to_safety`     | Blocks, removed matches, suspensions and deleted accounts close interactions; reports from a conversation. Applied to the live project on 14 December 2026.       |
-| `add_tic_tac_toe`                    | Tic-tac-toe between matches, the rooms' `game` column, the feature switches. **Not applied yet:** see [applying them](milestone-2/step-5/applying-migrations.md). |
-| `add_ai_companion`                   | The AI companion: conversations, messages, reports, limits and spending caps. **Not applied yet.**                                                                |
-| `keep_step_5_records_for_a_while`    | The nightly clean-up, for Step 5's tables. **Not applied yet.**                                                                                                   |
+| File                                 | What it adds                                                                                                                                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_profiles`                    | Profiles, made automatically for each account                                                                                                                                                 |
+| `restrict_profile_reads`             | Players can only see their own                                                                                                                                                                |
+| `screen_age_at_sign_up`              | The check that players are 18 or over                                                                                                                                                         |
+| `add_avatars_and_reserved_usernames` |                                                                                                                                                                                               |
+| `create_invitations_and_rooms`       |                                                                                                                                                                                               |
+| `send_live_updates_privately`        | Private Realtime channels                                                                                                                                                                     |
+| `create_card_game`                   | Games and their rules                                                                                                                                                                         |
+| `add_cards`                          | The 24 cards                                                                                                                                                                                  |
+| `show_friends_in_rooms`              | `get_friend`                                                                                                                                                                                  |
+| `limit_game_actions`                 | The limit on moves                                                                                                                                                                            |
+| `keep_new_objects_private`           | New tables and functions start out private                                                                                                                                                    |
+| `delete_accounts`                    | `delete_account`                                                                                                                                                                              |
+| `limit_profile_edits`                | Profile edits count towards the limit                                                                                                                                                         |
+| `delete_old_records`                 | The nightly clean-up. Turns on the `pg_cron` extension.                                                                                                                                       |
+| `translate_cards_to_portuguese`      | The same 24 cards, in Brazilian Portuguese                                                                                                                                                    |
+| `add_player_preferences`             | Language, country and availability                                                                                                                                                            |
+| `translate_cards`                    | The cards in English and Spanish                                                                                                                                                              |
+| `add_eligibility_checks`             | The discovery switch, age checks, suspensions and bans, and their limits. Applied to the live project on 14 December 2026.                                                                    |
+| `add_discovery_and_matching`         | Discovery, likes, skips and matches. Applied to the live project on 14 December 2026.                                                                                                         |
+| `add_blocking_and_reports`           | Blocking and reporting. Applied to the live project on 14 December 2026.                                                                                                                      |
+| `restrict_suspended_players`         | Suspended and banned players kept out of invitations and games. Applied to the live project on 14 December 2026.                                                                              |
+| `add_message_catalog`                | The 53 predefined messages and gestures. Applied to the live project on 14 December 2026: see [applying them](milestone-2/step-4/applying-migrations.md).                                     |
+| `add_interactions`                   | Interactions, their messages, and rooms from a game interaction. Applied to the live project on 14 December 2026.                                                                             |
+| `connect_interactions_to_safety`     | Blocks, removed matches, suspensions and deleted accounts close interactions; reports from a conversation. Applied to the live project on 14 December 2026.                                   |
+| `add_tic_tac_toe`                    | Tic-tac-toe between matches, the rooms' `game` column, the feature switches. Applied to the live project on 15 December 2026: see [applying them](milestone-2/step-5/applying-migrations.md). |
+| `add_ai_companion`                   | The AI companion: conversations, messages, reports, limits and spending caps. Applied to the live project on 15 December 2026.                                                                |
+| `keep_step_5_records_for_a_while`    | The nightly clean-up, for Step 5's tables. Applied to the live project on 15 December 2026.                                                                                                   |
 
 Never edit one that has been applied. [The README](../README.md#database-changes) explains how to add one, and [the deployment guide](deployment.md#applying-migrations) how to set up a new project.

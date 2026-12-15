@@ -2,7 +2,7 @@
 
 Before Step 5's three migrations go on the live project, this checks that the builds already out there keep working once the migrations are applied. The builds were tried against the separate test project, `multifulgame-test`, on 15 December 2026, in Chrome, with made-up players. The test project has all 27 migrations, and every switch was off, as on the live project.
 
-The live project wasn't touched, nothing was deployed, and no AI provider was called or set up.
+During this check, the live project wasn't touched, nothing was deployed, and no AI provider was called or set up. The migrations went on the live project afterwards, the same day ([the results](testing-report.md#on-the-live-project)).
 
 **The result:** every build passed every check. The only refusals were the ones the runs asked for. So the three migrations can be applied to the live project without deploying the new build first ([below](#so-can-the-migrations-go-on-the-live-project-first)).
 
