@@ -6,6 +6,7 @@ export default {
   unknown: 'Algo deu errado. Tente de novo.',
   codes: {
     not_logged_in: 'Sua sessão terminou. Saia e entre de novo.',
+    account_deleted: 'Esta conta foi excluída.',
     profile_incomplete: 'Termine seu perfil primeiro e tente de novo.',
     too_many_invitations: 'Você criou 20 convites nas últimas 24 horas. Tente de novo mais tarde.',
     invitation_not_found: 'Não encontramos esse convite.',

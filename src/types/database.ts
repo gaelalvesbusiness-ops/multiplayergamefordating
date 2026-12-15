@@ -274,7 +274,7 @@ export type Database = {
           created_at: string
           id: string
           is_active: boolean
-          labels: Json
+          labels: NonNullable<Json>
           message_categories: string[]
           sort_order: number
           style: string
@@ -287,7 +287,7 @@ export type Database = {
           created_at?: string
           id: string
           is_active?: boolean
-          labels: Json
+          labels: NonNullable<Json>
           message_categories: string[]
           sort_order: number
           style: string
@@ -299,7 +299,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_active?: boolean
-          labels?: Json
+          labels?: NonNullable<Json>
           message_categories?: string[]
           sort_order?: number
           style?: string
@@ -1347,12 +1347,24 @@ export type Database = {
           message_id: string
         }[]
       }
+      get_match_game_history: {
+        Args: { match_id: string }
+        Returns: {
+          finished_at: string
+          game: string
+          result: string
+          room_id: string
+          round: number
+          started_at: string
+        }[]
+      }
       get_my_experiences: {
         Args: Record<PropertyKey, never>
         Returns: {
           accepted_at: string
           closed_at: string
           closed_by_me: boolean
+          closed_by_partner: boolean
           created_at: string
           expires_at: string
           interaction_id: string

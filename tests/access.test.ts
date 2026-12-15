@@ -69,13 +69,49 @@ test('every function players can run needs a login, and has a fixed search path'
   )
   // 14 from Milestone 1 and Step 2, 14 for discovery, matching, blocking and reporting, 9 for
   // interactions, 4 for tic-tac-toe and what's available, 9 for players' AI conversations and
-  // consent, 4 that only the AI companion's Edge Function can run, and 13 for the 18+ area's
-  // themed experiences.
-  assert.equal(functions.length, 67)
+  // consent, 4 that only the AI companion's Edge Function can run, 13 for the 18+ area's
+  // themed experiences, and 1 for a match's game history.
+  assert.equal(functions.length, 68)
   for (const { name, anyone, fixed } of functions) {
     assert.equal(anyone, false, name)
     assert.equal(fixed, true, name)
   }
+})
+
+test('a function players call that is stable or immutable writes nothing, so the API can run it read-only', async () => {
+  // The API (PostgREST) runs a stable or immutable function in a read-only transaction: anything
+  // it, or a function it calls, writes or locks fails there. Each body is read, and so is every
+  // function of the app's it calls, however deep.
+  const functions = await db.owner<{ name: string; volatility: string; body: string }>(
+    `select n.nspname || '.' || p.proname as name, p.provolatile as volatility, p.prosrc as body
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname in ('public', 'private') and p.prokind = 'f'`,
+  )
+  const byName = new Map(functions.map((f) => [f.name, f]))
+  const WRITES =
+    /\b(insert\s+into|update\s+(public|private)\.|delete\s+from|for\s+(no\s+key\s+)?update|for\s+(key\s+)?share|realtime\.send|cron\.)/i
+  const writes = (name: string, seen = new Set<string>()): string | null => {
+    const fn = byName.get(name)
+    if (!fn || seen.has(name)) return null
+    seen.add(name)
+    const body = fn.body.replace(/--[^\n]*/g, '')
+    const found = WRITES.exec(body)
+    if (found) return `${name}: ${found[0]}`
+    for (const call of body.matchAll(/\b(public|private)\.([a-z_]+)\s*\(/g)) {
+      const deeper = writes(`${call[1]}.${call[2]}`, seen)
+      if (deeper) return `${name} -> ${deeper}`
+    }
+    return null
+  }
+  const readOnly = await db.owner<{ name: string }>(
+    `select n.nspname || '.' || p.proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.prokind = 'f' and p.provolatile <> 'v'
+       and has_function_privilege('authenticated', p.oid, 'execute')`,
+  )
+  assert.ok(readOnly.length >= 10, `${readOnly.length} read-only functions`)
+  for (const { name } of readOnly) assert.equal(writes(name), null, name)
+  // And the scan finds what it's looking for: reading an experience's messages closes lapsed ones.
+  assert.notEqual(writes('public.get_experience_messages'), null)
 })
 
 test('players cannot run the functions behind the scenes', async () => {

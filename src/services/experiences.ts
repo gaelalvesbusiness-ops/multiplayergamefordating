@@ -109,6 +109,11 @@ export interface Experience {
   acceptedAt: string | null
   closedAt: string | null
   closedByMe: boolean
+  /**
+   * Whether the other player closed it. False when the database did, as when either player stopped
+   * being able to be in the area. Null from a database without Step 7, which doesn't say.
+   */
+  closedByPartner: boolean | null
   unreadCount: number
   lastMessageAt: string | null
 }
@@ -282,6 +287,8 @@ export async function getExperiences(): Promise<Result<Experience[]>> {
           acceptedAt: row.accepted_at ?? null,
           closedAt: row.closed_at ?? null,
           closedByMe: row.closed_by_me,
+          // A database without Step 7 leaves it out.
+          closedByPartner: row.closed_by_partner ?? null,
           unreadCount: row.unread_count,
           lastMessageAt: row.last_message_at ?? null,
         },

@@ -7,6 +7,8 @@ export type AuthStatus = 'loading' | 'loggedOut' | 'loggedIn' | 'recovering'
 export interface Auth {
   status: AuthStatus
   user: User | null
+  /** Whether the app logged out because the account had been deleted, on another device say. */
+  accountGone: boolean
   /** Call once a new password has been saved. */
   finishRecovery: () => void
 }

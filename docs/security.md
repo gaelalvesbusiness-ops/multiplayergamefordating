@@ -1,5 +1,7 @@
 # Security
 
+> Milestone 2's security review, across Steps 1 to 7, is in [the final validation](milestone-2/final-validation/security-review.md).
+
 Anyone can read and change the app's code in their own browser. So the database makes every decision that matters, and it works out who's asking from their session, never from an id that the app sends.
 
 ## What's protecting players

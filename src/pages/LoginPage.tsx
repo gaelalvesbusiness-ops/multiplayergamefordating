@@ -4,6 +4,7 @@ import { AuthPanel } from '@/components/auth/AuthPanel'
 import { ResendConfirmation } from '@/components/auth/ResendConfirmation'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { SuccessNotice } from '@/components/ui/SuccessNotice'
 import { TextField } from '@/components/ui/TextField'
@@ -22,6 +23,7 @@ export function LoginPage() {
   useDocumentTitle(t('auth.login.title'))
   const location = useLocation()
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
+  const deleted = howAccountWasDeleted(location.state)
 
   const form = useForm({
     initialValues: { email: '', password: '' },
@@ -40,9 +42,16 @@ export function LoginPage() {
 
   return (
     <>
-      {wasAccountDeleted(location.state) && (
+      {deleted === 'here' && (
         <div className="mx-auto mb-6 max-w-md">
           <SuccessNotice>{t('auth.login.accountDeleted')}</SuccessNotice>
+        </div>
+      )}
+      {deleted === 'elsewhere' && (
+        <div className="mx-auto mb-6 max-w-md">
+          <Card>
+            <Alert>{t('auth.login.accountGone')}</Alert>
+          </Card>
         </div>
       )}
       <AuthPanel
@@ -93,7 +102,11 @@ export function LoginPage() {
   )
 }
 
-/** Whether a player has just been brought here by deleting their account. */
-function wasAccountDeleted(state: unknown): boolean {
-  return typeof state === 'object' && state !== null && 'accountDeleted' in state
+/**
+ * Whether a player has just been brought here by deleting their account on this device ('here'),
+ * or because it had been deleted while they were using it ('elsewhere').
+ */
+function howAccountWasDeleted(state: unknown): 'here' | 'elsewhere' | null {
+  if (typeof state !== 'object' || state === null || !('accountDeleted' in state)) return null
+  return state.accountDeleted === 'elsewhere' ? 'elsewhere' : 'here'
 }

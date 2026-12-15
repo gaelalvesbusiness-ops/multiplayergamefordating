@@ -3,9 +3,16 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { AuthContext, type AuthStatus } from '@/hooks/useAuth'
 import { forgetRecoveryLink, isRecoveringPassword } from '@/lib/authLink'
 import { forgetReceivedInvitation, forgetSentInvitations } from '@/lib/invitationLink'
+import { APP_RESUMED_EVENT } from '@/lib/platform'
 import { getSupabase } from '@/lib/supabase'
 import { SetupNeededPage } from '@/pages/SetupNeededPage'
-import { onUserChange } from '@/services/auth'
+import { onAccountDoubted, onAccountGone } from '@/services/accountGone'
+import { checkAccountStillThere, logOut, onUserChange } from '@/services/auth'
+
+/** How long to wait before asking again whether the account is still there, at the soonest. */
+const ACCOUNT_CHECK_GAP = 60_000
+/** The same, when an answer from the database raised a doubt. */
+const DOUBTED_CHECK_GAP = 10_000
 
 /** Holds who is logged in. Shows a setup message instead of the app if Supabase isn't configured. */
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -13,6 +20,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Undefined until Supabase has checked for a saved session.
   const [user, setUser] = useState<User | null>()
   const [recovering, setRecovering] = useState(isRecoveringPassword)
+  const [accountGone, setAccountGone] = useState(false)
+  const userId = user?.id ?? null
 
   function finishRecovery() {
     forgetRecoveryLink()
@@ -32,16 +41,60 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (wasLoggedIn) forgetReceivedInvitation()
       }
       wasLoggedIn = nextUser !== null
+      if (nextUser) setAccountGone(false)
       setUser(nextUser)
       setRecovering(isRecoveringPassword())
     })
   }, [setupProblem])
 
+  // The account was deleted while this device was logged in to it: log out here, and say why.
+  useEffect(() => {
+    if (setupProblem) return
+    return onAccountGone(() => {
+      setAccountGone(true)
+      void logOut()
+    })
+  }, [setupProblem])
+
+  // Whether it's still there, when the app opens, each time it comes back to the front, and soon
+  // after an answer that a deleted account would get too.
+  useEffect(() => {
+    if (!userId) return
+    let checkedAt = 0
+    const checkAfter = (gap: number) => {
+      if (document.visibilityState !== 'visible') return
+      if (Date.now() - checkedAt < gap) return
+      checkedAt = Date.now()
+      void checkAccountStillThere()
+    }
+    const check = () => {
+      checkAfter(ACCOUNT_CHECK_GAP)
+    }
+    check()
+    document.addEventListener('visibilitychange', check)
+    window.addEventListener(APP_RESUMED_EVENT, check)
+    window.addEventListener('online', check)
+    const stopDoubting = onAccountDoubted(() => {
+      checkAfter(DOUBTED_CHECK_GAP)
+    })
+    return () => {
+      document.removeEventListener('visibilitychange', check)
+      window.removeEventListener(APP_RESUMED_EVENT, check)
+      window.removeEventListener('online', check)
+      stopDoubting()
+    }
+  }, [userId])
+
   if (setupProblem) return <SetupNeededPage problem={setupProblem} />
 
   return (
     <AuthContext
-      value={{ status: getStatus(user, recovering), user: user ?? null, finishRecovery }}
+      value={{
+        status: getStatus(user, recovering),
+        user: user ?? null,
+        accountGone,
+        finishRecovery,
+      }}
     >
       {children}
     </AuthContext>

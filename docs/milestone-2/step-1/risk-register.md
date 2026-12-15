@@ -6,7 +6,7 @@ Every significant risk found in this step, in one place. Ratings are a judgement
 
 - **Likelihood and impact:** Low, Medium or High.
 - **Rating:** the higher of the two, raised one level when both are High. That gives **Critical**, High, Medium and Low.
-- **Owner:** who has to act. "Client" covers the client and the people he appoints, such as a lawyer. "Developer" means the development team.
+- **Owner:** who has to act. "Client" covers the client and the people they appoint, such as a lawyer. "Developer" means the development team.
 
 ## Summary
 

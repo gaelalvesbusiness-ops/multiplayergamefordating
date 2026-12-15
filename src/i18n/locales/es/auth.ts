@@ -8,6 +8,7 @@ export default {
     title: 'Entrar',
     description: 'Qué bueno verte de nuevo. Tu lugar sigue calentito.',
     accountDeleted: 'Tu cuenta se eliminó.',
+    accountGone: 'Esta cuenta se eliminó, así que se cerró la sesión en este dispositivo.',
     newHere: '¿Primera vez aquí? <link>Crear una cuenta</link>',
     linkFailed:
       'Ese enlace de confirmación venció o ya se usó. Intenta entrar. Si tu correo todavía necesita confirmación, puedes pedir un enlace nuevo aquí.',

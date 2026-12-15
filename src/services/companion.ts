@@ -2,6 +2,7 @@ import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { hasMessage, translate } from '@/i18n/translate'
 import type { Language } from '@/i18n/languages'
 import { getSupabase } from '@/lib/supabase'
+import { ACCOUNT_DELETED, doubtAccount, MAYBE_ACCOUNT_GONE, noticeAccountGone } from './accountGone'
 import {
   describeStatus,
   isMissingFromDatabase,
@@ -323,6 +324,8 @@ export async function sendToCompanion(
 }
 
 function failureFor(code: string, status = 500): Failure {
+  if (code === ACCOUNT_DELETED) noticeAccountGone()
+  else if (MAYBE_ACCOUNT_GONE.has(code)) doubtAccount()
   const key = `failures.codes.${code}`
   return hasMessage(key)
     ? { code, message: translate(key) }

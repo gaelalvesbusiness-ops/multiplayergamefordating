@@ -460,3 +460,87 @@ test('a player can only make so many moves in a minute', async () => {
   )
   await assert.rejects(move(one, game.id, 4, 1), /too_many_actions/)
 })
+
+// A match's game history (add_match_game_history.sql).
+
+interface HistoryRow {
+  game: string
+  room_id: string
+  round: number | null
+  result: string
+}
+
+const history = (player: string, match: string) =>
+  db.as<HistoryRow>(player, 'select game, room_id, round, result from get_match_game_history($1)', [
+    match,
+  ])
+
+test('a match’s game history lists the games both finished, newest first, with each one’s result', async () => {
+  const { one, two, match, game, room } = await playing()
+  // Nothing has finished yet.
+  assert.deepEqual(await history(one, match), [])
+
+  // One wins the first round, the second is a draw, and the third is left part-way.
+  await playOut(game, [0, 3, 1, 4, 2])
+  await rematch(one, game.id)
+  await rematch(two, game.id)
+  const second = await latest(one, room)
+  await playOut(second, [0, 1, 2, 4, 3, 5, 7, 6, 8])
+  await rematch(one, second.id)
+  await rematch(two, second.id)
+  const third = await latest(one, room)
+  await move(third.player_x_id, third.id, 4, 1)
+  await db.closeRoom(two, room)
+
+  // A card game between them, from an invitation link, played to the end, then one left.
+  const cards = await db.startGame(two, one)
+  await db.finish(one, cards.game.id)
+  const { room: cardRoom2, game: leftCards } = await db.startGame(one, two)
+  await db.restart(two, leftCards.id)
+
+  // Each sees their own result. Newest first.
+  const mine = await history(one, match)
+  const theirs = await history(two, match)
+  assert.equal(mine.length, 5)
+  const summary = (rows: HistoryRow[]) =>
+    rows.map(({ game, round, result }) => [game, round, result])
+  assert.deepEqual(summary(mine), [
+    ['cards', null, 'ended'],
+    ['cards', null, 'completed'],
+    ['tic_tac_toe', 3, 'ended'],
+    ['tic_tac_toe', 2, 'draw'],
+    ['tic_tac_toe', 1, 'won'],
+  ])
+  assert.deepEqual(summary(theirs), [
+    ['cards', null, 'ended'],
+    ['cards', null, 'completed'],
+    ['tic_tac_toe', 3, 'ended'],
+    ['tic_tac_toe', 2, 'draw'],
+    ['tic_tac_toe', 1, 'lost'],
+  ])
+  assert.equal(mine[0]?.room_id, cardRoom2)
+
+  // A game that never started isn't history: the new card game restarting made.
+  const waiting = await db.owner<{ n: number }>(
+    `select count(*)::int as n from game_sessions where room_id = $1 and started_at is null`,
+    [cardRoom2],
+  )
+  assert.equal(waiting[0]?.n, 1)
+})
+
+test('only the two players of an active match can read its game history', async () => {
+  const { one, two, match, game } = await playing()
+  await playOut(game, [0, 3, 1, 4, 2])
+  const stranger = await db.addMember()
+  await assert.rejects(history(stranger, match), /match_not_found/)
+  await assert.rejects(db.as(null, 'select * from get_match_game_history($1)', [match]), DENIED)
+  await assert.rejects(
+    db.asService('select * from get_match_game_history($1)', [match]),
+    /permission denied/,
+  )
+  // Blocking ends the match, and with it the history.
+  assert.equal((await history(two, match)).length, 1)
+  await db.as(two, 'select block_player($1)', [one])
+  await assert.rejects(history(one, match), /match_not_found/)
+  await assert.rejects(history(two, match), /match_not_found/)
+})

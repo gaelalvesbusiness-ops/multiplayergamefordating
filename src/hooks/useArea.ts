@@ -54,6 +54,14 @@ function load(userId: string): Promise<void> {
   return loading
 }
 
+/**
+ * Reads where the player stands again, now, for every screen: when a request has said they can't
+ * be in the area any more, so the screens say so instead of what they last read.
+ */
+export function reloadArea(userId: string): Promise<void> {
+  return load(userId)
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => listeners.delete(listener)

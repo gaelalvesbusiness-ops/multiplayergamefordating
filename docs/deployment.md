@@ -325,6 +325,8 @@ Choose the previous deployment on your host and publish it again. It takes effec
 
 ### The database
 
+For the live project, apply Steps 6 and 7 with [their guide](milestone-2/step-7/applying-migrations.md), which checks each step and was rehearsed on the test project.
+
 Migrations only go forwards. To undo one, write a new migration that reverses it. Each file from `limit_game_actions.sql` on says how at the top. Put the app back first if it needs what you're removing.
 
 Data that has been deleted only comes back from a backup.

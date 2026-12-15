@@ -2,6 +2,8 @@
 
 Milestone 2, Step 6. Written on 15 December 2026, for whoever applies the migrations: for now, the developer, and only with your approval.
 
+> **Update, Step 7 (15 December 2026).** This was carried out, with Step 7's migrations, following [Step 7's guide](../step-7/applying-migrations.md). The results are in [Step 7's test-project validation](../step-7/test-project-validation.md). Where this page says it hasn't been done, that's no longer so.
+
 Before Step 6's migrations go on the live project, this rehearses the whole of [applying the migrations](applying-migrations.md) on the **separate test project**, `multifulgame-test`, with made-up accounts. Then, on the test project only, the 18+ area is switched on and two made-up players are given made-up strong age checks, so that every part of Step 6 can be tried through Supabase itself.
 
 It checks what the developer's tests couldn't, because they ran on Postgres on one computer:

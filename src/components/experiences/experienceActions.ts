@@ -62,7 +62,8 @@ export function closedText(
         : t('interactions.status.declinedByMe')
     case 'cancelled':
       if (last.closedByMe) return t('interactions.status.cancelledByMe')
-      return last.isMine
+      // Closed by the database, as when either player can't be in the area any more: no reason.
+      return last.isMine || last.closedByPartner === false
         ? t('interactions.status.ended')
         : t('interactions.status.cancelledByThem', { username })
     default:

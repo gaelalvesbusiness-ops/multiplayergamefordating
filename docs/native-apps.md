@@ -6,15 +6,15 @@ The apps don't load anything from a server of their own, and never from `localho
 
 ## Where it's up to
 
-| Step                                | Android                                                                                                                                                     | iOS                                                                                                                                |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Native project made and configured  | Yes, in `android/`                                                                                                                                          | Yes, in `ios/`                                                                                                                     |
-| Icons, start-up screen, link scheme | Yes                                                                                                                                                         | Yes                                                                                                                                |
-| Web app copied in (`cap sync`)      | Yes                                                                                                                                                         | Yes                                                                                                                                |
-| Compiled                            | A debug APK on 11 December 2026, a signed release APK on 12 December, and an app bundle for Google Play on 13 December: see [Build](#build-the-android-app) | No: needs a Mac. A cloud Mac build is set up but hasn't run: see [Build the iOS app in the cloud](#build-the-ios-app-in-the-cloud) |
-| Registered or uploaded to a store   | No: see [When the phone blocks it](#when-the-phone-blocks-it)                                                                                               | No                                                                                                                                 |
-| Installed on a phone or emulator    | No. The client's phone in Brazil blocked the debug APK: see [When the phone blocks it](#when-the-phone-blocks-it)                                           | No                                                                                                                                 |
-| Tested on a phone                   | No                                                                                                                                                          | No                                                                                                                                 |
+| Step                                | Android                                                                                                                                                                                                                                                                                           | iOS                                                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Native project made and configured  | Yes, in `android/`                                                                                                                                                                                                                                                                                | Yes, in `ios/`                                                                                                                     |
+| Icons, start-up screen, link scheme | Yes                                                                                                                                                                                                                                                                                               | Yes                                                                                                                                |
+| Web app copied in (`cap sync`)      | Yes                                                                                                                                                                                                                                                                                               | Yes                                                                                                                                |
+| Compiled                            | A debug APK on 11 December 2026, a signed release APK on 12 December, and an app bundle for Google Play on 13 December: see [Build](#build-the-android-app). All three again on 15 December, from Milestone 2's final web app: see [Android build](milestone-2/final-validation/android-build.md) | No: needs a Mac. A cloud Mac build is set up but hasn't run: see [Build the iOS app in the cloud](#build-the-ios-app-in-the-cloud) |
+| Registered or uploaded to a store   | No: see [When the phone blocks it](#when-the-phone-blocks-it)                                                                                                                                                                                                                                     | No                                                                                                                                 |
+| Installed on a phone or emulator    | No. The client's phone in Brazil blocked the debug APK: see [When the phone blocks it](#when-the-phone-blocks-it)                                                                                                                                                                                 | No                                                                                                                                 |
+| Tested on a phone                   | No                                                                                                                                                                                                                                                                                                | No                                                                                                                                 |
 
 ## What's in them
 
@@ -123,7 +123,7 @@ cd android
 .\gradlew.bat bundleRelease
 ```
 
-It ends up at `android\app\build\outputs\bundle\release\app-release.aab`, about 6 MB. One was built on 13 December 2026, version 1.0 (build 1), from the same code as the release APK. It hasn't been uploaded anywhere.
+It ends up at `android\app\build\outputs\bundle\release\app-release.aab`, about 6 MB. The latest was built on 15 December 2026 ([Android build](milestone-2/final-validation/android-build.md)). The first was built on 13 December 2026, version 1.0 (build 1), from the same code as the release APK. It hasn't been uploaded anywhere.
 
 Play re-signs the apps it hands out with a key of its own, and this key becomes the **upload key**, which proves an upload came from you. So the app signing fingerprint Play shows is different from the one above. [App Links](#links-on-the-web-that-open-the-app) need Play's.
 
@@ -159,7 +159,7 @@ Nothing in the APK can change that: Google has to know who the developer is. Som
 | ADB, with a cable                                                                                                                                                                                                     | Free                               | The cable steps above. Google exempts ADB installs.                                                                                                                                                                                                                                                                           |
 | The advanced flow, on the phone                                                                                                                                                                                       | Free                               | In **Developer options**, allow apps from unverified developers, then a one-time 24-hour wait. Google means it for experienced users and warns against doing it because someone asked.                                                                                                                                        |
 
-The app will be registered under the client's Google account, since he owns it (decided 13 December 2026). Whichever way he chooses, every build has to be signed with the key above, so he should have a copy of it too.
+The app will be registered under the client's Google account, since they own it (decided 13 December 2026). Whichever way they choose, every build has to be signed with the key above, so they should have a copy of it too.
 
 Before choosing, from [Google's help](https://support.google.com/android-developer-console/answer/16640821) and [the Play Console guide](https://developer.android.com/developer-verification/guides/google-play-console):
 
@@ -167,7 +167,7 @@ Before choosing, from [Google's help](https://support.google.com/android-develop
 - **Google doesn't say whether an app registered with a limited distribution account can move to Google Play later.** If the app is headed for Google Play, starting there avoids the question.
 - **Creating the app in the Play Console registers it.** No separate registration is needed.
 - **Each tester link for a limited distribution account lasts 7 days**, and the console holds 50 phones at a time. Removing one can't be undone.
-- **On Play, someone else can do the uploading.** The client can invite another Google account into his Play Console with permission to release to testing tracks, so that person can upload new builds without his password.
+- **On Play, someone else can do the uploading.** The client can invite another Google account into their Play Console with permission to release to testing tracks, so that person can upload new builds without their password.
 
 ### An emulator
 
@@ -205,7 +205,7 @@ Without a Mac, a Mac in the cloud can build it and send it to TestFlight: see [B
 
 ## Build the iOS app in the cloud
 
-[Codemagic](https://codemagic.io) can build the iOS app on one of its Macs, sign it, and upload it to App Store Connect. From there, the client installs it on his iPhone with TestFlight, Apple's app for testing apps. `codemagic.yaml`, in the project folder, says how. Everything below works from a browser on Windows.
+[Codemagic](https://codemagic.io) can build the iOS app on one of its Macs, sign it, and upload it to App Store Connect. From there, the client installs it on their iPhone with TestFlight, Apple's app for testing apps. `codemagic.yaml`, in the project folder, says how. Everything below works from a browser on Windows.
 
 It hasn't run yet. It needs accounts that only you or the client can open, so expect to fix small things the first time.
 
@@ -264,8 +264,8 @@ Apple then processes it before it appears under **TestFlight** in App Store Conn
 
 ### Let the client test it
 
-1. In App Store Connect, under **TestFlight > Internal Testing**, add a group and add the client to it. Internal testers have to be users of the App Store Connect account; if he owns it, he already is. With automatic distribution on, each new build reaches the group by itself. Otherwise add each build to the group.
-2. He installs **TestFlight** from the App Store and accepts the invitation from his email. Each build works for 90 days.
+1. In App Store Connect, under **TestFlight > Internal Testing**, add a group and add the client to it. Internal testers have to be users of the App Store Connect account; if they own it, they already are. With automatic distribution on, each new build reaches the group by itself. Otherwise add each build to the group.
+2. They install **TestFlight** from the App Store and accept the invitation from their email. Each build works for 90 days.
 
 Apple doesn't review builds for internal testers. People outside the account need Apple's beta review first: see the comment in `codemagic.yaml`.
 
@@ -325,15 +325,15 @@ Ordinary `https://` links that open the app when it's installed, and the website
 
 ## How the apps behave
 
-| What                    | How                                                                                                                                                                               |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Android Back button     | Goes back a page. From Home, or the first page opened, it puts the app in the background, as Android apps usually do.                                                             |
-| Keyboard                | The page shrinks to the space above it, and the tab bar steps aside until it closes                                                                                               |
-| Going to the background | The app stops refreshing the login until it's back                                                                                                                                |
-| Coming back             | It refreshes the login if it's about to expire, fetches anything it missed, and checks the live connection. If that went quiet while the phone was paused, it reconnects at once. |
-| No connection           | The same notices as the website. Live updates reconnect by themselves, and the app checks every few seconds until they do.                                                        |
-| Logging in              | Stays logged in after the app is closed, like the website                                                                                                                         |
-| Logging out             | Clears the login from the phone, even without a connection                                                                                                                        |
+| What                    | How                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android Back button     | Goes back a page. From Home, or the first page opened, it puts the app in the background, as Android apps usually do.                                                                                                                                                                                                                    |
+| Keyboard                | The page shrinks to the space above it, and the tab bar steps aside until it closes                                                                                                                                                                                                                                                      |
+| Going to the background | The app stops refreshing the login until it's back                                                                                                                                                                                                                                                                                       |
+| Coming back             | It refreshes the login if it's about to expire, fetches anything it missed, and checks the live connection. If that went quiet while the phone was paused, it reconnects at once. Since Step 7 it also checks, at most once a minute, that the account still exists: if it was deleted on another device, the app logs out and says why. |
+| No connection           | The same notices as the website. Live updates reconnect by themselves, and the app checks every few seconds until they do.                                                                                                                                                                                                               |
+| Logging in              | Stays logged in after the app is closed, like the website                                                                                                                                                                                                                                                                                |
+| Logging out             | Clears the login from the phone, even without a connection                                                                                                                                                                                                                                                                               |
 
 ## Changing the app ID
 

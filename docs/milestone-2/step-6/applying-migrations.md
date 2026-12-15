@@ -2,6 +2,8 @@
 
 Milestone 2, Step 6. Written on 15 December 2026, for whoever applies the migrations to a Supabase project: for now, the developer, and only with your approval.
 
+> **Update, Step 7 (15 December 2026).** Apply Step 6 with [Step 7's guide](../step-7/applying-migrations.md) instead: it applies Steps 6 and 7 together, and it's the one rehearsed on the test project. This page still explains Step 6's checks, which that guide refers to.
+
 This puts Step 6's two migrations on a Supabase project, checks that they worked, and updates the app's database types. Allow about an hour, plus the backup.
 
 **Not done anywhere yet.** The brief said not to apply them to the live project, and not to touch the test project without your approval. So far they've been tested only on Postgres on this computer, and every SQL query here was run there ([the guides' SQL](testing-report.md#the-guides-sql)). **Do it on the test project first** ([validating on the test project](test-project-validation.md)), and only then here, each with your approval.

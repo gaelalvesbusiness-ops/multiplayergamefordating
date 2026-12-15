@@ -432,6 +432,12 @@ test('every function players can call has been decided for suspended players', a
       [],
       /discovery_unavailable/,
     ],
+    // The games they played with a match: only in a match they can be in.
+    'get_match_game_history(uuid)': [
+      'select * from get_match_game_history($1)',
+      [match],
+      /discovery_unavailable/,
+    ],
   }
   // Answers, but shows nobody.
   const hidden = ['get_friend(uuid)']

@@ -21,7 +21,7 @@ import { useArea } from '@/hooks/useArea'
 import { useAuth } from '@/hooks/useAuth'
 import { useDiscovery } from '@/hooks/useDiscovery'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { useExperiences } from '@/hooks/useExperiences'
+import { isNoLongerAllowed, useExperiences } from '@/hooks/useExperiences'
 import { useFeatures } from '@/hooks/useFeatures'
 import { currentInteraction, useInteractions } from '@/hooks/useInteractions'
 import { useNow } from '@/hooks/useNow'
@@ -59,6 +59,14 @@ export function ExperiencePage() {
   const experiences = useExperiences(ready)
   const { matches } = useDiscovery()
   useDocumentTitle(t('area.title'))
+  const experience =
+    experiences.state.status === 'ready'
+      ? experiences.state.experiences.find((found) => found.id === experienceId)
+      : undefined
+  // The experience this page has shown. If it then drops out of the list, it has ended: one with
+  // someone who can no longer be in the area isn't listed, so as not to say why.
+  const [shown, setShown] = useState<string | null>(null)
+  if (experience && shown !== experience.id) setShown(experience.id)
 
   let content
   if (area.state.status === 'loading' || (ready && experiences.state.status === 'loading')) {
@@ -70,7 +78,10 @@ export function ExperiencePage() {
         onRetry={() => void area.refresh()}
       />
     )
-  } else if (!ready) {
+  } else if (
+    !ready ||
+    (experiences.state.status === 'failed' && isNoLongerAllowed(experiences.state.code))
+  ) {
     content = <Gone text={t('area.experience.unavailable')} />
   } else if (experiences.state.status === 'failed') {
     content = (
@@ -80,10 +91,6 @@ export function ExperiencePage() {
       />
     )
   } else {
-    const experience =
-      experiences.state.status === 'ready'
-        ? experiences.state.experiences.find((found) => found.id === experienceId)
-        : undefined
     const match =
       experience && matches.status === 'ready'
         ? matches.matches.find((found) => found.id === experience.matchId)
@@ -100,7 +107,7 @@ export function ExperiencePage() {
         theme={theme ?? null}
       />
     ) : (
-      <Gone text={t('area.experience.gone')} />
+      <Gone text={t(shown === experienceId ? 'area.experience.over' : 'area.experience.gone')} />
     )
   }
 
@@ -122,7 +129,8 @@ function Gone({ text }: { text: string }) {
   const { t } = useTranslation()
   return (
     <Card className="grid max-w-xl justify-items-start gap-4">
-      <p className="font-semibold">{text}</p>
+      {/* The page's heading: it's all the page says. */}
+      <h1 className="font-semibold">{text}</h1>
       <ButtonLink to={paths.area} size="sm">
         {t('area.experience.back')}
       </ButtonLink>

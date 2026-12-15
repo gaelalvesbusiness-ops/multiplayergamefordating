@@ -8,17 +8,18 @@ Verified adults will also be able to find new players to match with, once age ve
 
 The app is in Brazilian Portuguese, English and Spanish, cards included. It starts in the device's language, and players can choose another. These guides are in English, for developers. [docs/milestone-2/step-2](docs/milestone-2/step-2/internationalization-implementation.md) explains the languages.
 
-**Where it's up to:** everything planned has been built and tested on one computer. It hasn't been deployed, and nobody has registered with a real email yet. See the [test report](docs/test-report.md) and [what's left to do](docs/deployment.md#checklist).
+**Where it's up to:** Milestone 2 is complete, Steps 1 to 7. Everything was tested on one computer, and Steps 6 and 7 were validated on a separate test project in Supabase. The live project has everything up to Step 5, with every new feature switched off. Nothing has been deployed, no app has been published, and nobody has registered with a real email yet. Start with [the final validation](docs/milestone-2/final-validation/final-implementation-overview.md), then [what's left to do](docs/milestone-2/final-validation/production-readiness.md).
 
-| Guide                                | What's in it                                               |
-| ------------------------------------ | ---------------------------------------------------------- |
-| [Deployment](docs/deployment.md)     | Going live: Supabase settings, email, hosting and rollback |
-| [Architecture](docs/architecture.md) | How the pieces fit together, and why                       |
-| [Database](docs/database.md)         | Tables, rules, and how long things are kept                |
-| [Security](docs/security.md)         | What protects players, and what's left to switch on        |
-| [Test report](docs/test-report.md)   | What has been tested, and what hasn't                      |
-| [Native apps](docs/native-apps.md)   | The Android and iOS apps: building, installing and links   |
-| [App stores](docs/app-stores.md)     | What the App Store and Google Play would need              |
+| Guide                                                                                  | What's in it                                                    |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| [Deployment](docs/deployment.md)                                                       | Going live: Supabase settings, email, hosting and rollback      |
+| [Architecture](docs/architecture.md)                                                   | How the pieces fit together, and why                            |
+| [Database](docs/database.md)                                                           | Tables, rules, and how long things are kept                     |
+| [Security](docs/security.md)                                                           | What protects players, and what's left to switch on             |
+| [Test report](docs/test-report.md)                                                     | What has been tested, and what hasn't                           |
+| [Native apps](docs/native-apps.md)                                                     | The Android and iOS apps: building, installing and links        |
+| [App stores](docs/app-stores.md)                                                       | What the App Store and Google Play would need                   |
+| [Final validation](docs/milestone-2/final-validation/final-implementation-overview.md) | Milestone 2 as a whole: what was built, tested and still needed |
 
 ## What it's built with
 
@@ -133,7 +134,7 @@ Built in Milestone 2, Step 5. Its migrations were applied to the live project on
 
 ## The 18+ area and themed experiences
 
-Built in Milestone 2, Step 6. **Its migrations aren't applied anywhere yet**, and when they are, the area starts switched off. [docs/milestone-2/step-6](docs/milestone-2/step-6/implementation-overview.md) explains it, and what has to happen before it's switched on: real age verification at a high level of assurance, a lawyer's answers, the client's approval of the themes and wording, and each store's review.
+Built in Milestone 2, Step 6. **Its migrations, with Step 7's, are on the test project only**, and the area is switched off there. On the live project they wait for your approval, and the area starts switched off. [docs/milestone-2/step-6](docs/milestone-2/step-6/implementation-overview.md) explains it, and what has to happen before it's switched on: real age verification at a high level of assurance, a lawyer's answers, the client's approval of the themes and wording, and each store's review.
 
 - **Entering:** `/area`, linked from Matches once the area is on. It needs a recent, strong age check recorded by the trusted service, never by the player, and agreement to the area's guidelines. `useArea()` reads where a player stands.
 - **Themes** are rows in `experience_themes`, none of them explicit. Each sets a look, its predefined messages and its games. [Themed experiences](docs/milestone-2/step-6/themed-experiences.md#adding-changing-or-retiring-a-theme) says how to add, change or retire one.
@@ -141,6 +142,14 @@ Built in Milestone 2, Step 6. **Its migrations aren't applied anywhere yet**, an
 - **Preferences** are off until a player chooses. A match sees only the themes the two have in common.
 - **Safety:** reporting and blocking in every experience, with two more reasons, and a pause from the area for anyone a match reports as seeming under 18.
 - **The switch:** `adult_area`, in `private.feature_switches`. Switching it off ends every experience at once.
+
+## Step 7: the last fixes
+
+Built in Milestone 2, Step 7, with four migrations, on the test project only. [docs/milestone-2/step-7](docs/milestone-2/step-7/implementation-overview.md) explains them.
+
+- **An age check that runs out** closes the player's experiences for both players. The database refuses sending at once. It closes the experience at once when a check changes, within a minute when one runs out (the job `close-lapsed-experiences`), and before any read.
+- **Deleting an account while it's in use** on another device always completes. The other device's requests stop with `account_deleted`, and it logs out and says why (`src/services/accountGone.ts`).
+- **A match's game history**, `get_match_game_history`, shown on the match's page.
 
 ## Database changes
 

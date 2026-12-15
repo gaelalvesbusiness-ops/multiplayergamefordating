@@ -293,7 +293,7 @@ Chrome 159, through Playwright. The app was the production build, served on a lo
 Discovery, Tic-tac-toe and the companion were on there, with test replies allowed. The players were **Ana**, alone, in English; **Bia** in Brazilian Portuguese and **Lucia** in Spanish; and the match **Cy**, in English, and **Dina**, in Brazilian Portuguese. All 64 checks passed:
 
 - **The offer:** Ana, with nobody to meet, is offered Rubi, clearly as an AI. Nothing starts by itself. **No thanks** hides it, even after a reload, and a new visit offers it again. **Talk with Rubi** opens the companion.
-- **Consent first:** before anything is sent, a notice explains what is sent and to whom, naming the test provider, with no message box. Nothing is recorded until Ana agrees. **I agree** records her consent to this notice's version and the test provider, in English, and opens the conversation. More in [consent and break reminders](#consent-and-break-reminders).
+- **Consent first:** before anything is sent, a notice explains what is sent and to whom, naming the test provider, with no message box. Nothing is recorded until Ana agrees. **I agree** records Ana's consent to this notice's version and the test provider, in English, and opens the conversation. More in [consent and break reminders](#consent-and-break-reminders).
 - **Talking with Rubi:**
   - The page says plainly that Rubi is an AI, not a person, and what not to share. Starters are offered, with the messages left today.
   - A starter sends at once. "Rubi is writing…" shows, and the reply comes, labelled and stored as a test reply. A slow reply keeps the box waiting.
@@ -327,7 +327,7 @@ Not done: a screen reader, such as NVDA, TalkBack or VoiceOver, wasn't used. The
 
 - **Withdrawing:**
   - Cara agrees and talks with Rubi. **Withdraw my consent** asks first, naming who the messages go to; **Keep** changes nothing.
-  - Withdrawing says so, the notice comes back, and nothing can be sent. Her conversation can still be read, and deleted.
+  - Withdrawing says so, the notice comes back, and nothing can be sent. The conversation can still be read, and deleted.
   - The database marks the consent withdrawn, with when. A message sent straight to the server function is refused with `ai_consent_required` (403), and nothing of it is stored or counted.
   - Agreeing again opens the message box, and the next message goes through.
 - **A new notice, or a new provider:**
@@ -346,13 +346,13 @@ At the same instant, on Postgres: consent withdrawn as a message is sent, and ag
 
 ## Reloading and losing the connection
 
-The brief's tests 35 and 36. Two players, **Cy** in English and **Dina** in Portuguese, in Chrome, against the same stand-in. "Offline" meant all of Dina's requests were refused and her live connection was dropped, as when a phone loses its signal, and Chrome was told it was offline. All 10 checks passed:
+The brief's tests 35 and 36. Two players, **Cy** in English and **Dina** in Portuguese, in Chrome, against the same stand-in. "Offline" meant all of Dina's requests were refused and Dina's live connection was dropped, as when a phone loses its signal, and Chrome was told it was offline. All 10 checks passed:
 
 - Cy asks, Dina accepts, and both are in the room. Cy plays the centre and Dina a corner, each seen by the other.
 - **Cy reloads mid-game:** the same board comes back, and it's still Cy's turn.
-- **Dina loses the connection.** Cy moves; the move doesn't reach Dina while offline. Her screen keeps the last board it had and says "Estamos com problemas de conexão. Seu jogo está seguro, e vamos continuar tentando." ([screenshot](screenshots/tic-tac-toe-offline-pt-BR-phone.png)).
+- **Dina loses the connection.** Cy moves; the move doesn't reach Dina while offline. Dina's screen keeps the last board it had and says "Estamos com problemas de conexão. Seu jogo está seguro, e vamos continuar tentando." ([screenshot](screenshots/tic-tac-toe-offline-pt-BR-phone.png)).
 - **Dina comes back online:** Cy's move appears without a reload, within 0.2 to 0.7 seconds, and play goes on.
-- **Dina, offline on her own turn, presses a square.** She's told the server can't be reached, the move isn't made for either player, and her board doesn't show it. Back online, she plays the same square, and this time it counts for both.
+- **Dina, offline on Dina's own turn, presses a square.** Dina is told the server can't be reached, the move isn't made for either player, and Dina's board doesn't show it. Back online, Dina plays the same square, and this time it counts for both.
 - The database's game matches both screens. No errors.
 
 This check found a problem, now fixed: when a move couldn't be sent, its faint "being sent" mark stayed on the board for several seconds, alongside the message that it hadn't been sent, while the app tried to read the game again.
@@ -500,7 +500,7 @@ The production build, made for the test project, served locally and logged in to
 
 - **Uli, in English:** with nobody to meet, Discover offers Rubi, clearly as an AI. The consent notice comes first, names the test provider, and shows no message box; **I agree** records the consent. A starter and a typed message get labelled replies. An email address is stopped, and someone at risk is pointed to help. **Withdraw my consent** asks first, then the notice comes back, and the database has no standing consent. The break reminder: none after 16 minutes, one past 20, dismissed with **OK**.
 - **Tadeu, in Portuguese, and Vera, in Spanish:** the notice in their language, naming the test provider; replies labelled in their language; each consent records the language.
-- **Ciro, in English, and Brisa, in Portuguese, Tic-tac-toe:** asked for and accepted from their match. Each move reached the other player in 0.8 seconds over Supabase's Realtime. Ciro reloads: the same board. Brisa goes offline: Ciro's move doesn't reach her, and the connection notice shows; back online, it's on her board 0.3 seconds later, without a reload. Offline on her own turn, Brisa's move isn't made, and she's told; back online, the same square counts for both. A draw (`oxxxxooox`, 9 moves, the same in the database); a rematch, marks swapped; Brisa wins; Ciro leaves, and the room closes.
+- **Ciro, in English, and Brisa, in Portuguese, Tic-tac-toe:** asked for and accepted from their match. Each move reached the other player in 0.8 seconds over Supabase's Realtime. Ciro reloads: the same board. Brisa goes offline: Ciro's move doesn't reach Brisa, and the connection notice shows; back online, it's on Brisa's board 0.3 seconds later, without a reload. Offline on Brisa's own turn, Brisa's move isn't made, and Brisa is told; back online, the same square counts for both. A draw (`oxxxxooox`, 9 moves, the same in the database); a rematch, marks swapped; Brisa wins; Ciro leaves, and the room closes.
 - **Accessibility:** axe found nothing on discovery with the offer, the consent notice, a conversation, the companion in Portuguese and Spanish, or a Tic-tac-toe room.
 - No page errors, and no request to any other Supabase project.
 

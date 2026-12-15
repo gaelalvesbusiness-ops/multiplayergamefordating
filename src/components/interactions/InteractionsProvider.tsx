@@ -29,6 +29,7 @@ export function InteractionsProvider({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
   const userId = status === 'loggedIn' && user ? user.id : null
   const discovery = useDiscovery()
+  const { refresh: refreshDiscovery } = discovery
   const { pathname } = useLocation()
 
   // Only players who can see their matches have interactions to read.
@@ -46,6 +47,14 @@ export function InteractionsProvider({ children }: { children: ReactNode }) {
   const viewing = useRef<{ matchId: string; kind: TalkKind } | null>(null)
   const told = useRef(new Set<string>())
 
+  // No longer being able to see matches, such as when an age check runs out, is a change too:
+  // whatever follows the interactions, such as an experience that's open, reads again.
+  const [wasAvailable, setWasAvailable] = useState(available)
+  if (wasAvailable !== available) {
+    setWasAvailable(available)
+    if (!available) setChanges((count) => count + 1)
+  }
+
   let state: InteractionsState
   if (!userId || discoveryLoading) state = { status: 'loading' }
   else if (!available) state = { status: 'unavailable' }
@@ -58,6 +67,17 @@ export function InteractionsProvider({ children }: { children: ReactNode }) {
     return getInteractions().then(({ data, failure }) => {
       // A newer request is on its way, and it will have fresher answers.
       if (request !== latestRequest.current) return
+      // The player can no longer see matches: what's showing is out of date. Discovery's status
+      // is read again, which says why, and whatever follows the interactions reads again too.
+      if (failure?.code === 'discovery_unavailable') {
+        setLoaded({
+          userId,
+          state: { status: 'failed', message: failure.message, code: failure.code },
+        })
+        setChanges((count) => count + 1)
+        void refreshDiscovery()
+        return
+      }
       if (failure) {
         setLoaded((current) =>
           // Anything already showing is better than an error.
@@ -86,7 +106,7 @@ export function InteractionsProvider({ children }: { children: ReactNode }) {
       told.current.add(news.key)
       setNotice({ userId, news })
     })
-  }, [userId, available])
+  }, [userId, available, refreshDiscovery])
 
   // Live updates can come in bursts, such as several messages in a row.
   const waiting = useRef<ReturnType<typeof setTimeout> | null>(null)

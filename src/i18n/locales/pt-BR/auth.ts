@@ -9,6 +9,7 @@ export default {
     title: 'Entrar',
     description: 'Que bom te ver de novo. Seu lugar ainda está quentinho.',
     accountDeleted: 'Sua conta foi excluída.',
+    accountGone: 'Esta conta foi excluída, então você saiu dela neste dispositivo.',
     newHere: 'Primeira vez aqui? <link>Criar uma conta</link>',
     linkFailed:
       'Esse link de confirmação expirou ou já foi usado. Tente entrar. Se o seu e-mail ainda precisar de confirmação, você pode pedir um novo link aqui.',

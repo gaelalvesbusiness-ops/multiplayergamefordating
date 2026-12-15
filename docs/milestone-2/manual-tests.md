@@ -1,5 +1,7 @@
 # Manual tests still to do: Steps 2 to 6
 
+> **Replaced on 15 December 2026** by [the final manual testing checklist](final-validation/final-manual-testing-checklist.md), which covers Steps 2 to 7. Since this list was written, Step 6 and Step 7 were validated on the test project by the developer's scripts, including two devices at once and a dropped connection ([test-project validation](step-7/test-project-validation.md)). Nothing in this list was done by a person. It is kept as it was, for reference.
+
 Milestone 2. Written on 14 December 2026, at the end of Step 5, for the comprehensive testing phase planned for Step 7. Updated the same day, after Step 5 was validated on the test project, and on 15 December, after the older builds were checked and Step 5 went on the live project, and again at the end of Step 6, which isn't on any Supabase project yet.
 
 Every test here needs a person, a real device, a real account or a decision. None of them has been done, and none is needed before Step 7. Automated and scripted tests are in each step's testing report. Tick an item only once it has really been done, and note the date and what was seen.

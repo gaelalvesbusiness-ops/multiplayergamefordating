@@ -40,6 +40,7 @@ interface Experience {
   status: string
   is_mine: boolean
   closed_by_me: boolean
+  closed_by_partner: boolean
   unread_count: number
 }
 
@@ -304,6 +305,38 @@ test('players agree to the current guidelines to enter, and can leave whenever t
   assert.equal((await areaStatus(player)).status, 'agreement_needed')
   // Leaving again is fine.
   await db.as(player, 'select withdraw_area_agreement()')
+})
+
+test('the themes and a match’s options load as the API runs them, read-write, and count as requests', async () => {
+  await db.setSwitch('adult_area')
+  const { one, match } = await pair()
+  const counted = async () =>
+    (
+      await db.owner<{ n: number }>(
+        `select coalesce(sum(today), 0)::int as n from private.request_counts where player_id = $1`,
+        [one],
+      )
+    )[0]?.n ?? 0
+  // The API runs a stable function in a read-only transaction: these count requests, so they can't
+  // be stable (found on the test project, where the area's pages couldn't load).
+  const volatility = await db.owner<{ name: string; volatile: boolean }>(
+    `select proname as name, provolatile = 'v' as volatile from pg_proc
+     where oid in ('public.get_experience_themes()'::regprocedure, 'public.get_experience_options(uuid)'::regprocedure)
+     order by 1`,
+  )
+  assert.deepEqual(volatility, [
+    { name: 'get_experience_options', volatile: true },
+    { name: 'get_experience_themes', volatile: true },
+  ])
+  const before = await counted()
+  assert.equal((await db.as(one, 'select * from get_experience_themes()')).length, 6)
+  assert.deepEqual(await options(one, match), ['elegant_lounge', 'friendly_challenges'])
+  assert.equal(await counted(), before + 2)
+  // Read-only, as the API would run them if they were stable: refused, because they count.
+  await assert.rejects(
+    db.as(one, 'select * from get_experience_themes()', [], { readOnly: true }),
+    /read-only transaction/,
+  )
 })
 
 test('preferences are private: a match sees only the themes both chose, and nothing of anyone who hasn’t opted in', async () => {
@@ -664,19 +697,36 @@ test('leaving the area ends its experiences and forgets the player’s preferenc
   await assert.rejects(ask(one, match), UNAVAILABLE)
 })
 
-test('losing the age check part-way stops messages, never leaving', async () => {
+test('losing the age check part-way ends the experience for both at once, and stops messages', async () => {
   const { one, two, id } = await started()
   await send(one, id, 'atmosphere.cozy_here')
+  // The trusted service correcting the check to an older one, which the area no longer accepts.
   await db.owner(
     `update age_verifications set checked_at = now() - interval '25 hours'
      where user_id = $1 and assurance = 'high'`,
     [two],
   )
-  await assert.rejects(send(one, id, 'atmosphere.cheers'), UNAVAILABLE)
-  await assert.rejects(send(two, id, 'atmosphere.cheers'), UNAVAILABLE)
-  assert.equal((await mine(two))[0]?.status, 'accepted')
+  // Closed at once, as the database: nobody closed it, and no reason is shown.
+  assert.deepEqual(await experience(id), {
+    status: 'ended',
+    closed_reason: 'unavailable',
+    closed_by: null,
+  })
+  await assert.rejects(send(one, id, 'atmosphere.cheers'), /interaction_ended/)
+  await assert.rejects(send(two, id, 'atmosphere.cheers'), /interaction_ended/)
+  for (const player of [one, two]) {
+    const [seen] = await mine(player)
+    assert.equal(seen?.status, 'ended')
+    assert.equal(seen?.closed_by_me, false)
+    assert.equal(seen?.closed_by_partner, false)
+  }
+  // Leaving afterwards changes nothing.
   await withdraw(two, id)
-  assert.equal((await experience(id))?.status, 'ended')
+  assert.deepEqual(await experience(id), {
+    status: 'ended',
+    closed_reason: 'unavailable',
+    closed_by: null,
+  })
 })
 
 test('a match’s report that a player seems under 18 pauses them from the area until a newer check', async () => {
@@ -912,4 +962,117 @@ test('on record, both consents come before the start, messages after it, and the
     [id, two],
   )
   assert.deepEqual(times, { ordered: true, withdrawal_after_end: true })
+})
+
+// Experiences close as soon as either player can't be in the area
+// (close_experiences_when_access_lapses.sql).
+
+/**
+ * Makes the player's high-assurance checks `hours` old, as time passing would: nothing is recorded,
+ * so no trigger sees it, only the clock.
+ */
+async function ageCheck(player: string, hours: number) {
+  await db.owner('alter table age_verifications disable trigger close_experiences_on_age_check')
+  try {
+    await db.owner(
+      `update age_verifications set checked_at = now() - make_interval(hours => $2::int)
+       where user_id = $1 and assurance = 'high'`,
+      [player, hours],
+    )
+  } finally {
+    await db.owner('alter table age_verifications enable trigger close_experiences_on_age_check')
+  }
+}
+
+const lapsedClosed = { status: 'ended', closed_reason: 'unavailable', closed_by: null }
+
+test('a check that runs out as time passes is refused at once, then closed by the next read', async () => {
+  const { one, two, id } = await started()
+  await send(one, id, 'atmosphere.cozy_here')
+  await ageCheck(two, 25)
+  // Nothing has closed it yet, and still neither can send anything more.
+  assert.equal((await experience(id))?.status, 'accepted')
+  await assert.rejects(send(one, id, 'atmosphere.cheers'), UNAVAILABLE)
+  await assert.rejects(send(two, id, 'atmosphere.cheers'), UNAVAILABLE)
+  // Opening the app again, refreshing or reconnecting reads it: closed for both, as the database.
+  const [seen] = await mine(one)
+  assert.equal(seen?.status, 'ended')
+  assert.equal(seen?.closed_by_me, false)
+  assert.equal(seen?.closed_by_partner, false)
+  assert.deepEqual(await experience(id), lapsedClosed)
+  // A new check doesn't bring it back.
+  await verifyHigh(two)
+  await assert.rejects(send(one, id, 'atmosphere.cheers'), /interaction_ended/)
+  await assert.rejects(accept(two, id), /interaction_ended/)
+})
+
+test('reading an experience’s messages closes it too, whichever player lapsed', async () => {
+  const { one, two, id } = await started()
+  await send(two, id, 'atmosphere.cozy_here')
+  await ageCheck(one, 30)
+  const messages = await db.as(two, 'select * from get_experience_messages($1)', [id])
+  assert.equal(messages.length, 1)
+  assert.deepEqual(await experience(id), lapsedClosed)
+})
+
+test('the job closes every experience that has lapsed, however late it runs, and runs every minute', async () => {
+  const first = await started()
+  const second = await started()
+  const going = await started()
+  await ageCheck(first.two, 25)
+  await ageCheck(second.one, 72)
+  // A request waiting for someone whose check ran out.
+  const asked = await pair()
+  const { interaction_id: waiting } = await ask(asked.one, asked.match)
+  await ageCheck(asked.two, 30)
+
+  const [{ closed }] = await db.owner<{ closed: number }>(
+    'select private.close_lapsed_experiences() as closed',
+  )
+  assert.ok(closed >= 3, String(closed))
+  assert.deepEqual(await experience(first.id), lapsedClosed)
+  assert.deepEqual(await experience(second.id), lapsedClosed)
+  assert.equal((await experience(going.id))?.status, 'accepted')
+  assert.deepEqual(await experience(waiting), { ...lapsedClosed, status: 'cancelled' })
+  // The player asked sees that it ended, not that the other withdrew it.
+  const [theirs] = (await mine(asked.two)).filter(
+    ({ interaction_id }) => interaction_id === waiting,
+  )
+  assert.equal(theirs?.status, 'cancelled')
+  assert.equal(theirs?.closed_by_partner, false)
+  // A run that comes later finds nothing more.
+  const [{ closed: again }] = await db.owner<{ closed: number }>(
+    'select private.close_lapsed_experiences() as closed',
+  )
+  assert.equal(again, 0)
+  assert.deepEqual(
+    await db.owner('select schedule, command from cron.job where jobname = $1', [
+      'close-lapsed-experiences',
+    ]),
+    [{ schedule: '* * * * *', command: 'select private.close_lapsed_experiences()' }],
+  )
+})
+
+test('a revoked check, or new guidelines, close at once; a request the other withdrew still says so', async () => {
+  const revoked = await started()
+  await db.recordAgeCheck(revoked.one, 'revoked', { assurance: 'high' })
+  assert.deepEqual(await experience(revoked.id), lapsedClosed)
+
+  const asked = await pair()
+  const { interaction_id: withdrawn } = await ask(asked.one, asked.match)
+  await withdraw(asked.one, withdrawn)
+  const [theirs] = (await mine(asked.two)).filter(
+    ({ interaction_id }) => interaction_id === withdrawn,
+  )
+  assert.equal(theirs?.status, 'cancelled')
+  assert.equal(theirs?.closed_by_partner, true)
+
+  // New guidelines: nobody has agreed to them yet, so nothing stays open.
+  const before = await started()
+  await db.owner(`update private.experience_settings set guidelines_version = '2026-12-18-new'`)
+  try {
+    assert.deepEqual(await experience(before.id), lapsedClosed)
+  } finally {
+    await db.owner('update private.experience_settings set guidelines_version = $1', [VERSION])
+  }
 })

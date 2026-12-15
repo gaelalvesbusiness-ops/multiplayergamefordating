@@ -1,5 +1,7 @@
 # Getting into the app stores
 
+> **Milestone 2 (15 December 2026).** What each store allows for Milestone 2's features, and what to do before submitting, is in [app store compliance](milestone-2/final-validation/app-store-compliance.md). The final Android builds are in [Android build](milestone-2/final-validation/android-build.md), and what iOS still needs in [iOS build](milestone-2/final-validation/ios-build.md).
+
 Multiplayergame for dating is a website, and players don't need a store to use it: they can open it in a browser and add it to their home screen. This is what it would take to offer it in the App Store and on Google Play as well.
 
 The Android and iOS apps exist now, made with Capacitor: see [the native apps guide](native-apps.md). Android has a signed release APK, and an app bundle ready for Google Play testing. iOS has a cloud build ready to set up for TestFlight, but hasn't been built. Nothing has been sent to either store.

@@ -4,6 +4,7 @@ export default {
   unknown: 'Algo salió mal. Inténtalo de nuevo.',
   codes: {
     not_logged_in: 'Tu sesión terminó. Sal y vuelve a entrar.',
+    account_deleted: 'Esta cuenta se eliminó.',
     profile_incomplete: 'Primero termina tu perfil y luego inténtalo de nuevo.',
     too_many_invitations:
       'Creaste 20 invitaciones en las últimas 24 horas. Inténtalo de nuevo más tarde.',

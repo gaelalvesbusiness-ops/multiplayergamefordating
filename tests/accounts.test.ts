@@ -121,3 +121,52 @@ test('deleting an account needs a password entered in the last five minutes', as
   await deleteAccount(loggedIn(299))
   assert.equal(await isThere(me), false)
 })
+
+// Requests from an account that has been deleted (refuse_requests_from_deleted_accounts.sql). The
+// concurrent cases, with separate connections, are in the Step 7 race tests.
+
+test('a deleted account’s session, still valid for a while, can’t do anything more', async () => {
+  const [me, friend] = [await db.addPlayer(), await db.addPlayer()]
+  const { token } = await db.invite(friend)
+  await db.as(me, 'select delete_account()', [], loggedIn(10))
+
+  const deleted = /account_deleted/
+  await assert.rejects(db.as(me, 'select * from create_invitation()'), deleted)
+  await assert.rejects(db.as(me, 'select accept_invitation($1)', [token]), deleted)
+  await assert.rejects(
+    db.as(me, `select * from update_public_profile('{"availability_status": "busy"}')`),
+    deleted,
+  )
+  await assert.rejects(
+    db.as(me, `select * from update_discovery_settings('{"languages": ["pt"]}')`),
+    deleted,
+  )
+  // A change to the profile row itself, as the app saves a name, a picture or a language, and a
+  // move in a game, stop at the gate too, before any row.
+  await assert.rejects(
+    db.as(me, 'update profiles set avatar_id = avatar_id where id = auth.uid()'),
+    deleted,
+  )
+  await assert.rejects(db.as(me, 'select set_ready(gen_random_uuid(), true)'), deleted)
+  // Nothing was written for them, and the friend's invitation is still open.
+  const [left] = await db.owner<{ counts: number; invitations: number; status: string }>(
+    `select
+       (select count(*)::int from private.request_counts where player_id = $1)
+         + (select count(*)::int from private.game_action_counts where player_id = $1) as counts,
+       (select count(*)::int from game_invitations where inviter_id = $1) as invitations,
+       (select status from game_invitations where inviter_id = $2) as status`,
+    [me, friend],
+  )
+  assert.deepEqual(left, { counts: 0, invitations: 0, status: 'pending' })
+})
+
+test('the player’s gate lets a request through only while the account is there', async () => {
+  const me = await db.addPlayer()
+  await db.owner('select private.enter_player_gate($1)', [me])
+  await assert.rejects(
+    db.owner('select private.enter_player_gate(gen_random_uuid())'),
+    /account_deleted/,
+  )
+  // Players can't call it themselves.
+  await assert.rejects(db.as(me, 'select private.enter_player_gate($1)', [me]), /permission denied/)
+})

@@ -4,6 +4,7 @@ export default {
   unknown: 'Something went wrong. Try again.',
   codes: {
     not_logged_in: 'Your session has ended. Log out and log in again.',
+    account_deleted: 'This account has been deleted.',
     profile_incomplete: 'Finish your profile first, then try again.',
     too_many_invitations: 'You’ve made 20 invitations in the last 24 hours. Try again later.',
     invitation_not_found: 'We couldn’t find that invitation.',

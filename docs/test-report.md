@@ -1,5 +1,7 @@
 # Test report
 
+> This is Milestone 1's report. Milestone 2, Steps 1 to 7, is tested in [the complete testing report](milestone-2/final-validation/complete-testing-report.md), on 15 December 2026.
+
 10 December 2026, version 0.1.0. Everything here ran on one Windows computer, using the production build and the live Supabase project. All test accounts have been deleted.
 
 ## Where things stand
@@ -193,7 +195,7 @@ Found and fixed along the way:
 
 ## Ready for testers
 
-13 December 2026. Prepared so the client can test on his own phones, through Google Play internal testing or a registered APK on Android, and TestFlight on iOS. Nothing was uploaded, registered or bought, and no accounts were opened.
+13 December 2026. Prepared so the client can test on their own phones, through Google Play internal testing or a registered APK on Android, and TestFlight on iOS. Nothing was uploaded, registered or bought, and no accounts were opened.
 
 | Checked                                                        | Result                                                                                                                                                                                                                                                                                     |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

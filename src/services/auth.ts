@@ -4,6 +4,7 @@ import { returnLink } from '@/lib/platform'
 import { getSupabase } from '@/lib/supabase'
 import { paths } from '@/routes/paths'
 import { toFailure, toSignUpFailure, type AuthFailure } from './authFailures'
+import { noticeAccountGone } from './accountGone'
 import { toFailure as toDatabaseFailure } from './failures'
 
 /** Every request resolves to a failure, or to null if it worked. */
@@ -80,6 +81,20 @@ export async function deleteAccount(email: string, password: string): AuthResult
   if (error) return toDatabaseFailure(error, status)
 
   return logOut()
+}
+
+/**
+ * Asks Supabase Auth whether the account logged in here is still there, and tells the app if it
+ * has been deleted, on another device for instance. A session's token stays valid for a while after
+ * that, so nothing else would notice until it ran out. No connection, or any other answer, changes
+ * nothing.
+ */
+export async function checkAccountStillThere(): Promise<void> {
+  const { auth } = getSupabase()
+  const { data } = await auth.getSession()
+  if (!data.session) return
+  const { error } = await auth.getUser()
+  if (error?.code === 'user_not_found') noticeAccountGone()
 }
 
 /**

@@ -1,7 +1,7 @@
 // What players are told when Supabase turns down an auth request.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { AuthApiError, AuthRetryableFetchError } from '@supabase/supabase-js'
+import { AuthApiError, AuthRetryableFetchError, PostgrestError } from '@supabase/supabase-js'
 import { setLanguage } from '../src/i18n/translate.ts'
 import { toFailure, toSignUpFailure } from '../src/services/authFailures.ts'
 
@@ -69,4 +69,26 @@ test('no connection, and a server that is not working', () => {
 test('a reason we do not know', () => {
   const failure = toFailure(new AuthApiError('Secret details', 400, 'something_new'))
   assert.equal(failure?.message, 'Algo deu errado. Tente de novo.')
+})
+
+test('a deleted account is noticed from the answers it gets, and doubted from four it shares', async () => {
+  const { toFailure: toDatabaseFailure } = await import('../src/services/failures.ts')
+  const { onAccountGone, onAccountDoubted } = await import('../src/services/accountGone.ts')
+  const heard: string[] = []
+  const stopGone = onAccountGone(() => heard.push('gone'))
+  const stopDoubt = onAccountDoubted(() => heard.push('doubt'))
+  const answer = (message: string) =>
+    toDatabaseFailure(new PostgrestError({ message, code: 'P0001', details: '', hint: '' }), 400)
+  assert.equal(answer('account_deleted').code, 'account_deleted')
+  assert.equal(answer('discovery_unavailable').code, 'discovery_unavailable')
+  answer('not_logged_in')
+  // The companion's refusals, which a message sent just as the account goes can get.
+  assert.equal(answer('ai_not_eligible').code, 'ai_not_eligible')
+  answer('ai_reply_discarded')
+  answer('match_not_found')
+  answer('something_new')
+  stopGone()
+  stopDoubt()
+  answer('account_deleted')
+  assert.deepEqual(heard, ['gone', 'doubt', 'doubt', 'doubt', 'doubt'])
 })

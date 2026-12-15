@@ -29,8 +29,19 @@ const SUPABASE = `
   create function auth.uid() returns uuid language sql stable as
     $$ select (auth.jwt() ->> 'sub')::uuid $$;
 
+  -- pg_cron's jobs, as Supabase keeps them, so the tests can see what's scheduled. Nothing runs them.
+  create table cron.job (jobname text primary key, schedule text not null, command text not null);
   create function cron.schedule(name text, schedule text, command text)
-    returns bigint language sql as $$ select 1::bigint $$;
+    returns bigint language sql security definer as $$
+      insert into cron.job values (name, schedule, command)
+      on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command;
+      select 1::bigint
+    $$;
+  create function cron.unschedule(name text)
+    returns boolean language sql security definer as $$
+      with gone as (delete from cron.job j where j.jobname = name returning 1)
+      select exists (select 1 from gone)
+    $$;
 
   create table realtime.messages (
     topic text, extension text, payload jsonb, private boolean, event text
@@ -98,14 +109,22 @@ export async function createDatabase({ before }: { before?: string } = {}) {
     return (await db.query<T>(sql, values)).rows
   }
 
-  /** Runs SQL the way the API does for a player, or for someone who's logged out if it's null. */
+  /**
+   * Runs SQL the way the API does for a player, or for someone who's logged out if it's null.
+   * `readOnly` runs it in a read-only transaction, as the API runs a stable or immutable function.
+   */
   function as<T = Row>(
     player: string | null,
     sql: string,
     values: unknown[] = [],
-    { token = {}, topic = '' }: { token?: object; topic?: string } = {},
+    {
+      token = {},
+      topic = '',
+      readOnly = false,
+    }: { token?: object; topic?: string; readOnly?: boolean } = {},
   ): Promise<T[]> {
     return db.transaction(async (tx) => {
+      if (readOnly) await tx.exec('set transaction read only')
       await tx.query(
         `select set_config('request.jwt.claims', $1, true), set_config('realtime.topic', $2, true)`,
         [player ? JSON.stringify({ sub: player, ...token }) : '', topic],

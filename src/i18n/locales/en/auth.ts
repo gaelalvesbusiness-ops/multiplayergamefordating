@@ -8,6 +8,7 @@ export default {
     title: 'Log in',
     description: 'Good to see you again. Your seat’s still warm.',
     accountDeleted: 'Your account has been deleted.',
+    accountGone: 'This account has been deleted, so you’ve been logged out on this device.',
     newHere: 'First time here? <link>Create an account</link>',
     linkFailed:
       'That confirmation link has expired or has already been used. Try logging in. If your email still needs confirming, you can ask for a new link here.',

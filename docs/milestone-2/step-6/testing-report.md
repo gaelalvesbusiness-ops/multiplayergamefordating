@@ -2,6 +2,8 @@
 
 Milestone 2, Step 6. Written on 15 December 2026, for the client and developers.
 
+> **Update, Step 7 (15 December 2026).** The test project later showed a problem these tests couldn't: the area's two lookups failed through the API, which runs stable functions read-only. It was fixed in Step 7, and the tests now run functions as the API does ([Step 7's testing report](../step-7/testing-report.md#the-area-failed-through-the-api)).
+
 What was tested for the 18+ area and themed experiences, how, and what wasn't. **Everything here ran on this computer.** Nothing was tested on the test project or the live project, because the brief said not to apply the migrations anywhere, and not to touch the test project without approval. Every player in every test is made up, with an `@example.com` address. Every age check is a made-up one, recorded in a throwaway copy, as the trusted service would.
 
 ## Where things stand

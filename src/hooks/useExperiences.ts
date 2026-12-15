@@ -1,7 +1,19 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { getExperiences, type Experience } from '@/services/experiences'
+import { reloadArea } from './useArea'
 import { useAuth } from './useAuth'
 import { useInteractions } from './useInteractions'
+
+/** What the database says when the player can no longer be in the area, or the area is off. */
+const NO_LONGER_ALLOWED = new Set([
+  'discovery_unavailable',
+  'area_unavailable',
+  'feature_unavailable',
+])
+
+export function isNoLongerAllowed(code: string): boolean {
+  return NO_LONGER_ALLOWED.has(code)
+}
 
 export type ExperiencesState =
   | { status: 'loading' }
@@ -28,7 +40,13 @@ async function load(userId: string, changes: number) {
   reading = null
   let state: ExperiencesState
   if (!failure) state = { status: 'ready', experiences: data }
-  // Anything already showing is better than an error.
+  // The player can't be in the area any more, such as when their age check has run out: what's
+  // showing is out of date. The area's status is read again, and the screens say it's unavailable.
+  else if (isNoLongerAllowed(failure.code)) {
+    state = { status: 'failed', message: failure.message, code: failure.code }
+    void reloadArea(userId)
+  }
+  // Anything else already showing is better than an error.
   else if (loaded?.userId === userId && loaded.state.status === 'ready') state = loaded.state
   else state = { status: 'failed', message: failure.message, code: failure.code }
   loaded = { userId, changes, state }

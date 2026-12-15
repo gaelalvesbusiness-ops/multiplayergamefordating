@@ -2,6 +2,8 @@
 
 Milestone 2, Step 6. Written on 15 December 2026, for the client and developers.
 
+> **Update, Step 7 (15 December 2026).** Step 6 is now on the test project, not on the live one. "An experience can be left open but stopped" and "Accepting as one's own account is deleted" were fixed in Step 7 ([Step 7's limitations](../step-7/known-limitations.md)). The database types are now generated from the test project.
+
 What Step 6 doesn't do, or does only partly, and why. Most are deliberate, or wait for a decision, for you, or for a later step. [The consolidated list of manual tests](../manual-tests.md) gathers what's still to be tried by hand, for Steps 2 to 6.
 
 ## Waiting for something outside the code

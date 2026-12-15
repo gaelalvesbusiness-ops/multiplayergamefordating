@@ -122,6 +122,8 @@ export interface HandlerOptions {
 /** HTTP statuses for the database's refusals. Anything else is a server problem. */
 const STATUS_FOR_CODE: Record<string, number> = {
   invalid_request: 400,
+  // The account was deleted while this was on its way (refuse_requests_from_deleted_accounts.sql).
+  account_deleted: 401,
   ai_message_empty: 400,
   ai_message_too_long: 400,
   ai_not_eligible: 403,

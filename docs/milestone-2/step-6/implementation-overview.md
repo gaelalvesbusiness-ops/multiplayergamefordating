@@ -2,6 +2,8 @@
 
 Milestone 2, Step 6. Written on 15 December 2026.
 
+> **Update, Step 7 (15 December 2026).** Step 6's migrations were applied to the test project together with Step 7's, and validated there ([test-project validation](../step-7/test-project-validation.md)). Two of Step 6's known problems were fixed in Step 7: an experience now closes when a player's access lapses, and deleting an account while it's in use always completes. A third, found on the test project, was fixed too: the area's pages couldn't load through the API. Nothing of Step 6 is on the live project yet.
+
 A separate, age-restricted part of the app, the **18+ area**, where two matched adults can meet in a private room with a theme, such as "Elegant lounge" or "Friendly challenges":
 
 - **Entering the area** needs a recent, strong age check, recorded by the trusted age-verification service, never by the player. It also needs agreement to the area's guidelines, and an account in good standing.
