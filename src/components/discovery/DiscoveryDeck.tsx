@@ -9,7 +9,6 @@ import { SuccessNotice } from '@/components/ui/SuccessNotice'
 import { useDiscovery } from '@/hooks/useDiscovery'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/cn'
-import { burstFrom } from '@/lib/effects'
 import {
   getCandidates,
   getRandomCandidate,
@@ -51,7 +50,6 @@ export function DiscoveryDeck({ filtered }: { filtered: boolean }) {
   // The report form was closed without sending, so focus goes back to the Report button.
   const [reportCancelled, setReportCancelled] = useState(false)
   const [findingRandom, setFindingRandom] = useState(false)
-  const cardArea = useRef<HTMLDivElement>(null)
   const queueNow = useRef(queue)
   useEffect(() => {
     queueNow.current = queue
@@ -97,7 +95,6 @@ export function DiscoveryDeck({ filtered }: { filtered: boolean }) {
       setProblem(null)
       setNotice(null)
       setLeaving({ entry, decision })
-      if (decision === 'like') burstFrom(cardArea.current, { fromEdge: true })
 
       void (async () => {
         let failure
@@ -198,8 +195,15 @@ export function DiscoveryDeck({ filtered }: { filtered: boolean }) {
       )}
 
       <div
-        ref={cardArea}
-        className="relative w-full max-w-[clamp(14rem,calc((100dvh-24rem)*0.8),24rem)]"
+        className={cn(
+          'relative w-full',
+          // A player's card follows the screen's height, so it fits above the buttons. On a short
+          // screen, such as a 320 × 568 phone, it may be smaller, or the buttons would start out
+          // under the menu. With nobody left there's only text, which needs the room.
+          isEmpty
+            ? 'max-w-lg'
+            : 'max-w-[clamp(14rem,calc((100dvh-24rem)*0.8),24rem)] short:max-w-[clamp(11rem,calc((100dvh-20rem)*0.8),24rem)]',
+        )}
       >
         {top ? (
           <>
@@ -273,7 +277,7 @@ export function DiscoveryDeck({ filtered }: { filtered: boolean }) {
             onClick={() => decide('like')}
             className="size-20 shrink-0 rounded-full px-0!"
           >
-            <Heart aria-hidden className="size-10 shrink-0 fill-white/30" />
+            <Heart aria-hidden className="size-9 shrink-0" strokeWidth={1.75} />
           </Button>
         </div>
       )}
@@ -342,7 +346,7 @@ function EmptyDeck({
         <Alert>{t('discover.deck.loadFailed', { reason: failure })}</Alert>
       ) : (
         <div>
-          <h2 className="font-display text-2xl font-bold">{t('discover.deck.empty.title')}</h2>
+          <h2 className="font-display text-2xl font-semibold">{t('discover.deck.empty.title')}</h2>
           <p className="mt-2 text-ink-muted">{t('discover.deck.empty.text')}</p>
           {filtered && <p className="mt-1 text-ink-muted">{t('discover.deck.filtered')}</p>}
         </div>

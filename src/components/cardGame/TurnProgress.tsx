@@ -10,7 +10,7 @@ export function TurnProgress({ game }: { game: CardGame }) {
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <p className="font-display text-lg font-bold text-white">
+        <p className="font-display text-lg font-semibold text-white">
           {t('cardGame.progress.turn', { turn: getTurn(game), total: deckSize })}
         </p>
         <p className="text-velvet-200">
@@ -23,11 +23,11 @@ export function TurnProgress({ game }: { game: CardGame }) {
         aria-valuemin={0}
         aria-valuemax={deckSize}
         aria-valuenow={completedTurns}
-        className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/5"
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"
       >
         <div
           style={{ width: `${deckSize > 0 ? (completedTurns / deckSize) * 100 : 0}%` }}
-          className="h-full rounded-full passion-gradient shadow-glow transition-[width] duration-700"
+          className="h-full rounded-full bg-champagne transition-[width] duration-500"
         />
       </div>
     </div>

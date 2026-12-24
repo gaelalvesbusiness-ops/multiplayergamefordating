@@ -125,7 +125,7 @@ export function CountryPicker({
           onKeyDown={onKeyDown}
           onBlur={() => setOpen(false)}
           className={cn(
-            'h-13 w-full min-w-0 appearance-none rounded-control border-2 border-field bg-ivory pr-24 text-base text-ink transition placeholder:text-ink-muted hover:border-crimson/70 focus:border-crimson focus:bg-ivory-tint',
+            'h-13 w-full min-w-0 appearance-none rounded-control border-[1.5px] border-field bg-ivory pr-24 text-base text-ink transition placeholder:text-ink-muted hover:border-crimson/70 focus:border-crimson focus:bg-ivory-tint',
             'disabled:cursor-not-allowed disabled:bg-ivory-tint disabled:opacity-60',
             !open && value ? 'pl-13' : 'pl-4',
           )}

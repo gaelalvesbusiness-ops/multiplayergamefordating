@@ -29,7 +29,7 @@ export function CreateInvitation({ onCreated }: { onCreated: () => Promise<void>
   return (
     <Card className="grid gap-5">
       <div>
-        <h2 className="font-display text-2xl leading-tight font-bold">
+        <h2 className="font-display text-2xl leading-tight font-semibold">
           {t('games.inviteSomeone')}
         </h2>
         <p className="mt-1 text-ink-muted">{t('games.create.description')}</p>

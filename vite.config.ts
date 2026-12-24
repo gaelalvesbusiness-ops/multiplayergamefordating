@@ -1,16 +1,39 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { normalize, resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
+import { parseEnv } from 'node:util'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { hasCameraCheck, NATIVE_TEST_BUILD_MODE, replacedInBuild } from './src/lib/nativeBuild.ts'
+import { localHeaders, pageHeaders } from './src/lib/securityHeaders.ts'
 import { isSecretSupabaseKey } from './src/lib/supabaseKey.ts'
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, import.meta.dirname, 'VITE_')
   stopIfSecretKeyIsPublic(env)
   if (command === 'build') warnIfNotConfigured(env)
+  if (mode === NATIVE_TEST_BUILD_MODE) stopIfTestBuildUsesProductionProject(env)
+  const replaced = replacedInBuild(mode)
+  // The deployed site's headers, with the camera allowed on the app's own pages: see
+  // src/lib/securityHeaders.ts. Only for these two servers, which run on this computer.
+  const headers = localHeaders(
+    pageHeaders(readFileSync(resolve(import.meta.dirname, 'public/_headers'), 'utf8')),
+  )
 
   return {
-    plugins: [react(), tailwindcss(), contentSecurityPolicy(env.VITE_SUPABASE_URL)],
+    plugins: [
+      react(),
+      tailwindcss(),
+      contentSecurityPolicy(env.VITE_SUPABASE_URL),
+      ...(replaced ? [leaveOutOfNativeBuilds(mode, replaced)] : []),
+    ],
+    define: {
+      // The camera check screen, in the development server and the camera test build only.
+      __CAMERA_CHECK__: JSON.stringify(hasCameraCheck(mode, command)),
+    },
+    server: { headers },
+    preview: { headers },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -46,12 +69,60 @@ function stopIfSecretKeyIsPublic(env: Record<string, string>) {
   }
 }
 
+/**
+ * The camera test build is for testing on phones against the test project. It must never talk to
+ * the project in .env.local, the one the real app uses: give it its own address and key in
+ * .env.native-test.local (or, at Codemagic, its own environment group).
+ */
+function stopIfTestBuildUsesProductionProject(env: Record<string, string>) {
+  const url = env.VITE_SUPABASE_URL?.trim()
+  if (!url) {
+    throw new Error(
+      'The camera test build needs the test project: set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env.native-test.local.',
+    )
+  }
+  const productionFile = resolve(import.meta.dirname, '.env.local')
+  const production = existsSync(productionFile)
+    ? parseEnv(readFileSync(productionFile, 'utf8')).VITE_SUPABASE_URL?.trim()
+    : undefined
+  if (production && production === url) {
+    throw new Error(
+      'The camera test build would use the same Supabase project as .env.local. Set the test project in .env.native-test.local.',
+    )
+  }
+}
+
 /** Without these, the app builds but every visitor sees a message that it isn't available. */
 function warnIfNotConfigured(env: Record<string, string>) {
   for (const name of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY']) {
     if (!env[name]?.trim()) {
       console.warn(`\n${name} isn't set. Set it, then build again, or the app won't work.`)
     }
+  }
+}
+
+/**
+ * For the Android and iOS apps (`npm run build:native`, and the camera test build): what an app
+ * must not contain, such as Modo Casal's restricted packs, and in the store build the view-once
+ * photos, is replaced by a stand-in, so none of it is in the build. See src/lib/nativeBuild.ts.
+ */
+function leaveOutOfNativeBuilds(mode: string, files: Readonly<Record<string, string>>): Plugin {
+  const root = import.meta.dirname
+  const replaced = new Map(
+    Object.entries(files).map(([file, stub]) => [resolve(root, file), resolve(root, stub)]),
+  )
+
+  return {
+    name: 'leave-out-of-native-builds',
+    enforce: 'pre',
+    apply: 'build',
+    buildStart() {
+      this.info(`Native build (${mode}): leaving out ${Object.keys(files).join(', ')}`)
+    },
+    async resolveId(source, importer, options) {
+      const found = await this.resolve(source, importer, { ...options, skipSelf: true })
+      return (found && replaced.get(normalize(found.id))) ?? null
+    },
   }
 }
 

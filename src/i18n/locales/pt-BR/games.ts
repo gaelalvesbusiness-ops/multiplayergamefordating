@@ -64,6 +64,20 @@ export default {
     copied: 'Copiado',
     copiedStatus: 'Link copiado.',
     copyFailed: 'Não conseguimos copiar o link. Ele está selecionado, então você pode copiá-lo.',
+    // In the Android and iOS apps, where a link can't open the app from a chat or a browser.
+    pasteHint: {
+      friends: 'No outro celular: abra o app, vá em Amigos e cole o link em “Recebeu um link?”.',
+      couples:
+        'No outro celular: abra o app, vá em Jogar, depois em Modo Casal, e cole o link em “Recebeu um link do seu par?”.',
+    },
+  },
+  // Where a player pastes an invitation link they were sent (Friends).
+  paste: {
+    title: 'Recebeu um link?',
+    text: 'Se alguém te mandou um link de convite, cole aqui para abrir.',
+    label: 'Link do convite',
+    open: 'Abrir o convite',
+    notALink: 'Isso não parece um link de convite. Copie o link inteiro e cole de novo.',
   },
   invite: {
     welcome:
@@ -130,5 +144,37 @@ export default {
     sendLink: 'Envie um link privado',
     yourFriends: 'Seus amigos',
     yourFriendsDescription: 'Todo mundo que você adicionar vai aparecer aqui.',
+    listDescription:
+      'Quando alguém aceita seu convite, ou você aceita o de alguém, vocês viram amigos.',
+    loadFailed: 'Não foi possível carregar seus amigos. {reason}',
+    empty: {
+      title: 'Nenhum amigo ainda',
+      text: 'Envie um link privado para alguém. Quando a pessoa aceitar, vocês viram amigos e ela aparece aqui.',
+    },
+    lastPlayed: 'Jogaram juntos pela última vez em {date}',
+    since: 'Amigos desde {date}',
+    openRoom: 'Abrir sala',
+    openRoomName: 'Abrir sala com {username}',
+    inviteAgain: 'Convidar de novo',
+    inviteAgainName: 'Convidar de novo: {username}',
+    options: 'Opções',
+    optionsName: 'Opções para {username}',
+    remove: {
+      label: 'Remover amigo',
+      question:
+        'Remover {username} dos seus amigos? Você também sai da lista da pessoa. As salas em comum continuam abertas.',
+      confirm: 'Remover',
+      keep: 'Manter',
+      done: '{username} não está mais na sua lista de amigos.',
+    },
+    block: {
+      label: 'Bloquear',
+      question:
+        'Bloquear {username}? Vocês deixam de ser amigos, as salas em comum fecham e nenhum dos dois vê mais o outro. A pessoa não é avisada.',
+      confirm: 'Bloquear',
+      keep: 'Cancelar',
+      done: 'Você bloqueou {username}.',
+    },
+    report: 'Denunciar',
   },
 }

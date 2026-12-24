@@ -2,7 +2,6 @@ import { Check } from 'lucide-react'
 import { useId, type ChangeEventHandler } from 'react'
 import { avatars } from '@/lib/avatars'
 import { cn } from '@/lib/cn'
-import { burstFrom } from '@/lib/effects'
 import { portraitShape } from './portraitStyles'
 import { useTranslation } from '@/hooks/useTranslation'
 
@@ -36,14 +35,7 @@ export function AvatarPicker({ name, value, error, onChange }: AvatarPickerProps
               name={name}
               value={avatar.id}
               checked={avatar.id === value}
-              onChange={(event) => {
-                burstFrom(event.currentTarget.closest('label'), {
-                  fromEdge: true,
-                  count: 9,
-                  distance: 50,
-                })
-                onChange(event)
-              }}
+              onChange={onChange}
               className="peer sr-only"
             />
             <img
@@ -51,12 +43,12 @@ export function AvatarPicker({ name, value, error, onChange }: AvatarPickerProps
               alt={t(avatar.description)}
               className={cn(
                 portraitShape,
-                'block bg-velvet-900 ring-2 ring-ivory-edge outline-offset-4 outline-crimson transition duration-300 peer-checked:scale-[1.05] peer-checked:shadow-glow-lg peer-checked:ring-4 peer-checked:ring-crimson peer-focus-visible:outline-3 hover:-translate-y-1 hover:shadow-glow hover:brightness-110',
+                'block bg-velvet-900 ring-1 ring-ivory-edge outline-offset-4 outline-crimson transition duration-200 peer-checked:shadow-glow-lg peer-checked:ring-3 peer-checked:ring-crimson peer-focus-visible:outline-3 hover:-translate-y-0.5 hover:ring-crimson/50',
               )}
             />
             <span
               aria-hidden
-              className="absolute -right-2 -bottom-2 hidden size-8 place-items-center rounded-full border-3 border-ivory passion-gradient text-white shadow-glow peer-checked:grid motion-safe:peer-checked:animate-pop"
+              className="absolute -right-2 -bottom-2 hidden size-8 place-items-center rounded-full border-3 border-ivory bg-crimson text-white shadow-card peer-checked:grid motion-safe:peer-checked:animate-pop"
             >
               <Check className="size-4 stroke-3" />
             </span>

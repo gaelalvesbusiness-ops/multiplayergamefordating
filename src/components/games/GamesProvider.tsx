@@ -21,6 +21,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   const [connected, setConnected] = useState(false)
   const knownRooms = useRef<{ userId: string; ids: string[] } | null>(null)
   const latestRequest = useRef(0)
+  const shownRequest = useRef(0)
 
   const state: GamesState =
     loaded && loaded.userId === userId ? loaded.state : { status: 'loading' }
@@ -39,8 +40,10 @@ export function GamesProvider({ children }: { children: ReactNode }) {
 
     const request = ++latestRequest.current
     return Promise.all([getInvitations(), getRooms()]).then(([invitations, rooms]) => {
-      // A newer request is on its way, and it will have fresher answers.
-      if (request !== latestRequest.current) return
+      // Shown unless a newer answer already is. An older one still on its way when a newer
+      // request starts is shown when it comes, rather than waiting for the newer one.
+      if (request < shownRequest.current) return
+      shownRequest.current = request
 
       if (invitations.failure) return showFailure(invitations.failure)
       if (rooms.failure) return showFailure(rooms.failure)
@@ -81,14 +84,17 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     if (!userId) return
 
     void refresh()
+    // Live updates already working means that request went with them on: nothing to catch up on.
+    let joining = true
     const stopWatching = watchPlayer(userId, {
       onChange: () => void refresh(),
       onConnection: (isConnected) => {
         setConnected(isConnected)
         // Catch up on anything missed while disconnected.
-        if (isConnected) void refresh()
+        if (isConnected && !joining) void refresh()
       },
     })
+    joining = false
 
     return () => {
       stopWatching()

@@ -1,7 +1,7 @@
 export default {
   hero: {
     tagline: 'Un juego de cartas para dos',
-    title: '<words>Conoce a alguien,</words> <glow>una carta a la vez.</glow>',
+    title: 'Conoce a alguien, <accent>una carta a la vez.</accent>',
     intro:
       'Invita a alguien especial a una sala privada, túrnense con preguntas y retos, y descubran adónde llevan las cartas.',
     goToPlay: 'Ir a Jugar',
@@ -14,15 +14,10 @@ export default {
     live: 'En vivo, turno a turno',
   },
   fan: {
-    question: 'Pregunta',
-    challenge: 'Reto',
     wantsToPlay: 'Quiere jugar',
   },
   ribbon: {
     title: 'Algunas cartas del mazo',
-    pauseLabel: 'Pausar las cartas',
-    pause: 'Pausar',
-    resume: 'Continuar',
     cards: {
       compliment: '¿Qué cumplido nunca has olvidado?',
       toast: 'Levanta un vaso de lo que tengas a mano y haz un brindis por tu pareja.',

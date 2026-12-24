@@ -18,13 +18,12 @@ export function Seat({ isHere, status, children }: SeatProps) {
       </div>
       <p className="flex items-center justify-center gap-2 font-semibold text-white">
         <span aria-hidden className="relative flex size-3 shrink-0">
-          {isHere && (
-            <span className="absolute inset-0 rounded-full bg-online opacity-75 motion-safe:animate-ping" />
-          )}
           <span
             className={cn(
               'relative size-3 rounded-full border-2',
-              isHere ? 'border-online bg-online' : 'border-velvet-200',
+              isHere
+                ? 'border-online bg-online shadow-[0_0_0_3px_rgb(52_211_153/0.2)]'
+                : 'border-velvet-200',
             )}
           />
         </span>

@@ -1,4 +1,4 @@
-import { Flower2, Gem, Leaf, Moon, Sparkles, Sunrise, Trophy, type LucideIcon } from 'lucide-react'
+import { Flower2, Gem, Leaf, Moon, Sunrise, Trophy, type LucideIcon } from 'lucide-react'
 
 export interface ThemeStyle {
   icon: LucideIcon
@@ -20,7 +20,7 @@ const STYLES: Record<string, ThemeStyle> = {
   garden: { icon: Leaf, banner: 'bg-linear-to-br from-diamond via-wine to-velvet-800' },
 }
 
-const DEFAULT_STYLE: ThemeStyle = { icon: Sparkles, banner: 'passion-gradient' }
+const DEFAULT_STYLE: ThemeStyle = { icon: Gem, banner: 'passion-gradient' }
 
 export function themeStyle(style: string | undefined): ThemeStyle {
   return (style && STYLES[style]) || DEFAULT_STYLE

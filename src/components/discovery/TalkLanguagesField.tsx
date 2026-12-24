@@ -39,7 +39,7 @@ export function TalkLanguagesField({ value, onChange, disabled, error }: TalkLan
           <label
             key={language}
             className={cn(
-              'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border-2 border-field py-1.5 pr-4 pl-3 font-semibold transition',
+              'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border-[1.5px] border-field py-1.5 pr-4 pl-3 font-semibold transition',
               'hover:border-crimson/70 has-checked:border-crimson has-checked:bg-crimson/6',
               'has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-crimson',
               'has-disabled:cursor-not-allowed has-disabled:opacity-60',

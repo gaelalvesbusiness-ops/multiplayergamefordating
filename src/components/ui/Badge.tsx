@@ -11,7 +11,7 @@ interface BadgeProps {
 }
 
 const tones: Record<BadgeTone, string> = {
-  waiting: 'passion-gradient text-white shadow-glow',
+  waiting: 'bg-crimson text-white',
   good: 'bg-club/10 text-club',
   bad: 'bg-heart/10 text-heart',
   neutral: 'bg-ivory-tint text-ink-muted ring-1 ring-ivory-edge',

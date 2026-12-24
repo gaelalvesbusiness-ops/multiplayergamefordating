@@ -97,7 +97,7 @@ export default {
     title: 'Themes',
     activities: {
       conversation: 'Conversation',
-      gestures: 'Gestures',
+      gestures: 'Flirt',
       cards: 'Card game',
       tic_tac_toe: 'Tic-tac-toe',
     },
@@ -105,12 +105,45 @@ export default {
   },
   experiences: {
     title: 'Your experiences',
-    none: 'No experiences yet. To invite a match, open their page from your matches.',
+    none: 'No experiences yet. When a match invites you, or you invite one, it appears here.',
     with: '{theme} with {username}',
     open: 'Open',
     unknownPlayer: 'A match',
     unknownTheme: 'Experience',
     loadFailed: 'We couldn’t load your experiences. {reason}',
+  },
+  howItWorks: {
+    title: 'How it works',
+    steps: {
+      choose: {
+        title: 'Choose your themes',
+        text: 'Under “Your preferences”, tick “Open to invitations to experiences”, choose the themes you’d enjoy and save. Only you see them.',
+      },
+      invite: {
+        title: 'Invite a match',
+        text: 'Matches who are in the area too, and chose one of your themes, appear under “Matches you can invite”.',
+      },
+      agree: {
+        title: 'Start together',
+        text: 'Once you’ve both agreed, a private space opens for the two of you. Invitations to you appear under “Your experiences”.',
+      },
+    },
+  },
+  invites: {
+    title: 'Matches you can invite',
+    description: 'Each with the themes you’ve both chosen.',
+    themes: 'Themes you’ve both chosen',
+    invite: 'Invite',
+    checking: 'Checking your matches…',
+    checkAgain: 'Check again',
+    noMatches:
+      'You don’t have any matches yet. Once you match with someone, you can invite them from here.',
+    notOpen:
+      'First save your preferences: tick “Open to invitations to experiences” and choose at least one theme. Then the matches you can invite appear here.',
+    none: 'None of your matches can be invited right now. A match appears here when they’re in the 18+ area too, open to invitations, and have chosen one of your themes.',
+    more: 'Only your {count} newest matches are checked here. To invite someone else, open their page from your matches.',
+    loadFailed: 'We couldn’t load your matches. {reason}',
+    checkFailed: 'We couldn’t check every match. {reason}',
   },
   leave: {
     label: 'Leave the 18+ area',

@@ -178,7 +178,7 @@ function Game({ room, game, userId, friend, friendIsHere, refresh, isNewRound }:
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="font-display text-3xl font-extrabold text-white md:text-4xl">
+        <h1 className="font-display text-3xl font-semibold text-white md:text-4xl">
           {t('ticTacToe.room.title')}
         </h1>
         <p className="font-semibold text-velvet-200">
@@ -205,7 +205,7 @@ function Game({ room, game, userId, friend, friendIsHere, refresh, isNewRound }:
         />
       </div>
 
-      <p role="status" className="text-center font-display text-xl font-bold text-white">
+      <p role="status" className="text-center font-display text-xl font-semibold text-white">
         {status}
       </p>
 
@@ -270,7 +270,7 @@ function Game({ room, game, userId, friend, friendIsHere, refresh, isNewRound }:
 
       {over && game.status !== 'completed' && game.status !== 'draw' && (
         <Card className="grid gap-3 text-center">
-          <h2 className="font-display text-2xl font-bold">{status}</h2>
+          <h2 className="font-display text-2xl font-semibold">{status}</h2>
           <p className="text-ink-muted">{t('ticTacToe.result.abandonedText')}</p>
           {!isOpen && (
             <div className="flex flex-wrap justify-center gap-2">

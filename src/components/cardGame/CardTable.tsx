@@ -6,7 +6,6 @@ import { Card } from '@/components/ui/Card'
 import { useGameAction } from '@/hooks/useGameAction'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { MessageKey } from '@/i18n/types'
-import { burstFrom } from '@/lib/effects'
 import { completeTurn, drawCard, type CardGame } from '@/services/cardGame'
 import type { Failure } from '@/services/failures'
 import type { FriendPresence } from '@/services/live'
@@ -52,15 +51,6 @@ export function CardTable({
   const { busy, problem, run } = useGameAction(catchUp, moment)
   const [hasPlayed, setHasPlayed] = useState(false)
 
-  // When the turn comes round to this player, hearts fly from their seat.
-  const yourSeat = useRef<HTMLDivElement>(null)
-  const wasYourTurn = useRef(isYourTurn)
-  useEffect(() => {
-    if (isYourTurn && !wasYourTurn.current)
-      burstFrom(yourSeat.current, { count: 10, distance: 90, startRadius: 24 })
-    wasYourTurn.current = isYourTurn
-  }, [isYourTurn])
-
   function play() {
     setHasPlayed(true)
     void run(card ? completeTurn(game) : drawCard(game))
@@ -78,7 +68,6 @@ export function CardTable({
       <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:grid-rows-[auto_1fr] md:gap-x-8">
         <div className="grid grid-cols-2 gap-3 sm:col-start-2 sm:grid-cols-1">
           <TurnSeat
-            ref={yourSeat}
             player={you}
             label={t('cardGame.players.you')}
             status={t('cardGame.players.you')}
@@ -145,7 +134,7 @@ function describeTurn({ card }: CardGame, isYourTurn: boolean): MessageKey {
 }
 
 /** Takes the place of the button, and its focus if the player has just pressed it. */
-function Waiting({ takeFocus, children }: { takeFocus: boolean; children: ReactNode }) {
+export function Waiting({ takeFocus, children }: { takeFocus: boolean; children: ReactNode }) {
   const ref = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
@@ -156,7 +145,7 @@ function Waiting({ takeFocus, children }: { takeFocus: boolean; children: ReactN
     <p
       ref={ref}
       tabIndex={-1}
-      className="flex min-h-13 items-center justify-center gap-2 rounded-full border-2 border-dashed border-white/20 bg-white/5 px-5 py-2 text-center font-semibold wrap-anywhere text-white outline-none"
+      className="flex min-h-13 items-center justify-center gap-2 rounded-full border border-dashed border-white/20 bg-white/5 px-5 py-2 text-center font-semibold wrap-anywhere text-velvet-100 outline-none"
     >
       <span>{children}</span>
       {/* Like someone typing. */}
@@ -165,7 +154,7 @@ function Waiting({ takeFocus, children }: { takeFocus: boolean; children: ReactN
           <span
             key={delay}
             style={{ animationDelay: `${delay}ms` }}
-            className="size-1.5 rounded-full bg-flame motion-safe:animate-dot"
+            className="size-1.5 rounded-full bg-champagne motion-safe:animate-dot"
           />
         ))}
       </span>

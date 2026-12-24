@@ -96,7 +96,7 @@ export default {
     title: 'Temas',
     activities: {
       conversation: 'Conversa',
-      gestures: 'Gestos',
+      gestures: 'Flerte',
       cards: 'Jogo de cartas',
       tic_tac_toe: 'Jogo da Velha',
     },
@@ -104,12 +104,45 @@ export default {
   },
   experiences: {
     title: 'Suas experiências',
-    none: 'Nenhuma experiência ainda. Para convidar um match, abra a página dele nos seus matches.',
+    none: 'Nenhuma experiência ainda. Quando um match convidar você, ou você convidar alguém, ela aparece aqui.',
     with: '{theme} com {username}',
     open: 'Abrir',
     unknownPlayer: 'Um match',
     unknownTheme: 'Experiência',
     loadFailed: 'Não conseguimos carregar suas experiências. {reason}',
+  },
+  howItWorks: {
+    title: 'Como funciona',
+    steps: {
+      choose: {
+        title: 'Escolha seus temas',
+        text: 'Em “Suas preferências”, marque “Aceito receber convites para experiências”, escolha os temas de que você gostaria e salve. Só você vê suas escolhas.',
+      },
+      invite: {
+        title: 'Convide um match',
+        text: 'Os matches que também estão na área, e escolheram um dos seus temas, aparecem em “Matches que você pode convidar”.',
+      },
+      agree: {
+        title: 'Comecem juntos',
+        text: 'Quando vocês dois aceitarem, um espaço privado se abre para os dois. Os convites para você aparecem em “Suas experiências”.',
+      },
+    },
+  },
+  invites: {
+    title: 'Matches que você pode convidar',
+    description: 'Cada um com os temas que vocês dois escolheram.',
+    themes: 'Temas que vocês dois escolheram',
+    invite: 'Convidar',
+    checking: 'Verificando seus matches…',
+    checkAgain: 'Verificar de novo',
+    noMatches:
+      'Você ainda não tem matches. Quando der match com alguém, vai poder convidar a pessoa por aqui.',
+    notOpen:
+      'Primeiro salve suas preferências: marque “Aceito receber convites para experiências” e escolha pelo menos um tema. Depois, os matches que você pode convidar aparecem aqui.',
+    none: 'Nenhum dos seus matches pode ser convidado agora. Um match aparece aqui quando também está na área 18+, aceita convites e escolheu um dos seus temas.',
+    more: 'Só os seus {count} matches mais recentes são verificados aqui. Para convidar outra pessoa, abra a página dela nos seus matches.',
+    loadFailed: 'Não conseguimos carregar seus matches. {reason}',
+    checkFailed: 'Não conseguimos verificar todos os matches. {reason}',
   },
   leave: {
     label: 'Sair da área 18+',

@@ -56,7 +56,7 @@ export function MatchGameHistory({ match }: { match: Match }) {
 
   return (
     <section aria-labelledby={headingId} className="grid gap-4">
-      <h2 id={headingId} className="font-display text-2xl font-bold text-white">
+      <h2 id={headingId} className="font-display text-2xl font-semibold text-white">
         {t('matches.history.title')}
       </h2>
       {state.status === 'failed' ? (

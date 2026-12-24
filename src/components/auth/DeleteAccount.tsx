@@ -69,7 +69,7 @@ function DeleteAccountForm({ email, onKeep }: { email: string; onKeep: () => voi
         <h3
           ref={headingRef}
           tabIndex={-1}
-          className="font-display text-lg leading-tight font-bold outline-none"
+          className="font-display text-lg leading-tight font-semibold outline-none"
         >
           {t('auth.deleteAccount.title')}
         </h3>

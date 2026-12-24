@@ -12,6 +12,27 @@ export const REPORT_REASONS = [
   'other_safety',
 ] as const
 
+/** The reasons offered for a view-once photo (services/photos.ts). */
+export const PHOTO_REPORT_REASONS = [
+  'inappropriate',
+  'consent_violation',
+  'harassment',
+  'underage',
+  'unwanted_interaction',
+  'other_safety',
+] as const
+
+/** The reasons offered for an answer written in a game (services/gameResponses.ts). */
+export const RESPONSE_REPORT_REASONS = [
+  'harassment',
+  'unwanted_interaction',
+  'consent_violation',
+  'inappropriate',
+  'underage',
+  'spam',
+  'other_safety',
+] as const
+
 /** The reasons offered in an experience in the 18+ area: see services/experiences.ts. */
 export const EXPERIENCE_REPORT_REASONS = [
   'harassment',
@@ -29,9 +50,17 @@ const ALL_REASONS: readonly string[] = [...REPORT_REASONS, ...EXPERIENCE_REPORT_
 
 /**
  * Where the reporter saw the player. From a conversation or an experience, moderators can read
- * its messages.
+ * its messages; from a photo or an answer sent in a game, they can see it.
  */
-export type ReportContext = 'discovery' | 'match' | 'profile' | 'conversation' | 'experience'
+export type ReportContext =
+  | 'discovery'
+  | 'match'
+  | 'profile'
+  | 'conversation'
+  | 'experience'
+  | 'photo'
+  | 'response'
+  | 'quiz_question'
 
 export type ReportStatus = 'open' | 'reviewing' | 'actioned' | 'dismissed'
 

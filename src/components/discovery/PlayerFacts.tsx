@@ -1,4 +1,4 @@
-import { HeartHandshake, Languages, Moon, Sparkles } from 'lucide-react'
+import { CircleDot, Handshake, Languages, Moon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/cn'
@@ -35,7 +35,6 @@ export function PlayerFacts({
       {player.online && (
         <Fact tone={tone}>
           <span aria-hidden className="relative flex size-2.5">
-            <span className="absolute inset-0 rounded-full bg-online opacity-75 motion-safe:animate-ping" />
             <span className="relative size-2.5 rounded-full bg-online" />
           </span>
           {t('discover.player.online')}
@@ -43,7 +42,7 @@ export function PlayerFacts({
       )}
       {player.availability === 'available' && (
         <Fact tone={tone}>
-          <Sparkles aria-hidden className="size-3.5" />
+          <CircleDot aria-hidden className="size-3.5" />
           {t('discover.player.available')}
         </Fact>
       )}
@@ -71,7 +70,7 @@ export function PlayerFacts({
       )}
       {sharesLanguage && (
         <Fact tone={tone}>
-          <HeartHandshake aria-hidden className="size-3.5" />
+          <Handshake aria-hidden className="size-3.5" />
           {t('discover.player.sharesLanguage')}
         </Fact>
       )}

@@ -1,6 +1,6 @@
-import { Sparkles } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Gem } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -12,7 +12,7 @@ import { useNow } from '@/hooks/useNow'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/cn'
 import { formatTimeUntil } from '@/lib/dates'
-import { experiencePath } from '@/routes/paths'
+import { EXPERIENCE_ANCHOR, experiencePath } from '@/routes/paths'
 import type { Match } from '@/services/discovery'
 import {
   acceptExperience,
@@ -27,6 +27,9 @@ import {
 import { ConsentNotice } from './ConsentNotice'
 import { closedText, useExperienceAction } from './experienceActions'
 import { themeStyle } from './themeStyles'
+
+/** How long the card is kept in place, at most, when the page opens at it. */
+const SETTLE_MS = 3000
 
 /**
  * Inviting a match to a themed experience in the 18+ area, answering their invitation, or going
@@ -43,8 +46,10 @@ export function ExperienceOption({ match }: { match: Match }) {
 function Option({ match, themes }: { match: Match; themes: ExperienceTheme[] }) {
   const { t, language } = useTranslation()
   const navigate = useNavigate()
+  const { hash } = useLocation()
   const now = useNow()
   const titleId = useId()
+  const card = useRef<HTMLDivElement>(null)
   const { state } = useExperiences(true)
   const { busy, problem, setProblem, run } = useExperienceAction()
   const [options, setOptions] = useState<string[] | null>(null)
@@ -78,6 +83,27 @@ function Option({ match, themes }: { match: Match; themes: ExperienceTheme[] }) 
       stale = true
     }
   }, [needOptions, match.id, lastKey, setProblem])
+
+  // Coming from "Invite" in the 18+ area. This card may appear after the page, so the browser
+  // can't find it by itself, and what's above it may still be loading and push it down: it's
+  // kept in place until the page settles, or the player scrolls or taps themselves.
+  useEffect(() => {
+    const target = card.current
+    if (hash !== `#${EXPERIENCE_ANCHOR}` || !target) return
+    const place = () => target.scrollIntoView({ block: 'start' })
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+    const observer = new ResizeObserver(place)
+    const stop = () => {
+      observer.disconnect()
+      window.clearTimeout(timer)
+      for (const name of events) window.removeEventListener(name, stop)
+    }
+    const timer = window.setTimeout(stop, SETTLE_MS)
+    for (const name of events) window.addEventListener(name, stop, { passive: true })
+    place()
+    observer.observe(document.body)
+    return stop
+  }, [hash])
 
   const choice = chosen && options?.includes(chosen) ? chosen : (options?.[0] ?? null)
 
@@ -156,7 +182,7 @@ function Option({ match, themes }: { match: Match; themes: ExperienceTheme[] }) 
               return (
                 <label
                   key={id}
-                  className="flex min-h-11 cursor-pointer items-start gap-3 rounded-control border-2 border-field px-3 py-2 transition hover:border-crimson/70 has-checked:border-crimson has-checked:bg-crimson/6"
+                  className="flex min-h-11 cursor-pointer items-start gap-3 rounded-control border-[1.5px] border-field px-3 py-2 transition hover:border-crimson/70 has-checked:border-crimson has-checked:bg-crimson/6"
                 >
                   <input
                     type="radio"
@@ -197,17 +223,19 @@ function Option({ match, themes }: { match: Match; themes: ExperienceTheme[] }) 
 
   return (
     <Card
+      ref={card}
+      id={EXPERIENCE_ANCHOR}
       role="group"
       aria-labelledby={titleId}
       aria-busy={state.status === 'loading'}
-      className="grid content-start gap-4"
+      className="grid scroll-mt-4 content-start gap-4"
     >
       <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full passion-gradient text-white shadow-glow">
-          <Sparkles aria-hidden className="size-5" />
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-wine text-champagne ring-1 ring-champagne/30">
+          <Gem aria-hidden className="size-5" />
         </span>
         <div className="min-w-0">
-          <h3 id={titleId} className="font-display text-xl font-bold">
+          <h3 id={titleId} className="font-display text-xl font-semibold">
             {t('area.option.name')}
           </h3>
           <p className="text-sm text-ink-muted">{t('area.option.description')}</p>

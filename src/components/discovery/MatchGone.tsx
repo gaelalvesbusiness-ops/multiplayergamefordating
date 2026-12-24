@@ -9,7 +9,7 @@ export function MatchGone() {
   return (
     <Card className="grid max-w-xl gap-4">
       <div>
-        <h1 className="font-display text-2xl font-bold">{t('matches.notFound.title')}</h1>
+        <h1 className="font-display text-2xl font-semibold">{t('matches.notFound.title')}</h1>
         <p className="mt-1 text-ink-muted">{t('matches.notFound.text')}</p>
       </div>
       <ButtonLink to={paths.matches} className="sm:justify-self-start">

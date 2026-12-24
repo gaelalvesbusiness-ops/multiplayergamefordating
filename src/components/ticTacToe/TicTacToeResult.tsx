@@ -3,7 +3,6 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Card } from '@/components/ui/Card'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/cn'
-import { heartsRise } from '@/lib/effects'
 
 export type ResultKind = 'won' | 'lost' | 'draw' | 'ended'
 
@@ -30,8 +29,6 @@ export function TicTacToeResult({ kind, title, text, children }: TicTacToeResult
 
   useEffect(() => {
     ref.current?.focus()
-    // A win ends on a happy note. Nothing moves for players who'd rather it didn't.
-    if (kind === 'won') heartsRise()
   }, [kind])
 
   return (
@@ -40,12 +37,14 @@ export function TicTacToeResult({ kind, title, text, children }: TicTacToeResult
         <span
           className={cn(
             'grid size-14 place-items-center rounded-full motion-safe:animate-pop',
-            kind === 'won' ? 'passion-gradient text-white shadow-glow' : 'bg-ivory-tint text-wine',
+            kind === 'won'
+              ? 'bg-champagne/25 text-wine ring-1 ring-champagne'
+              : 'bg-ivory-tint text-wine',
           )}
         >
           <Icon aria-hidden className="size-7" />
         </span>
-        <h2 className="font-display text-3xl font-extrabold">{title}</h2>
+        <h2 className="font-display text-3xl font-semibold">{title}</h2>
         <p className="text-ink-muted">{text}</p>
         {kind !== 'ended' && kind !== 'draw' && (
           <p className="sr-only">{t('ticTacToe.result.winningLine')}</p>

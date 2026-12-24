@@ -7,7 +7,7 @@ import {
   getExperienceMessages,
   sendExperienceMessage,
 } from '@/services/experiences'
-import type { Result } from '@/services/failures'
+import type { Failure, Result } from '@/services/failures'
 import { getMessages, PAGE_SIZE, sendMessage, type TalkMessage } from '@/services/interactions'
 
 export type HistoryState =
@@ -138,9 +138,16 @@ function useMessageLog(readPage: ReadPage, sendOne: SendOne, pageSize: number) {
     return hasEarlier
   }, [readPage, pageSize, add])
 
-  /** Sends a message. Sending one that failed again gives it the same id, so it's stored once. */
+  /**
+   * Sends a message. Sending one that failed again gives it the same id, so it's stored once. Says
+   * why it wasn't sent, if it wasn't.
+   */
   const send = useCallback(
-    async (interactionId: string, messageId: PredefinedMessageId, clientId = newClientId()) => {
+    async (
+      interactionId: string,
+      messageId: PredefinedMessageId,
+      clientId = newClientId(),
+    ): Promise<Failure | null> => {
       setPending((list) => [
         ...list.filter((found) => found.clientId !== clientId),
         { clientId, messageId, state: 'sending', reason: null },
@@ -156,10 +163,11 @@ function useMessageLog(readPage: ReadPage, sendOne: SendOne, pageSize: number) {
         )
         // It may have ended meanwhile.
         void refresh()
-        return
+        return failure
       }
       add([{ id: data.id, interactionId, isMine: true, messageId, createdAt: data.createdAt }])
       setPending((list) => list.filter((found) => found.clientId !== clientId))
+      return null
     },
     [sendOne, add, refresh],
   )

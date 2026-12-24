@@ -192,7 +192,7 @@ test('interactions: conversations a year after they end, and messages after a ye
   for (const daysAgo of [366, 200]) {
     const id = await ask(one, 'social')
     await answer(two, 'accept', id)
-    await send(two, id, 'gestures.wave')
+    await send(two, id, 'gestures.wink')
     await answer(one, 'end', id)
     await ageInteraction(id, daysAgo + 10, daysAgo)
     await db.owner(

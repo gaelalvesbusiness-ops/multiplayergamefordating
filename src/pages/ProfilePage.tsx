@@ -9,10 +9,12 @@ import { ProfileLayout } from '@/components/profile/ProfileLayout'
 import { SafetySettings } from '@/components/safety/SafetySettings'
 import { Button } from '@/components/ui/Button'
 import { SuccessNotice } from '@/components/ui/SuccessNotice'
+import { TextLink } from '@/components/ui/TextLink'
 import { useAuth } from '@/hooks/useAuth'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { isFinished, useProfile } from '@/hooks/useProfile'
 import { useTranslation } from '@/hooks/useTranslation'
+import { paths } from '@/routes/paths'
 
 export function ProfilePage() {
   const { t } = useTranslation()
@@ -95,6 +97,12 @@ function PlayerProfile({ userId }: { userId: string }) {
         <AccountCard />
         <PlayerSettings userId={userId} />
         <SafetySettings />
+        {/* Test builds only: compiled out of every other build. */}
+        {__CAMERA_CHECK__ && (
+          <TextLink to={paths.cameraCheck} className="justify-self-start text-velvet-100">
+            {t('photos.check.link')}
+          </TextLink>
+        )}
       </ProfileLayout>
     </div>
   )

@@ -14,3 +14,10 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/**
+ * Whether this build has the camera check screen: the development server and the camera test
+ * build only (src/lib/nativeBuild.ts). vite.config.ts compiles it in, so other builds leave the
+ * screen out entirely.
+ */
+declare const __CAMERA_CHECK__: boolean

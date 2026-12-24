@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { portraitCaption, portraitFrame, portraitShape } from '@/components/profile/portraitStyles'
 import { cn } from '@/lib/cn'
 
@@ -12,7 +12,7 @@ export function HiddenPlayerCard({ label, className }: HiddenPlayerCardProps) {
   return (
     <figure className={cn(portraitFrame, className)}>
       <div aria-hidden className={cn(portraitShape, 'grid place-items-center card-back')}>
-        <Heart className="size-1/4 fill-white/30 text-white/80 motion-safe:animate-heartbeat" />
+        <UserRound className="size-1/4 text-champagne/60" strokeWidth={1.5} />
       </div>
       <figcaption className={portraitCaption}>{label}</figcaption>
     </figure>

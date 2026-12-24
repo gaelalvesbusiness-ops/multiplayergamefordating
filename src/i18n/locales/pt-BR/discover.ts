@@ -49,8 +49,8 @@ export default {
     skipped: 'Você pulou {username}.',
     loadFailed: 'Não conseguimos carregar mais jogadores. {reason}',
     empty: {
-      title: 'Ninguém novo por agora',
-      text: 'Volte mais tarde para ver quem chegou.',
+      title: 'Você já viu todo mundo por agora',
+      text: 'Quem você curtiu não aparece de novo, e seus matches ficam em Matches. Quem você pulou volta depois de 30 dias, e novos jogadores aparecem aqui assim que chegam.',
     },
     filtered: 'Ou mude os filtros para ver mais jogadores.',
     refresh: 'Procurar de novo',

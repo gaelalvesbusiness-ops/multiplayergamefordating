@@ -5,10 +5,10 @@ import { cn } from '@/lib/cn'
 import { paths } from '@/routes/paths'
 import { NewMatchesBadge } from './NewMatchesBadge'
 
-/** Bottom navigation for phones: a floating bar, with the current screen lit up. */
+/** Bottom navigation for phones: a floating bar, with the current screen in ivory. */
 export function TabBar() {
   const { t } = useTranslation()
-  const { items, newMatches, matchUpdates } = useMainNavigation()
+  const { items, newMatches, matchUpdates, playUpdates } = useMainNavigation()
 
   return (
     <nav
@@ -16,7 +16,7 @@ export function TabBar() {
       // The bar floats, so the gap around it lets taps through to the page.
       className="pointer-events-none fixed inset-x-0 bottom-0 z-20 pr-[calc(0.75rem+env(safe-area-inset-right))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(0.75rem+env(safe-area-inset-left))] sm:hidden keyboard-open:hidden"
     >
-      <ul className="pointer-events-auto mx-auto flex max-w-lg gap-1 rounded-full bg-velvet-950/90 p-1.5 shadow-card ring-1 ring-white/15 backdrop-blur-xl">
+      <ul className="pointer-events-auto mx-auto flex max-w-lg gap-1 rounded-full bg-velvet-950/92 p-1.5 shadow-card ring-1 ring-champagne/15 backdrop-blur-xl">
         {items.map(({ to, label, icon: Icon }) => (
           <li key={to} className="flex-1">
             <NavLink
@@ -26,7 +26,7 @@ export function TabBar() {
                 cn(
                   'flex h-14 flex-col items-center justify-center gap-0.5 rounded-full transition duration-300',
                   isActive
-                    ? 'gloss relative passion-gradient text-white shadow-glow'
+                    ? 'bg-ivory text-wine shadow-card'
                     : 'text-velvet-200 hover:bg-white/10 hover:text-white',
                 )
               }
@@ -34,17 +34,19 @@ export function TabBar() {
               {({ isActive }) => (
                 <>
                   <span className="relative">
-                    <Icon
-                      aria-hidden
-                      className={cn(
-                        'size-5.5',
-                        isActive && 'fill-white/20 motion-safe:animate-pop',
-                      )}
-                    />
+                    <Icon aria-hidden className={cn('size-5.5', isActive && 'text-crimson')} />
                     {to === paths.matches && (
                       <NewMatchesBadge
                         count={newMatches}
                         updates={matchUpdates}
+                        className="absolute -top-1.5 left-3.5"
+                      />
+                    )}
+                    {to === paths.play && (
+                      <NewMatchesBadge
+                        count={0}
+                        updates={playUpdates}
+                        label={t('nav.playUpdates', { count: playUpdates })}
                         className="absolute -top-1.5 left-3.5"
                       />
                     )}

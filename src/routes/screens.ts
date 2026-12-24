@@ -1,9 +1,12 @@
 /*
- * Most screens are only downloaded when they're needed, in two groups. The
+ * Most screens are only downloaded when they're needed, in five groups. The
  * home screen isn't here, because it comes with the app.
  */
 const account = () => import('./accountScreens')
+const couple = () => import('./coupleScreens')
 const player = () => import('./playerScreens')
+const quiz = () => import('./quizScreens')
+const truthOrDare = () => import('./truthOrDareScreens')
 
 export const screens = {
   forgotPassword: async () => ({ Component: (await account()).ForgotPasswordPage }),
@@ -12,6 +15,9 @@ export const screens = {
   resetPassword: async () => ({ Component: (await account()).ResetPasswordPage }),
 
   area: async () => ({ Component: (await player()).AreaPage }),
+  couple: async () => ({ Component: (await couple()).CouplePage }),
+  coupleInvite: async () => ({ Component: (await couple()).CoupleInvitePage }),
+  coupleChallenges: async () => ({ Component: (await couple()).CoupleSessionPage }),
   companion: async () => ({ Component: (await player()).CompanionPage }),
   conversation: async () => ({ Component: (await player()).ConversationPage }),
   discover: async () => ({ Component: (await player()).DiscoverPage }),
@@ -24,10 +30,17 @@ export const screens = {
   matches: async () => ({ Component: (await player()).MatchesPage }),
   play: async () => ({ Component: (await player()).PlayPage }),
   profile: async () => ({ Component: (await player()).ProfilePage }),
+  quiz: async () => ({ Component: (await quiz()).QuizPage }),
+  newQuiz: async () => ({ Component: (await quiz()).NewQuizPage }),
+  quizQuestions: async () => ({ Component: (await quiz()).QuizQuestionsPage }),
+  quizSession: async () => ({ Component: (await quiz()).QuizSessionPage }),
   requireProfile: async () => ({ Component: (await player()).RequireProfile }),
   room: async () => ({ Component: (await player()).RoomPage }),
   start: async () => ({ Component: (await player()).StartPage }),
   ticTacToe: async () => ({ Component: (await player()).TicTacToePage }),
+  truthOrDare: async () => ({ Component: (await truthOrDare()).TruthOrDarePage }),
+  newTruthOrDare: async () => ({ Component: (await truthOrDare()).NewTruthOrDarePage }),
+  truthOrDareGame: async () => ({ Component: (await truthOrDare()).TruthOrDareGamePage }),
 }
 
 /**
@@ -36,5 +49,5 @@ export const screens = {
  */
 export async function downloadScreens() {
   // If this doesn't work, they'll be downloaded when they're opened instead.
-  await Promise.allSettled([account(), player()])
+  await Promise.allSettled([account(), player(), quiz(), truthOrDare(), couple()])
 }

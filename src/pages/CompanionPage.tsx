@@ -324,7 +324,9 @@ export function CompanionPage() {
 
           {!offered && (
             <Card className="grid gap-3">
-              <h2 className="font-display text-xl font-bold">{t('companion.unavailable.title')}</h2>
+              <h2 className="font-display text-xl font-semibold">
+                {t('companion.unavailable.title')}
+              </h2>
               <p className="text-ink-muted">{t('companion.unavailable.text')}</p>
               <ButtonLink
                 to={paths.discover}
@@ -525,7 +527,7 @@ function Disclosure() {
     <Card className="flex gap-4">
       <CompanionAvatar size="lg" />
       <div className="grid min-w-0 gap-1">
-        <p className="font-display text-2xl leading-tight font-extrabold">
+        <p className="font-display text-2xl leading-tight font-semibold">
           {COMPANION_NAME}{' '}
           <span className="align-middle text-sm font-bold text-crimson">
             · {t('companion.aiLabel')}
@@ -581,7 +583,7 @@ function ConsentNotice({
   return (
     <section aria-labelledby={headingId}>
       <Card className="grid gap-4">
-        <h2 id={headingId} className="font-display text-2xl leading-tight font-extrabold">
+        <h2 id={headingId} className="font-display text-2xl leading-tight font-semibold">
           {t('aiConsent.title')}
         </h2>
         {settings.consent === 'renew' && (
@@ -652,7 +654,7 @@ function SupportNotice() {
 
   return (
     <Card role="alert" className="grid gap-2 ring-2 ring-crimson/30">
-      <h2 className="flex items-center gap-2 font-display text-xl font-bold">
+      <h2 className="flex items-center gap-2 font-display text-xl font-semibold">
         <LifeBuoy aria-hidden className="size-6 text-crimson" />
         {t('companion.support.title')}
       </h2>
@@ -776,7 +778,7 @@ function History({
           {waiting && (
             <li className="grid gap-3">
               <div className="flex justify-end">
-                <div className="max-w-[85%] rounded-3xl rounded-br-md passion-gradient px-4 py-2.5 text-white opacity-85 shadow-glow sm:max-w-[75%]">
+                <div className="max-w-[85%] rounded-3xl rounded-br-md bg-crimson px-4 py-2.5 text-white opacity-85 shadow-card sm:max-w-[75%]">
                   <p className="sr-only">{t('companion.history.you')}:</p>
                   <p className="wrap-anywhere whitespace-pre-wrap">{waiting.body}</p>
                 </div>
@@ -800,7 +802,9 @@ function History({
         aria-labelledby={headingId}
         aria-busy={history.status === 'loading'}
         tabIndex={0}
-        className="h-[min(52dvh,34rem)] overflow-y-auto overscroll-contain rounded-card bg-ivory p-4 text-ink shadow-card ring-1 ring-white/70 outline-none focus-visible:ring-4 focus-visible:ring-champagne sm:p-5"
+        // As the match histories: a swipe that reaches its end moves the page, to what's below, and
+        // what's only for screen readers stays inside.
+        className="relative h-[min(52dvh,34rem)] overflow-y-auto rounded-card bg-ivory p-4 text-ink shadow-card ring-1 ring-white/70 outline-none focus-visible:ring-4 focus-visible:ring-champagne sm:p-5"
       >
         <div className="flex min-h-full flex-col justify-end">{content}</div>
       </div>
@@ -882,7 +886,7 @@ function Bubble({
           className={cn(
             'rounded-3xl px-4 py-2.5',
             mine
-              ? 'rounded-br-md passion-gradient text-white shadow-glow'
+              ? 'rounded-br-md bg-crimson text-white shadow-card'
               : 'rounded-bl-md bg-ivory-tint text-ink ring-1 ring-ivory-edge',
           )}
         >
@@ -1113,7 +1117,7 @@ function PastConversations({
 
   return (
     <Card className="grid gap-3">
-      <h2 id={headingId} className="font-display text-lg font-bold">
+      <h2 id={headingId} className="font-display text-lg font-semibold">
         {t('companion.past.heading')}
       </h2>
       {conversations.length === 0 ? (

@@ -33,3 +33,11 @@ export function tolerateTranslators(): void {
     return removeChild.call(this, child) as T
   }
 }
+
+/**
+ * Whether a browser translator is translating the page now. Chrome's and Edge's mark the page
+ * with a `translated-ltr` or `translated-rtl` class while they do.
+ */
+export function pageIsTranslated(): boolean {
+  return /\btranslated-(ltr|rtl)\b/.test(document.documentElement.className)
+}

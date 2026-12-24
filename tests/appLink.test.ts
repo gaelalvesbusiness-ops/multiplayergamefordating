@@ -18,6 +18,8 @@ test('invitations and the home page', () => {
   const token = 'x'.repeat(43)
   assert.equal(readAppLink(`${APP_LINK_START}/invite#${token}`), `/invite#${token}`)
   assert.equal(readAppLink(`${APP_LINK_START}/invite/#${token}`), `/invite#${token}`)
+  // Modo Casal's partner links.
+  assert.equal(readAppLink(`${APP_LINK_START}/couple/invite#${token}`), `/couple/invite#${token}`)
   assert.equal(readAppLink(APP_LINK_START), '/')
   assert.equal(readAppLink(`${APP_LINK_START}/`), '/')
 })
@@ -31,6 +33,8 @@ test('links may not open other pages', () => {
     '/profile',
     '/play',
     '/rooms/1',
+    '/couple',
+    '/couple/challenges',
     '/style-guide',
     '/login/extra',
     '/%6Cogin',

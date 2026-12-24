@@ -56,7 +56,7 @@ export function MatchesPage() {
     content = (
       <Card className="grid max-w-xl gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold">{t('matches.unavailable.title')}</h2>
+          <h2 className="font-display text-2xl font-semibold">{t('matches.unavailable.title')}</h2>
           <p className="mt-1 text-ink-muted">{t('matches.unavailable.text')}</p>
         </div>
         <ButtonLink to={paths.discover} className="sm:justify-self-start">
@@ -147,11 +147,11 @@ function MatchList({ matches }: { matches: Match[] }) {
   if (matches.length === 0) {
     return (
       <Card className="grid max-w-xl justify-items-start gap-4 motion-safe:animate-rise">
-        <span className="grid size-12 place-items-center rounded-full passion-gradient text-white shadow-glow">
+        <span className="grid size-12 place-items-center rounded-full bg-wine text-champagne ring-1 ring-champagne/30">
           <HeartHandshake aria-hidden className="size-6" />
         </span>
         <div>
-          <h2 className="font-display text-2xl font-bold">{t('matches.empty.title')}</h2>
+          <h2 className="font-display text-2xl font-semibold">{t('matches.empty.title')}</h2>
           <p className="mt-1 text-ink-muted">{t('matches.empty.text')}</p>
         </div>
         <ButtonLink to={paths.discover}>{t('matches.empty.action')}</ButtonLink>
@@ -180,11 +180,11 @@ function MatchList({ matches }: { matches: Match[] }) {
               </div>
               <div className="grid min-w-0 flex-1 content-start gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-xl font-bold wrap-anywhere">
+                  <h2 className="font-display text-xl font-semibold wrap-anywhere">
                     {match.player.username}
                   </h2>
                   {isNew && (
-                    <span className="rounded-full passion-gradient px-2 py-0.5 text-xs font-bold text-white shadow-glow">
+                    <span className="rounded-full bg-crimson px-2 py-0.5 text-xs font-bold text-white">
                       {t('matches.new')}
                     </span>
                   )}

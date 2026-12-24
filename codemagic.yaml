@@ -2,6 +2,12 @@
 # TestFlight, so the iPhone app can be tested without owning a Mac. Builds only start when someone
 # presses Start new build.
 #
+# Two workflows:
+# - ios-testflight: the real app, as it goes to the App Store. It never asks for the camera and
+#   leaves out the view-once photos.
+# - ios-camera-test: a separate CAMERA TEST app, for testing the private camera and the view-once
+#   photos on registered iPhones, against the test Supabase project only. Never uploaded anywhere.
+#
 # The one-time setup, in Apple's and Codemagic's websites, is in docs/native-apps.md, under
 # "Build the iOS app in the cloud". Nothing secret is written here: the App Store Connect key and
 # the settings live in Codemagic, under the integration and the environment groups named below.
@@ -48,8 +54,10 @@ workflows:
       - name: Run the tests
         script: npm test
       - name: Build the web app and copy it into the iOS project
+        # The native mode leaves out what the App Store app must never contain (Modo Casal's
+        # restricted packs, and the view-once photos): see src/lib/nativeBuild.ts.
         script: |
-          npm run build
+          npm run build:native-web
           npx cap sync ios
       - name: Set up signing
         # Named outright, so the Xcode projects inside node_modules are left alone.
@@ -79,3 +87,77 @@ workflows:
         auth: integration
         submit_to_testflight: false
         submit_to_app_store: false
+
+  # The CAMERA TEST app: a development build for the iPhones registered in the Apple developer
+  # account, to test the private camera and the view-once photos on real devices. Everything that
+  # makes it different happens on Codemagic's Mac, in its copy of the project: the repository's
+  # iOS project stays the App Store one, which never asks for the camera. See docs/native-apps.md,
+  # "The camera test apps".
+  ios-camera-test:
+    name: iOS CAMERA TEST (registered devices only)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      # The same App Store Connect API key, used here only to fetch the development profile.
+      app_store_connect: multiplayergame
+    environment:
+      groups:
+        # The TEST Supabase project's VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (the same
+        # values as in .env.native-test.local), never the real app's: that's why this workflow
+        # doesn't use the supabase group. Never a secret or service_role key: the build refuses one.
+        - supabase_camera_test
+      ios_signing:
+        # Development: it installs only on the iPhones registered in the account, and can't be
+        # sent to TestFlight or the App Store.
+        distribution_type: development
+        # A separate app, so it can never replace, or be uploaded as, the real one. Register this
+        # identifier in the Apple developer account first.
+        bundle_identifier: com.multiplayergamefordating.app.cameratest
+      xcode: latest
+      node: 26.13.0
+    scripts:
+      - name: Check the settings
+        script: |
+          missing=0
+          need() {
+            if [ -z "$2" ]; then
+              echo "$1 isn't set. Add it to the supabase_camera_test group in Codemagic."
+              missing=1
+            fi
+          }
+          need VITE_SUPABASE_URL "$VITE_SUPABASE_URL"
+          need VITE_SUPABASE_PUBLISHABLE_KEY "$VITE_SUPABASE_PUBLISHABLE_KEY"
+          exit $missing
+      - name: Install packages
+        script: npm ci
+      - name: Run the tests
+        script: npm test
+      - name: Build the camera test web app and copy it into the iOS project
+        # The native-test mode keeps the view-once photos and the camera check screen, and still
+        # leaves out Modo Casal's restricted packs: see src/lib/nativeBuild.ts.
+        script: |
+          npx tsc -b
+          npx vite build --mode native-test
+          npx cap sync ios
+      - name: Make it the CAMERA TEST app
+        script: |
+          # Its own identifier and name.
+          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = com.multiplayergamefordating.app;/PRODUCT_BUNDLE_IDENTIFIER = com.multiplayergamefordating.app.cameratest;/" ios/App/App.xcodeproj/project.pbxproj
+          plist=ios/App/App/Info.plist
+          plutil -replace CFBundleDisplayName -string "CAMERA TEST" "$plist"
+          # Why the app asks for the camera, in the question iOS shows. Without it, iOS closes an
+          # app that asks for the camera. The App Store app has none, as it never asks.
+          plutil -insert NSCameraUsageDescription -string "Para tirar fotos de visualização única dentro do app, só quando você abrir a câmera. Nada vai para a galeria." "$plist"
+          # Both of the app's build settings (Debug and Release) must have changed.
+          test "$(grep -c 'PRODUCT_BUNDLE_IDENTIFIER = com.multiplayergamefordating.app.cameratest;' ios/App/App.xcodeproj/project.pbxproj)" = 2
+      - name: Set up signing
+        script: xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Build the app
+        script: |
+          cd ios/App
+          xcode-project build-ipa --project App.xcodeproj --scheme App
+    artifacts:
+      - ios/App/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    # No publishing: the app is downloaded from the build's page and installed on a registered
+    # iPhone. Nothing is sent to App Store Connect, TestFlight or the App Store.

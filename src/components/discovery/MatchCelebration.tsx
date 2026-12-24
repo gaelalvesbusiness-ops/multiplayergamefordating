@@ -1,4 +1,3 @@
-import { Heart } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { AvatarPicture } from '@/components/profile/AvatarPicture'
@@ -10,12 +9,11 @@ import { useProfile } from '@/hooks/useProfile'
 import { useTranslation } from '@/hooks/useTranslation'
 import { findAvatar } from '@/lib/avatars'
 import { cn } from '@/lib/cn'
-import { heartsRise } from '@/lib/effects'
 import { matchPath, paths } from '@/routes/paths'
 import type { Match } from '@/services/discovery'
 
 /**
- * Celebrates a new match, on whichever screen the player is on. During a game it waits until they
+ * Announces a new match, on whichever screen the player is on. During a game it waits until they
  * leave the room, and on the matches screen the match simply appears, marked as new. It never
  * opens a room or starts anything by itself.
  */
@@ -35,7 +33,6 @@ export function MatchCelebration() {
       element.showModal()
       // Opening it focuses its first link. Start on the gentler choice instead.
       element.querySelector<HTMLElement>('[data-start-here]')?.focus()
-      heartsRise(18)
     } else if (!matchId && element.open) {
       element.close()
     }
@@ -47,7 +44,7 @@ export function MatchCelebration() {
       aria-labelledby="match-celebration-title"
       // Escape, or the Close button: either way, the match has been seen.
       onClose={dismissNewMatch}
-      className="m-auto w-[min(26rem,calc(100%-2.5rem))] overflow-visible bg-transparent p-0 text-ink backdrop:bg-velvet-950/75 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(26rem,calc(100%-2.5rem))] overflow-visible bg-transparent p-0 text-ink backdrop:bg-velvet-950/80 backdrop:backdrop-blur-sm"
     >
       {match && (
         <Celebration
@@ -75,19 +72,22 @@ function Celebration({
   return (
     <div
       data-surface="ivory"
-      className="grid gap-5 rounded-card bg-ivory p-6 text-center shadow-card ring-1 ring-white/70 motion-safe:animate-pop"
+      className="grid gap-5 rounded-card bg-ivory p-6 text-center shadow-card ring-1 ring-champagne/40 motion-safe:animate-rise"
     >
       <div className="flex items-center justify-center">
         {user && <OwnPortrait userId={user.id} />}
-        <span className="relative z-10 -mx-4 grid size-14 shrink-0 place-items-center rounded-full passion-gradient shadow-glow ring-4 ring-ivory">
-          <Heart aria-hidden className="size-7 fill-white text-white motion-safe:animate-pop" />
+        <span
+          aria-hidden
+          className="relative z-10 -mx-4 grid size-12 shrink-0 place-items-center rounded-full bg-wine font-romance text-2xl text-champagne italic shadow-card ring-4 ring-ivory"
+        >
+          &amp;
         </span>
-        <Portrait avatarId={match.player.avatarId} className="rotate-6" />
+        <Portrait avatarId={match.player.avatarId} className="rotate-3" />
       </div>
       <div>
         <h2
           id="match-celebration-title"
-          className="font-display text-3xl font-extrabold tracking-tight text-crimson"
+          className="font-display text-3xl font-semibold tracking-tight text-wine"
         >
           {t('matches.celebration.title')}
         </h2>
@@ -117,7 +117,7 @@ function OwnPortrait({ userId }: { userId: string }) {
   return (
     <Portrait
       avatarId={state.status === 'ready' ? state.profile.avatarId : null}
-      className="-rotate-6"
+      className="-rotate-3"
     />
   )
 }

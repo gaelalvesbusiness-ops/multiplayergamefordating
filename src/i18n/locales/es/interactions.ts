@@ -15,15 +15,14 @@ export default {
       accepted: 'Están charlando.',
     },
     social: {
-      name: 'Gestos amistosos',
-      description: 'Envíense un saludo, una sonrisa o un choque de puños.',
-      ask: 'Invitar a intercambiar gestos',
-      open: 'Abrir los gestos',
-      end: 'Parar los gestos',
-      endQuestion:
-        '¿Dejar de intercambiar gestos, para los dos? Pueden volver a invitarse más tarde.',
-      incoming: '{username} quiere intercambiar gestos amistosos contigo.',
-      accepted: 'Están intercambiando gestos.',
+      name: 'Coqueteo',
+      description: 'Crucen miradas, guiños y cumplidos, con ligereza y respeto.',
+      ask: 'Invitar a coquetear',
+      open: 'Abrir el coqueteo',
+      end: 'Parar el coqueteo',
+      endQuestion: '¿Dejar de coquetear, para los dos? Pueden volver a invitarse más tarde.',
+      incoming: '{username} quiere coquetear contigo.',
+      accepted: 'Están coqueteando.',
     },
     game: {
       name: 'Juego de cartas',
@@ -48,7 +47,8 @@ export default {
     },
   },
   status: {
-    waiting: 'Esperando la respuesta de {username}. La solicitud vence {time}.',
+    waiting: 'Esperando la respuesta de {username}. La solicitud vale hasta el {date} ({time}).',
+    answerBy: 'Tienes hasta el {date} para responder ({time}).',
     declinedByThem: '{username} dijo que ahora no.',
     declinedByMe: 'Dijiste que ahora no.',
     cancelledByThem: '{username} retiró la solicitud.',
@@ -73,15 +73,15 @@ export default {
   talk: {
     titles: {
       conversation: 'Conversación con {username}',
-      social: 'Gestos con {username}',
+      social: 'Coqueteo con {username}',
     },
     back: 'Volver a {username}',
     history: 'Mensajes',
     loadFailed: 'No pudimos cargar los mensajes. {reason}',
     empty: {
       conversation: 'Aún no hay mensajes. Elige uno abajo para saludar.',
-      social: 'Aún no hay gestos. Envía el primero.',
-      experience: 'Aún no hay nada aquí. Elige un mensaje o gesto abajo para empezar.',
+      social: 'Aún no hay coqueteo. ¿Qué tal un guiño?',
+      experience: 'Aún no hay nada aquí. Elige un mensaje o un coqueteo abajo para empezar.',
     },
     nothingYet: 'Aún no han intercambiado nada aquí.',
     earlier: 'Mostrar mensajes anteriores',
@@ -92,12 +92,12 @@ export default {
     notSent: 'No se envió. {reason}',
     retry: 'Intentar de nuevo',
     choose: 'Elige un mensaje',
-    chooseGesture: 'Elige un gesto',
+    chooseGesture: 'Elige un coqueteo',
     categoriesLabel: 'Tipos de mensaje',
     quickReplies: 'Respuestas rápidas',
     notTalking: {
       conversation: 'Ahora no están charlando.',
-      social: 'Ahora no están intercambiando gestos.',
+      social: 'Ahora no están coqueteando.',
     },
     safety: 'Seguridad',
     categories: {
@@ -114,13 +114,38 @@ export default {
       compliments: 'Cumplidos',
       challenges: 'Retos',
       boundaries: 'Límites',
-      gestures: 'Gestos',
+      gestures: 'Coqueteo',
+    },
+  },
+  flirt: {
+    // On each button. What the other player reads is the message, in messages.ts.
+    actions: {
+      glances: 'Mirada provocadora',
+      wink: 'Guiño',
+      kiss: 'Mandar un beso',
+      teasing_smile: 'Sonrisa especial',
+      compliment: 'Hacer un cumplido',
+      interest: 'Mostrar interés',
+      hint: 'Lanzar una indirecta',
+      dare: 'Invitar a un reto',
+      curiosity: 'Revelar una curiosidad',
+      surprise: 'Sorprender',
+    },
+    // Not a flirt: it goes to the invitations to play, on the same screen.
+    inviteToPlay: 'Invitar a jugar',
+    inviteToPlayHint: 'Lleva a las invitaciones para jugar, justo debajo.',
+    // Why flirts can't be sent just now.
+    waiting: 'Esperando a que la otra persona acepte.',
+    closed: 'Esta interacción ha terminado.',
+    unavailable: {
+      offline: 'Revisa tu conexión.',
+      too_fast: 'Espera unos segundos para enviar otro coqueteo.',
     },
   },
   notices: {
     accepted: {
       conversation: '{username} aceptó. Ya pueden charlar.',
-      social: '{username} aceptó. Ya pueden intercambiar gestos.',
+      social: '{username} aceptó. Ya pueden coquetear.',
       game: '{username} aceptó. Su sala está abierta.',
       tic_tac_toe: '{username} aceptó. Su sala de Tres en raya está abierta.',
     },
@@ -128,12 +153,12 @@ export default {
     cancelled: '{username} retiró una solicitud.',
     ended: {
       conversation: '{username} terminó la conversación.',
-      social: '{username} paró los gestos.',
+      social: '{username} paró el coqueteo.',
       game: '{username} terminó el juego.',
       tic_tac_toe: '{username} terminó el Tres en raya.',
     },
     message: '{username} te envió un mensaje.',
-    gesture: '{username} te envió un gesto.',
+    gesture: '{username} te mandó un coqueteo.',
     view: 'Ver',
     dismiss: 'Cerrar',
   },

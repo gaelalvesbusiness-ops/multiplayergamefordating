@@ -1,16 +1,19 @@
 import { useEffect } from 'react'
 import { APP_RESUMED_EVENT } from '@/lib/platform'
-
-// Live updates do most of the work. Checking regularly covers anything they miss,
-// and takes over if they can't connect.
-const CHECK_EVERY = { connected: 60_000, disconnected: 5_000 }
+import { refreshInterval, type RefreshAllowance } from '@/lib/refreshTiming'
 
 /**
  * Keeps something up to date alongside live updates: regularly, and when the
  * player comes back to the app or back online. `connected` is whether live
- * updates are working.
+ * updates are working. Live updates do most of the work: checking covers anything they miss, and
+ * takes over if they can't connect. `allowance` is "browse" for lists the database counts as
+ * browsing, which check less often without live updates: see src/lib/refreshTiming.ts.
  */
-export function useAutoRefresh(refresh: () => Promise<void>, connected: boolean) {
+export function useAutoRefresh(
+  refresh: () => Promise<void>,
+  connected: boolean,
+  allowance: RefreshAllowance = 'standard',
+) {
   useEffect(() => {
     let lastRefresh = 0
 
@@ -23,10 +26,7 @@ export function useAutoRefresh(refresh: () => Promise<void>, connected: boolean)
       void refresh()
     }
 
-    const timer = setInterval(
-      refreshIfVisible,
-      connected ? CHECK_EVERY.connected : CHECK_EVERY.disconnected,
-    )
+    const timer = setInterval(refreshIfVisible, refreshInterval(connected, allowance))
     document.addEventListener('visibilitychange', refreshIfVisible)
     window.addEventListener('online', refreshIfVisible)
     window.addEventListener(APP_RESUMED_EVENT, refreshIfVisible)
@@ -37,5 +37,5 @@ export function useAutoRefresh(refresh: () => Promise<void>, connected: boolean)
       window.removeEventListener('online', refreshIfVisible)
       window.removeEventListener(APP_RESUMED_EVENT, refreshIfVisible)
     }
-  }, [refresh, connected])
+  }, [refresh, connected, allowance])
 }

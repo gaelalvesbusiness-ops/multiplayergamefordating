@@ -43,6 +43,7 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
   } | null>(null)
   const [connected, setConnected] = useState(false)
   const latestRequest = useRef(0)
+  const shownRequest = useRef(0)
 
   const state: DiscoveryState = loaded?.userId === userId ? loaded.state : { status: 'loading' }
   const matches: MatchesState = loaded?.userId === userId ? loaded.matches : { status: 'loading' }
@@ -50,10 +51,13 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback((): Promise<void> => {
     if (!userId) return Promise.resolve()
     const request = ++latestRequest.current
+    // Shown unless a newer answer already is. An older one still on its way when a newer request
+    // starts is shown when it comes, rather than waiting for the newer one.
+    const outdated = () => request < shownRequest.current
 
     return getDiscoverySettings().then(async (settings) => {
-      // A newer request is on its way, and it will have fresher answers.
-      if (request !== latestRequest.current) return
+      if (outdated()) return
+      shownRequest.current = request
 
       if (settings.failure) {
         const { failure } = settings
@@ -66,26 +70,41 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
         return
       }
 
-      let next: MatchesState = { status: 'unavailable' }
-      if (canSeeMatches(settings.data.status)) {
-        const found = await getMatches()
-        if (request !== latestRequest.current) return
-        next = found.failure
-          ? { status: 'failed', message: found.failure.message }
-          : { status: 'ready', matches: found.data }
-      }
+      // The settings show straight away, so screens that only need them don't wait for the
+      // matches. Matches already showing stay until the new ones come.
+      const canSee = canSeeMatches(settings.data.status)
+      setLoaded((current) => {
+        const shown = current?.userId === userId ? current.matches : null
+        return {
+          userId,
+          state: { status: 'ready', settings: settings.data },
+          matches: !canSee
+            ? { status: 'unavailable' }
+            : shown && shown.status !== 'unavailable'
+              ? shown
+              : { status: 'loading' },
+        }
+      })
+      if (!canSee) return
 
-      setLoaded((current) => ({
-        userId,
-        state: { status: 'ready', settings: settings.data },
-        // Matches already showing are better than an error.
-        matches:
-          next.status === 'failed' &&
-          current?.userId === userId &&
-          current.matches.status === 'ready'
-            ? current.matches
-            : next,
-      }))
+      const found = await getMatches()
+      if (outdated()) return
+      const next: MatchesState = found.failure
+        ? { status: 'failed', message: found.failure.message }
+        : { status: 'ready', matches: found.data }
+
+      setLoaded((current) =>
+        current?.userId === userId
+          ? {
+              ...current,
+              // Matches already showing are better than an error.
+              matches:
+                next.status === 'failed' && current.matches.status === 'ready'
+                  ? current.matches
+                  : next,
+            }
+          : current,
+      )
     })
   }, [userId])
 
@@ -106,6 +125,8 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
     if (!userId) return
 
     void refresh()
+    // Live updates already working means that request went with them on: nothing to catch up on.
+    let joining = true
     const stopWatching = watchPlayer(
       userId,
       {
@@ -113,11 +134,12 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
         onConnection: (isConnected) => {
           setConnected(isConnected)
           // Catch up on anything missed while disconnected.
-          if (isConnected) refreshSoon()
+          if (isConnected && !joining) refreshSoon()
         },
       },
       'matches',
     )
+    joining = false
 
     return () => {
       stopWatching()
@@ -133,7 +155,7 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
     () => (notReady ? Promise.resolve() : refresh()),
     [notReady, refresh],
   )
-  useAutoRefresh(refreshIfReady, connected)
+  useAutoRefresh(refreshIfReady, connected, 'browse')
 
   const save = useCallback(
     async (changes: DiscoveryChanges) => {

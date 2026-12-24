@@ -48,8 +48,8 @@ export default {
     skipped: 'You skipped {username}.',
     loadFailed: 'We couldn’t load more players. {reason}',
     empty: {
-      title: 'No one new right now',
-      text: 'Come back later to see who’s joined.',
+      title: 'You’ve seen everyone for now',
+      text: 'Players you’ve liked don’t come back, and your matches are in Matches. Anyone you skip returns after 30 days, and new players show up here as they join.',
     },
     filtered: 'Or change your filters to see more players.',
     refresh: 'Look again',

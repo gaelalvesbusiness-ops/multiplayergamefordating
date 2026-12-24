@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The CAMERA TEST app only (camera-test.init.gradle adds this to the app's own manifest). The
+     production app never asks for the camera: android/app/src/main/AndroidManifest.xml has no CAMERA.
+
+     Capacitor's web view asks for this permission when the page asks for the camera
+     (getUserMedia), and Android shows its own "Allow ... to take pictures" question. Without it the
+     page is refused. No other permission is needed: the camera's picture stays in the page's
+     memory, nothing is written to storage and nothing goes to the gallery. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Phones without a camera can still install it, and choose a photo instead. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+</manifest>

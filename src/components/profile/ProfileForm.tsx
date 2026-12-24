@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { use, useEffect, useRef } from 'react'
 import { AccountCard } from '@/components/auth/AccountCard'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { TextField } from '@/components/ui/TextField'
+import { DiscoveryContext } from '@/hooks/useDiscovery'
+import { useFeatures } from '@/hooks/useFeatures'
 import { useForm } from '@/hooks/useForm'
 import { useTranslation, type Translation } from '@/hooks/useTranslation'
 import type { MessageKey } from '@/i18n/types'
@@ -34,6 +36,11 @@ const headings: Record<ProfileFormMode, { title: MessageKey; description: Messag
 export function ProfileForm({ mode, userId, profile, onSaved, onCancel }: ProfileFormProps) {
   const { t } = useTranslation()
   const editsUsername = mode !== 'avatar'
+  // Discovery and matches wait for a finished profile, and so do the features that need a player
+  // in good standing, such as Tic-tac-toe with a match. Without this, they'd only find out at their
+  // next regular check, up to a minute later, and say "Finish your profile first" until then.
+  const discovery = use(DiscoveryContext)
+  const { refresh: refreshFeatures } = useFeatures()
 
   const form = useForm({
     initialValues: {
@@ -50,6 +57,8 @@ export function ProfileForm({ mode, userId, profile, onSaved, onCancel }: Profil
       if (failure) return failure.field ? { [failure.field]: failure.message } : failure.message
 
       onSaved(saved)
+      void discovery?.refresh()
+      void refreshFeatures()
       return null
     },
   })
@@ -72,7 +81,7 @@ export function ProfileForm({ mode, userId, profile, onSaved, onCancel }: Profil
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="font-display text-2xl leading-tight font-bold outline-none"
+          className="font-display text-2xl leading-tight font-semibold outline-none"
         >
           {t(headings[mode].title)}
         </h2>

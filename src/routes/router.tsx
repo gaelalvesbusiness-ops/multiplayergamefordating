@@ -15,6 +15,27 @@ const developmentRoutes = import.meta.env.DEV
         path: paths.styleGuide,
         lazy: async () => ({ Component: (await import('@/pages/StyleGuidePage')).StyleGuidePage }),
       },
+      // The avatar style preview for the client (docs/avatars/avatar-preview.md). Its path is
+      // written here, not in paths.ts, so that not even its address is in a production build.
+      {
+        path: '/dev/avatar-preview',
+        lazy: async () => ({
+          Component: (await import('@/dev/avatarPreview/AvatarPreviewPage')).AvatarPreviewPage,
+        }),
+      },
+    ]
+  : []
+
+// The camera check, which tests the camera without sending anything: the development server and
+// the camera test build only. Every other build is compiled without it (vite.config.ts).
+const cameraCheckRoutes = __CAMERA_CHECK__
+  ? [
+      {
+        path: paths.cameraCheck,
+        lazy: async () => ({
+          Component: (await import('@/pages/CameraCheckPage')).CameraCheckPage,
+        }),
+      },
     ]
   : []
 
@@ -31,6 +52,7 @@ export const router = createBrowserRouter([
         children: [
           { path: paths.home, Component: HomePage },
           { path: paths.invite, lazy: screens.invite },
+          { path: paths.coupleInvite, lazy: screens.coupleInvite },
           { path: paths.forgotPassword, lazy: screens.forgotPassword },
           { path: paths.resetPassword, lazy: screens.resetPassword },
           {
@@ -61,11 +83,21 @@ export const router = createBrowserRouter([
                   { path: paths.companion, lazy: screens.companion },
                   { path: paths.area, lazy: screens.area },
                   { path: paths.experience, lazy: screens.experience },
+                  { path: paths.quiz, lazy: screens.quiz },
+                  { path: paths.newQuiz, lazy: screens.newQuiz },
+                  { path: paths.quizQuestions, lazy: screens.quizQuestions },
+                  { path: paths.quizSession, lazy: screens.quizSession },
+                  { path: paths.truthOrDare, lazy: screens.truthOrDare },
+                  { path: paths.newTruthOrDare, lazy: screens.newTruthOrDare },
+                  { path: paths.truthOrDareGame, lazy: screens.truthOrDareGame },
+                  { path: paths.couple, lazy: screens.couple },
+                  { path: paths.coupleChallenges, lazy: screens.coupleChallenges },
                 ],
               },
             ],
           },
           ...developmentRoutes,
+          ...cameraCheckRoutes,
           { path: '*', Component: NotFoundPage },
         ],
       },

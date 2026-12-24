@@ -12,9 +12,8 @@ export function AvatarPicture({ avatar }: { avatar?: Avatar }) {
     <img
       src={avatar.src}
       alt={t(avatar.description)}
-      // Changing avatar swaps the picture, so it pops in each time.
       key={avatar.id}
-      className={cn(portraitShape, 'block bg-velvet-900 motion-safe:animate-pop')}
+      className={cn(portraitShape, 'block bg-velvet-900')}
     />
   ) : (
     <div className={cn(portraitShape, 'grid place-items-center bg-velvet-800')}>

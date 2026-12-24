@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The CAMERA TEST app only: its name on the phone, so it can't be taken for the real app. -->
+<resources>
+    <string name="app_name">CAMERA TEST</string>
+    <string name="title_activity_main">CAMERA TEST</string>
+</resources>

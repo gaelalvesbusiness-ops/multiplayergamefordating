@@ -2,7 +2,7 @@ import { App } from '@capacitor/app'
 import { Keyboard } from '@capacitor/keyboard'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { readAppLink } from '@/lib/appLink'
-import { APP_RESUMED_EVENT } from '@/lib/platform'
+import { APP_PAUSED_EVENT, APP_RESUMED_EVENT } from '@/lib/platform'
 import { getSupabase } from '@/lib/supabase'
 import { paths } from '@/routes/paths'
 import type { router as appRouter } from '@/routes/router'
@@ -112,6 +112,11 @@ function followKeyboard() {
  * it's about to expire, check the live connection, and fetch anything missed.
  */
 function followAppState() {
+  // The private camera turns off, and an open view-once photo closes, configured or not.
+  void App.addListener('pause', () => {
+    window.dispatchEvent(new Event(APP_PAUSED_EVENT))
+  })
+
   let supabase: ReturnType<typeof getSupabase>
   try {
     supabase = getSupabase()

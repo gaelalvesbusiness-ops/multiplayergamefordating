@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { TriangleAlert } from 'lucide-react'
+import { useId, useState } from 'react'
 import { Button } from './Button'
 
 interface ConfirmButtonProps {
   /** What the button says at first. */
   label: string
   question: string
+  /** Something else that happens too, said under the question while it's asked. */
+  warning?: string | null
   confirmLabel: string
   keepLabel: string
   onConfirm: () => Promise<void>
@@ -14,10 +17,12 @@ interface ConfirmButtonProps {
 export function ConfirmButton({
   label,
   question,
+  warning,
   confirmLabel,
   keepLabel,
   onConfirm,
 }: ConfirmButtonProps) {
+  const warningId = useId()
   const [asking, setAsking] = useState(false)
   const [hasAsked, setHasAsked] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -46,8 +51,17 @@ export function ConfirmButton({
   }
 
   return (
-    <div role="group" aria-label={question}>
+    <div role="group" aria-label={question} aria-describedby={warning ? warningId : undefined}>
       <p className="font-semibold">{question}</p>
+      {warning && (
+        <p
+          id={warningId}
+          className="mt-2 flex items-start gap-2 rounded-control bg-crimson/10 px-3 py-2 text-sm font-semibold text-crimson ring-1 ring-crimson/20"
+        >
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {warning}
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap gap-3">
         <Button size="sm" loading={busy} onClick={() => void confirm()}>
           {confirmLabel}

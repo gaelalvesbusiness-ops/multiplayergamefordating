@@ -4,17 +4,23 @@ import { CardTable } from '@/components/cardGame/CardTable'
 import { ConnectionNotice } from '@/components/cardGame/ConnectionNotice'
 import { GameOver } from '@/components/cardGame/GameOver'
 import { GettingReady } from '@/components/cardGame/GettingReady'
+import { CoupleOptionCard } from '@/components/couples/CoupleOption'
 import { RoomCard } from '@/components/cardGame/RoomCard'
+import { SeductionResults } from '@/components/seductionCards/SeductionResults'
+import { SeductionTable } from '@/components/seductionCards/SeductionTable'
 import { TicTacToeRoom } from '@/components/ticTacToe/TicTacToeRoom'
 import { LoadFailure } from '@/components/LoadFailure'
 import { LoadingScreen } from '@/components/LoadingScreen'
 import { MessageScreen } from '@/components/MessageScreen'
 import { PageHeader } from '@/components/PageHeader'
+import { QuizOption } from '@/components/quiz/QuizOption'
+import { TruthOrDareOption } from '@/components/truthOrDare/TruthOrDareOption'
 import { ButtonLink } from '@/components/ui/Button'
 import { useAuth } from '@/hooks/useAuth'
 import { useCardGame } from '@/hooks/useCardGame'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useFriend } from '@/hooks/useFriend'
+import { useFriends } from '@/hooks/useFriends'
 import { useGames } from '@/hooks/useGames'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { MessageKey } from '@/i18n/types'
@@ -110,6 +116,25 @@ function OpenRoom({ room, userId }: { room: Room; userId: string }) {
     />
   )
 
+  if (game?.status === 'active' && game.deck === 'seduction') {
+    return (
+      <div className="mx-auto max-w-lg sm:max-w-4xl">
+        <ConnectionNotice isConnected={isConnected} />
+        <SeductionTable
+          key={game.id}
+          game={game}
+          userId={userId}
+          you={you}
+          friend={friend}
+          presence={presence}
+          catchUp={catchUp}
+        >
+          {roomCard}
+        </SeductionTable>
+      </div>
+    )
+  }
+
   if (game?.status === 'active') {
     return (
       <div className="mx-auto max-w-lg sm:max-w-4xl">
@@ -135,11 +160,22 @@ function OpenRoom({ room, userId }: { room: Room; userId: string }) {
   return (
     <div className="mx-auto max-w-lg">
       <ConnectionNotice isConnected={isConnected} />
-      {game?.status === 'completed' ? (
+      {game?.status === 'completed' && game.deck === 'seduction' ? (
+        <SeductionResults
+          key={game.id}
+          game={game}
+          userId={userId}
+          you={you}
+          friend={friend}
+          catchUp={catchUp}
+        />
+      ) : game?.status === 'completed' ? (
         <GameOver roomId={room.id} game={game} catchUp={catchUp} />
       ) : (
         <GettingReady
           roomId={room.id}
+          game={game}
+          userId={userId}
           you={you}
           friend={friend}
           presence={presence}
@@ -150,8 +186,25 @@ function OpenRoom({ room, userId }: { room: Room; userId: string }) {
         />
       )}
       <div className="mt-6">{roomCard}</div>
+      {/* A room from an invitation link: Entre Nós and Verdade ou Desafio, once they're on. */}
+      {room.invitationId && (
+        <div className="mt-6 grid gap-6">
+          <QuizOption roomId={room.id} />
+          <TruthOrDareOption roomId={room.id} />
+          <RoomCoupleOption roomId={room.id} />
+        </div>
+      )}
     </div>
   )
+}
+
+/** Modo Casal with the other player: a room from an invitation link makes the two friends. */
+function RoomCoupleOption({ roomId }: { roomId: string }) {
+  const { state } = useFriends()
+  const friend =
+    state.status === 'ready' ? state.friends.find((found) => found.roomId === roomId) : undefined
+  if (!friend) return null
+  return <CoupleOptionCard partnerId={friend.id} username={friend.username} />
 }
 
 function getTitle(game: CardGame | null, isYourTurn: boolean): MessageKey {

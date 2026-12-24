@@ -93,10 +93,10 @@ export function TicTacToeBoard({
               if (playable) onPlay(square)
             }}
             className={cn(
-              'grid min-h-11 place-items-center rounded-2xl shadow-card ring-1 transition duration-300 outline-none focus-visible:ring-4 focus-visible:ring-champagne',
+              'grid min-h-11 place-items-center rounded-control shadow-card ring-1 transition duration-200 outline-none focus-visible:ring-4 focus-visible:ring-champagne',
               isWinning
-                ? 'passion-gradient text-white shadow-glow-lg ring-white/60 motion-safe:animate-pop'
-                : 'bg-ivory text-ink ring-white/70',
+                ? 'passion-gradient text-white shadow-glow-lg ring-champagne/70 motion-safe:animate-pop'
+                : 'bg-ivory text-ink ring-white/40',
               playable && 'cursor-pointer hover:-translate-y-0.5 hover:bg-ivory-tint',
               !playable && !isWinning && 'cursor-default',
             )}

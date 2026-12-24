@@ -1,7 +1,7 @@
 export default {
   hero: {
     tagline: 'A card game for two',
-    title: '<words>Get to know someone,</words> <glow>one card at a time.</glow>',
+    title: 'Get to know someone, <accent>one card at a time.</accent>',
     intro:
       'Invite someone special to a private room, take turns with questions and challenges, and see where the cards take you.',
     goToPlay: 'Go to Play',
@@ -14,15 +14,10 @@ export default {
     live: 'Live, turn by turn',
   },
   fan: {
-    question: 'Question',
-    challenge: 'Challenge',
     wantsToPlay: 'Wants to play',
   },
   ribbon: {
     title: 'Some cards from the deck',
-    pauseLabel: 'Pause the cards',
-    pause: 'Pause',
-    resume: 'Resume',
     cards: {
       compliment: 'What compliment have you never forgotten?',
       toast: 'Raise a glass of whatever’s nearby and toast your partner.',

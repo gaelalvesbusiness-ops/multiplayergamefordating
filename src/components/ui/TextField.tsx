@@ -36,7 +36,7 @@ export function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}
           className={cn(
-            'h-13 w-full min-w-0 appearance-none rounded-control border-2 bg-ivory px-4 text-base text-ink transition placeholder:text-ink-muted',
+            'h-13 w-full min-w-0 appearance-none rounded-control border-[1.5px] bg-ivory px-4 text-base text-ink transition placeholder:text-ink-muted',
             'focus:bg-ivory-tint disabled:cursor-not-allowed disabled:bg-ivory-tint disabled:opacity-60',
             error ? 'border-heart' : 'border-field hover:border-crimson/70 focus:border-crimson',
             // Without this, iOS centres the value of date inputs.

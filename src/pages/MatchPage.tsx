@@ -2,7 +2,10 @@ import { ArrowLeft, Flag } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { MatchGone } from '@/components/discovery/MatchGone'
+import { CoupleOptionCard } from '@/components/couples/CoupleOption'
 import { PlayerFacts } from '@/components/discovery/PlayerFacts'
+import { QuizOption } from '@/components/quiz/QuizOption'
+import { TruthOrDareOption } from '@/components/truthOrDare/TruthOrDareOption'
 import { ExperienceOption } from '@/components/experiences/ExperienceOption'
 import { MatchGameHistory } from '@/components/games/MatchGameHistory'
 import { InteractionOptions } from '@/components/interactions/InteractionOptions'
@@ -14,9 +17,11 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ConfirmButton } from '@/components/ui/ConfirmButton'
 import { SuccessNotice } from '@/components/ui/SuccessNotice'
+import { couplesOf, useCouple } from '@/hooks/useCouple'
 import { useDiscovery } from '@/hooks/useDiscovery'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useTranslation } from '@/hooks/useTranslation'
+import { coupleEndedBy } from '@/lib/coupleEndings'
 import { formatDate } from '@/lib/dates'
 import { paths } from '@/routes/paths'
 import { removeMatch, type Match } from '@/services/discovery'
@@ -59,6 +64,12 @@ function MatchDetails({ match }: { match: Match }) {
   const [reported, setReported] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const { player } = match
+  // Modo Casal with them ends too: said before it's confirmed.
+  const couple = useCouple()
+  const endsCouple = (ending: 'match' | 'block') =>
+    coupleEndedBy(couplesOf(couple.state), player.id, ending)
+      ? t(`couples.warning.${ending}`, { username: player.username })
+      : null
 
   // Looking at it is seeing it.
   const isNew = match.isNew
@@ -99,7 +110,7 @@ function MatchDetails({ match }: { match: Match }) {
       <div className="grid min-w-0 gap-6">
         {reported && <SuccessNotice>{t('safety.report.sent')}</SuccessNotice>}
         <div>
-          <h1 className="font-display text-4xl leading-none font-extrabold tracking-tight wrap-anywhere text-white">
+          <h1 className="font-display text-4xl leading-none font-semibold tracking-tight wrap-anywhere text-white">
             {player.username}
           </h1>
           <p className="mt-3 text-velvet-200">
@@ -112,6 +123,15 @@ function MatchDetails({ match }: { match: Match }) {
 
         {/* Only for players who can enter the 18+ area. */}
         <ExperienceOption match={match} />
+
+        {/* Only once Entre Nós is switched on. */}
+        <QuizOption partnerId={player.id} username={player.username} />
+
+        {/* Only once Verdade ou Desafio is switched on. */}
+        <TruthOrDareOption partnerId={player.id} username={player.username} />
+
+        {/* Only once Modo Casal is switched on, and while both can meet players. */}
+        <CoupleOptionCard partnerId={player.id} username={player.username} />
 
         <MatchGameHistory match={match} />
 
@@ -139,6 +159,7 @@ function MatchDetails({ match }: { match: Match }) {
             <ConfirmButton
               label={t('matches.remove.label')}
               question={t('matches.remove.question')}
+              warning={endsCouple('match')}
               confirmLabel={t('matches.remove.confirm')}
               keepLabel={t('matches.remove.keep')}
               onConfirm={remove}
@@ -146,6 +167,7 @@ function MatchDetails({ match }: { match: Match }) {
             <ConfirmButton
               label={t('matches.block.label')}
               question={t('matches.block.question', { username: player.username })}
+              warning={endsCouple('block')}
               confirmLabel={t('matches.block.confirm')}
               keepLabel={t('matches.block.keep')}
               onConfirm={block}

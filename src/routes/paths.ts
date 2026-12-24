@@ -7,7 +7,7 @@ export const paths = {
   match: '/matches/:matchId',
   /** A match's predefined conversation. */
   conversation: '/matches/:matchId/conversation',
-  /** A match's friendly gestures. */
+  /** A match's flirting. */
   gestures: '/matches/:matchId/gestures',
   play: '/play',
   /** Tic-tac-toe against the computer, on the device. */
@@ -18,6 +18,26 @@ export const paths = {
   area: '/area',
   /** A themed experience in the 18+ area. */
   experience: '/area/experiences/:experienceId',
+  /** Entre Nós: the player's quizzes. */
+  quiz: '/quiz',
+  /** Starting a quiz: with whom, and about what. */
+  newQuiz: '/quiz/new',
+  /** Minha curiosidade: the questions the player writes for the quiz. */
+  quizQuestions: '/quiz/questions',
+  /** One quiz: its invitation, its questions, or its result. */
+  quizSession: '/quiz/:sessionId',
+  /** Verdade ou Desafio: the player's games. */
+  truthOrDare: '/truth-or-dare',
+  /** Starting a game: with whom, and for how long. */
+  newTruthOrDare: '/truth-or-dare/new',
+  /** One game: its invitation, the levels, the wheel, or its summary. */
+  truthOrDareGame: '/truth-or-dare/:gameId',
+  /** Modo Casal: the couple's private dashboard, or inviting a partner. */
+  couple: '/couple',
+  /** Where partner links lead. */
+  coupleInvite: '/couple/invite',
+  /** A session of couples challenges. */
+  coupleChallenges: '/couple/challenges',
   friends: '/friends',
   profile: '/profile',
   login: '/login',
@@ -30,6 +50,8 @@ export const paths = {
   room: '/rooms/:roomId',
   /** Development only. */
   styleGuide: '/style-guide',
+  /** The development server and the camera test build only (__CAMERA_CHECK__). */
+  cameraCheck: '/camera-check',
 } as const
 
 export function roomPath(roomId: string): string {
@@ -40,8 +62,46 @@ export function experiencePath(experienceId: string): string {
   return paths.experience.replace(':experienceId', experienceId)
 }
 
+export function quizPath(sessionId: string): string {
+  return paths.quizSession.replace(':sessionId', sessionId)
+}
+
+/** Starting a quiz, with `partnerId` already chosen if it's given. */
+export function newQuizPath(partnerId?: string): string {
+  return partnerId ? `${paths.newQuiz}?partner=${encodeURIComponent(partnerId)}` : paths.newQuiz
+}
+
+/** Starting a quiz with the other player in a room. */
+export function newQuizFromRoomPath(roomId: string): string {
+  return `${paths.newQuiz}?room=${encodeURIComponent(roomId)}`
+}
+
+export function truthOrDarePath(gameId: string): string {
+  return paths.truthOrDareGame.replace(':gameId', gameId)
+}
+
+/** Starting a game of Verdade ou Desafio, with `partnerId` already chosen if it's given. */
+export function newTruthOrDarePath(partnerId?: string): string {
+  return partnerId
+    ? `${paths.newTruthOrDare}?partner=${encodeURIComponent(partnerId)}`
+    : paths.newTruthOrDare
+}
+
+/** Starting a game of Verdade ou Desafio with the other player in a room. */
+export function newTruthOrDareFromRoomPath(roomId: string): string {
+  return `${paths.newTruthOrDare}?room=${encodeURIComponent(roomId)}`
+}
+
 export function matchPath(matchId: string): string {
   return paths.match.replace(':matchId', matchId)
+}
+
+/** The id of the themed experience card on a match's page. */
+export const EXPERIENCE_ANCHOR = 'experience'
+
+/** A match's page, at the card for inviting them to a themed experience. */
+export function inviteToExperiencePath(matchId: string): string {
+  return `${matchPath(matchId)}#${EXPERIENCE_ANCHOR}`
 }
 
 /** Where a match's conversation or gestures are. */

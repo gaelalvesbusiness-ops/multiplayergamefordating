@@ -1,5 +1,6 @@
 // The predefined messages and gestures: the database's list and the app's are the same, every one
-// has a text in every language, and a history reads in each player's own language.
+// has a text in every language, and a history reads in each player's own language. Flirting
+// replaced the friendly gestures, which stay known for older histories.
 import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { LANGUAGES } from '../src/i18n/languages.ts'
@@ -19,6 +20,8 @@ import {
   MESSAGE_CATEGORIES,
   MESSAGE_IDS,
   quickReplies,
+  RETIRED_GESTURES,
+  RETIRED_MESSAGE_IDS,
   THEMED_CATEGORIES,
   THEMED_MESSAGE_IDS,
   THEMED_MESSAGES,
@@ -58,13 +61,17 @@ test('the database offers exactly the app’s messages and gestures, in the same
     [...MESSAGE_IDS, ...THEMED_MESSAGE_IDS],
   )
   assert.deepEqual(ALL_MESSAGE_IDS, [...MESSAGE_IDS, ...THEMED_MESSAGE_IDS])
-  assert.equal(MESSAGE_IDS.length, 53)
+  // 45 conversation messages, the 8 friendly gestures that were, and the 10 flirts.
+  assert.equal(MESSAGE_IDS.length, 63)
   assert.equal(THEMED_MESSAGE_IDS.length, 37)
   assert.equal(idsFor('conversation').length, 45)
+  assert.equal(GESTURES.length, 10)
+  assert.equal(RETIRED_GESTURES.length, 8)
   assert.deepEqual(
     idsFor('social'),
     GESTURES.map((gesture) => `gestures.${gesture}`),
   )
+  const retired = new Set<string>(RETIRED_MESSAGE_IDS)
 
   const themed = new Set<string>(THEMED_CATEGORIES)
   for (const row of rows) {
@@ -73,9 +80,46 @@ test('the database offers exactly the app’s messages and gestures, in the same
       row.interaction_kind,
       row.category === 'gestures' ? 'social' : themed.has(row.category) ? 'themed' : 'conversation',
     )
-    // Nothing but general messages, and all of them can be sent.
+    // Nothing but general messages, and all of them can be sent but the friendly gestures.
     assert.equal(row.content_rating, 'general')
-    assert.equal(row.is_active, true)
+    assert.equal(row.is_active, !retired.has(row.id), row.id)
+  }
+})
+
+test('on a project with only Steps 1-5, like the live one, flirting applies on its own and works', async () => {
+  const live = await createDatabase({ before: '20261217120000' })
+  try {
+    await live.applyOnly('20261220120000_let_match_invitations_wait_two_days.sql')
+    await live.applyOnly('20261222120000_replace_gestures_with_flirting.sql')
+    const offered = await live.owner<{ id: string }>(
+      `select id from predefined_messages where category = 'gestures' and is_active
+       order by sort_order`,
+    )
+    assert.deepEqual(
+      offered.map((row) => row.id),
+      idsFor('social'),
+    )
+
+    await live.openDiscovery()
+    const one = await live.addMember()
+    const two = await live.addMember()
+    const match = await live.makeMatch(one, two)
+    const [asked] = await live.as<{ interaction_id: string }>(
+      one,
+      'select * from request_interaction($1, $2)',
+      [match, 'social'],
+    )
+    const id = asked?.interaction_id
+    await live.as(two, 'select * from accept_interaction($1)', [id])
+    const send = (message: string) =>
+      live.as(two, 'select * from send_interaction_message($1, $2, gen_random_uuid())', [
+        id,
+        message,
+      ])
+    await send('gestures.wink')
+    await assert.rejects(send('gestures.wave'), /invalid_message/)
+  } finally {
+    await live.close()
   }
 })
 
@@ -179,15 +223,70 @@ test('the 18+ area’s own texts are as non-explicit as its messages, in every l
   }
 })
 
-test('the messages are friendly, with nothing suggestive in any language', () => {
+test('the messages are tasteful, with nothing suggestive in any language', () => {
   const suggestive =
     /sex|nud|nude|kiss|beij|beso|bes[aá]r|sensual|er[oó]tic|hot\b|quente|caliente|gostos|bed\b|cama\b|naked|pelad|desnud/i
+  // The one exception the client asked for: a blown kiss, and only that one, by name. Its texts
+  // say only that, in each language.
+  const blownKiss: Record<string, RegExp> = {
+    'pt-BR': /^Um beijo para você\.$/,
+    en: /^Sending you a kiss\.$/,
+    es: /^Te mando un beso\.$/,
+  }
   for (const [language, locale] of Object.entries(LOCALES)) {
     for (const id of ALL_MESSAGE_IDS) {
       const text = textIn(locale, id) as string
+      if (id === 'gestures.kiss') {
+        assert.match(text, blownKiss[language] ?? /^$/, `${language} ${id}: ${text}`)
+        continue
+      }
       assert.doesNotMatch(text, suggestive, `${language} ${id}: ${text}`)
     }
+    // The buttons that send them, the same way.
+    for (const [flirt, label] of Object.entries(locale.interactions.flirt.actions)) {
+      if (flirt === 'kiss') continue
+      assert.doesNotMatch(label, suggestive, `${language} ${flirt}: ${label}`)
+    }
   }
+})
+
+test('every flirt has its button in every language, and the friendly gestures keep their texts', () => {
+  for (const [language, locale] of Object.entries(LOCALES)) {
+    assert.deepEqual(Object.keys(locale.interactions.flirt.actions), [...GESTURES], language)
+    for (const label of Object.values(locale.interactions.flirt.actions)) {
+      assert.ok(label.trim(), language)
+    }
+    // Older histories still read.
+    for (const id of RETIRED_MESSAGE_IDS) {
+      assert.equal(isMessageId(id), true, id)
+      assert.ok((textIn(locale, id) as string).trim(), `${language} ${id}`)
+    }
+  }
+  // The buttons are actions; what the other player reads is the message, which differs.
+  assert.equal(ptBR.interactions.flirt.actions.wink, 'Piscadinha')
+  assert.equal(ptBR.messages.gestures.wink, 'Uma piscadinha para você.')
+  assert.equal(ptBR.interactions.kinds.social.name, 'Flerte')
+  assert.equal(en.interactions.kinds.social.name, 'Flirt')
+  assert.equal(es.interactions.kinds.social.name, 'Coqueteo')
+})
+
+test('no theme still promises the friendly gestures', async () => {
+  const themes = await db.owner<{ id: string; labels: Record<string, { description: string }> }>(
+    'select id, labels from experience_themes order by sort_order',
+  )
+  for (const theme of themes) {
+    for (const [language, label] of Object.entries(theme.labels)) {
+      assert.doesNotMatch(
+        label.description,
+        /gestos simp|friendly gestures|gestos amables/i,
+        `${theme.id} ${language}`,
+      )
+    }
+  }
+  const relaxed = themes.find((theme) => theme.id === 'relaxed_social')
+  assert.match(relaxed?.labels['pt-BR']?.description ?? '', /flerte/)
+  assert.match(relaxed?.labels.en?.description ?? '', /flirting/)
+  assert.match(relaxed?.labels.es?.description ?? '', /coqueteo/)
 })
 
 test('quick replies are conversation messages, at most three', () => {
@@ -213,7 +312,9 @@ test('a history reads in each player’s language, and changing language changes
     'greetings.hello',
     'general.how_are_you',
     'responses.doing_well',
+    // A friendly gesture from before flirting, and a flirt.
     'gestures.wave',
+    'gestures.wink',
   ]
   const stored = [...history]
 

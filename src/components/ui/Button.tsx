@@ -3,7 +3,6 @@ import { useRef, type ComponentProps } from 'react'
 import { Link } from 'react-router'
 import { useKeepFocus } from '@/hooks/useKeepFocus'
 import { cn } from '@/lib/cn'
-import { burstFromPress } from '@/lib/effects'
 import { buttonStyles, type ButtonStyleOptions } from './buttonStyles'
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'ref'> &
@@ -35,11 +34,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       className={cn(buttonStyles({ variant, size, fullWidth }), className)}
-      onClick={(event) => {
-        // A little burst of hearts from every main button.
-        if ((variant ?? 'primary') === 'primary') burstFromPress(event)
-        onClick?.(event)
-      }}
+      onClick={onClick}
       {...props}
     >
       {loading && <LoaderCircle aria-hidden className="size-5 animate-spin" />}
@@ -58,22 +53,6 @@ export function Button({
 type ButtonLinkProps = ComponentProps<typeof Link> & ButtonStyleOptions
 
 /** A link to another screen that looks like a button. */
-export function ButtonLink({
-  variant,
-  size,
-  fullWidth,
-  className,
-  onClick,
-  ...props
-}: ButtonLinkProps) {
-  return (
-    <Link
-      className={cn(buttonStyles({ variant, size, fullWidth }), className)}
-      onClick={(event) => {
-        if ((variant ?? 'primary') === 'primary') burstFromPress(event)
-        onClick?.(event)
-      }}
-      {...props}
-    />
-  )
+export function ButtonLink({ variant, size, fullWidth, className, ...props }: ButtonLinkProps) {
+  return <Link className={cn(buttonStyles({ variant, size, fullWidth }), className)} {...props} />
 }

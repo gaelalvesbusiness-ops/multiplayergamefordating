@@ -25,13 +25,13 @@ const swatches = [
   { name: 'velvet-900', className: 'bg-velvet-900', use: 'Background' },
   { name: 'velvet-800', className: 'bg-velvet-800', use: 'Empty avatars' },
   { name: 'ivory', className: 'bg-ivory', use: 'Cards' },
-  { name: 'ink', className: 'bg-ink', use: 'Text on white' },
-  { name: 'wine', className: 'bg-wine', use: 'Gradient start' },
-  { name: 'crimson', className: 'bg-crimson', use: 'Brand red, red on white' },
-  { name: 'scarlet', className: 'bg-scarlet', use: 'Gradient end' },
-  { name: 'flame', className: 'bg-flame', use: 'Hearts, turn ring' },
-  { name: 'blush', className: 'bg-blush', use: 'Soft hearts' },
-  { name: 'champagne', className: 'bg-champagne', use: 'Gold sparkle' },
+  { name: 'ink', className: 'bg-ink', use: 'Text on ivory' },
+  { name: 'wine', className: 'bg-wine', use: 'Burgundy: gradient end' },
+  { name: 'crimson', className: 'bg-crimson', use: 'Ruby: brand red, red on ivory' },
+  { name: 'scarlet', className: 'bg-scarlet', use: 'Warm red: gradient start' },
+  { name: 'flame', className: 'bg-flame', use: 'Light ruby on the dark background' },
+  { name: 'blush', className: 'bg-blush', use: 'Dusty rose: quiet outlines' },
+  { name: 'champagne', className: 'bg-champagne', use: 'Restrained gold: hairlines, accents' },
 ]
 
 /** Live reference for the shared components. Only routed in development. */
@@ -85,7 +85,7 @@ export function StyleGuidePage() {
         <Section title="Cards">
           <div className="grid gap-3 md:grid-cols-2 md:gap-4">
             <Card>
-              <h3 className="font-display text-xl font-bold">Card</h3>
+              <h3 className="font-display text-xl font-semibold">Card</h3>
               <p className="mt-0.5 text-ink-muted">Holds content and forms.</p>
             </Card>
             <LinkCard
@@ -174,7 +174,7 @@ function AvatarPickerExample() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-4 font-display text-2xl font-bold text-white">{title}</h2>
+      <h2 className="mb-4 font-display text-2xl font-semibold text-white">{title}</h2>
       {children}
     </section>
   )

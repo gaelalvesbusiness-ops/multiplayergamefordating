@@ -2,8 +2,8 @@
 export default {
   hero: {
     tagline: 'Um jogo de cartas para dois',
-    // <words> arrive one after another; <glow> glows, on a line of its own on phones.
-    title: '<words>Conheça alguém,</words> <glow>uma carta de cada vez.</glow>',
+    // <accent> is set in gold italic, on a line of its own on phones.
+    title: 'Conheça alguém, <accent>uma carta de cada vez.</accent>',
     intro:
       'Convide alguém especial para uma sala privada, revezem perguntas e desafios e vejam aonde as cartas levam vocês.',
     goToPlay: 'Ir para Jogar',
@@ -16,15 +16,10 @@ export default {
     live: 'Ao vivo, rodada a rodada',
   },
   fan: {
-    question: 'Pergunta',
-    challenge: 'Desafio',
     wantsToPlay: 'Quer jogar',
   },
   ribbon: {
     title: 'Algumas cartas do baralho',
-    pauseLabel: 'Pausar as cartas',
-    pause: 'Pausar',
-    resume: 'Continuar',
     // Samples from the deck, shown on small cards: keep them short.
     cards: {
       compliment: 'Qual elogio você nunca esqueceu?',

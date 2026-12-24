@@ -6,6 +6,7 @@ import auth from './auth.ts'
 import cardGame from './cardGame.ts'
 import common from './common.ts'
 import companion from './companion.ts'
+import couples from './couples.ts'
 import discover from './discover.ts'
 import failures from './failures.ts'
 import games from './games.ts'
@@ -14,10 +15,15 @@ import interactions from './interactions.ts'
 import matches from './matches.ts'
 import messages from './messages.ts'
 import nav from './nav.ts'
+import photos from './photos.ts'
 import profile from './profile.ts'
+import quiz from './quiz.ts'
+import responses from './responses.ts'
 import safety from './safety.ts'
+import seductionCards from './seductionCards.ts'
 import settings from './settings.ts'
 import ticTacToe from './ticTacToe.ts'
+import truthOrDare from './truthOrDare.ts'
 import validation from './validation.ts'
 
 export default {
@@ -27,6 +33,7 @@ export default {
   cardGame,
   common,
   companion,
+  couples,
   discover,
   failures,
   games,
@@ -35,9 +42,14 @@ export default {
   matches,
   messages,
   nav,
+  photos,
   profile,
+  quiz,
+  responses,
   safety,
+  seductionCards,
   settings,
   ticTacToe,
+  truthOrDare,
   validation,
 } satisfies Messages

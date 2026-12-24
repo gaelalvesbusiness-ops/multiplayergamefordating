@@ -39,7 +39,7 @@ export default defineConfig([
         'error',
         {
           allowForKnownSafeCalls: [
-            { from: 'package', name: ['test', 'after'], package: 'node:test' },
+            { from: 'package', name: ['test', 'describe', 'after'], package: 'node:test' },
           ],
         },
       ],

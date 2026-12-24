@@ -261,7 +261,7 @@ function ExperienceView({
   const games =
     on && match && state.status !== 'failed' && (offersCards || offersTicTacToe) ? (
       <section aria-labelledby={playId} className="grid gap-3">
-        <h2 id={playId} className="font-display text-xl font-bold text-white">
+        <h2 id={playId} className="font-display text-xl font-semibold text-white">
           {t('area.experience.play')}
         </h2>
         {offersCards && (
@@ -304,7 +304,7 @@ function ExperienceView({
               <Icon aria-hidden className="size-4 shrink-0" />
               {t('area.title')}
             </p>
-            <h1 className="mt-1 font-display text-3xl leading-tight font-extrabold tracking-tight wrap-anywhere sm:text-4xl">
+            <h1 className="mt-1 font-display text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl">
               {t('area.experience.title', { theme: themeName, username })}
             </h1>
             {theme && (
@@ -358,7 +358,7 @@ function ExperienceView({
           ) : (
             <section aria-labelledby={safetyId}>
               <Card className="grid justify-items-start gap-4">
-                <h2 id={safetyId} className="font-display text-xl font-bold">
+                <h2 id={safetyId} className="font-display text-xl font-semibold">
                   {t('area.experience.safety')}
                 </h2>
                 {problem && <Alert>{problem}</Alert>}

@@ -4,7 +4,9 @@
  * else; tests/messageCatalog.test.ts checks the two match.
  *
  * Only ids are sent and stored, such as "greetings.hello". Each player reads them in their own
- * language: the texts are under `messages` in src/i18n/locales. Ids never change.
+ * language: the texts are under `messages` in src/i18n/locales. Ids never change and are never
+ * reused: a message that is no longer offered is switched off in the database, and stays here so
+ * the histories that have it still read.
  */
 
 /** Conversation messages, by category, in the order they're offered. */
@@ -44,8 +46,45 @@ export const CONVERSATION_MESSAGES = {
   endings: ['see_you_soon', 'talk_later', 'nice_day', 'good_night', 'bye', 'have_to_go'],
 } as const
 
-/** The friendly gestures of the social interaction, in the order they're offered. */
+/**
+ * The flirting gestures of the social interaction, in the order they're offered
+ * (supabase/migrations/20261222120000_replace_gestures_with_flirting.sql).
+ */
 export const GESTURES = [
+  'glances',
+  'wink',
+  'kiss',
+  'teasing_smile',
+  'compliment',
+  'interest',
+  'hint',
+  'dare',
+  'curiosity',
+  'surprise',
+] as const
+
+/**
+ * The order the flirting screen offers the flirts in: the client's list of 24 December 2026, with
+ * the one flirt it didn't name last. The database's order (GESTURES) stays as it is.
+ */
+export const FLIRT_PANEL_ORDER = [
+  'wink',
+  'kiss',
+  'glances',
+  'teasing_smile',
+  'compliment',
+  'interest',
+  'hint',
+  'surprise',
+  'dare',
+  'curiosity',
+] as const satisfies readonly Flirt[]
+
+/**
+ * The friendly gestures flirting replaced. They can't be sent any more, but histories may have
+ * them; in the database they come first.
+ */
+export const RETIRED_GESTURES = [
   'wave',
   'fist_bump',
   'thumbs_up',
@@ -57,7 +96,10 @@ export const GESTURES = [
 ] as const
 
 export type MessageCategory = keyof typeof CONVERSATION_MESSAGES
-export type Gesture = (typeof GESTURES)[number]
+/** A flirting gesture that can be sent. */
+export type Flirt = (typeof GESTURES)[number]
+/** Any gesture a history can have: the offered ones and the retired ones. */
+export type Gesture = Flirt | (typeof RETIRED_GESTURES)[number]
 
 type ConversationMessageId = {
   [Category in MessageCategory]: `${Category}.${(typeof CONVERSATION_MESSAGES)[Category][number]}`
@@ -139,7 +181,7 @@ export const THEMED_MESSAGE_IDS: ThemedMessageId[] = THEMED_CATEGORIES.flatMap((
   THEMED_MESSAGES[category].map((name) => `${category}.${name}` as ThemedMessageId),
 )
 
-/** Any category a themed experience can offer: the conversation's, the themed ones, gestures. */
+/** Any category a themed experience can offer: the conversation's, the themed ones, flirting. */
 export type ExperienceCategory = MessageCategory | ThemedCategory | 'gestures'
 
 /** Whether this app knows the category, which a newer database might add to a theme. */
@@ -166,13 +208,24 @@ export type TalkKind = 'conversation' | 'social'
 
 export const MESSAGE_CATEGORIES = Object.keys(CONVERSATION_MESSAGES) as MessageCategory[]
 
-/** Every id, in the database's order: conversation messages by category, then gestures. */
+/**
+ * Every id, in the database's order: conversation messages by category, then gestures, the
+ * retired ones first.
+ */
 export const MESSAGE_IDS: PredefinedMessageId[] = [
   ...MESSAGE_CATEGORIES.flatMap((category) =>
     CONVERSATION_MESSAGES[category].map((name) => `${category}.${name}` as ConversationMessageId),
   ),
+  ...RETIRED_GESTURES.map((gesture) => `gestures.${gesture}` as const),
   ...GESTURES.map((gesture) => `gestures.${gesture}` as const),
 ]
+
+/** The ids that can no longer be sent. */
+export const RETIRED_MESSAGE_IDS: PredefinedMessageId[] = RETIRED_GESTURES.map(
+  (gesture) => `gestures.${gesture}` as const,
+)
+
+const RETIRED = new Set<string>(RETIRED_MESSAGE_IDS)
 
 /** Every id this app knows: conversation messages, gestures and themed messages. */
 export const ALL_MESSAGE_IDS: PredefinedMessageId[] = [...MESSAGE_IDS, ...THEMED_MESSAGE_IDS]
@@ -186,7 +239,9 @@ export function isMessageId(id: unknown): id is PredefinedMessageId {
 
 /** The ids that can be sent in an interaction of this kind. */
 export function idsFor(kind: TalkKind): PredefinedMessageId[] {
-  return MESSAGE_IDS.filter((id) => id.startsWith('gestures.') === (kind === 'social'))
+  return MESSAGE_IDS.filter(
+    (id) => !RETIRED.has(id) && id.startsWith('gestures.') === (kind === 'social'),
+  )
 }
 
 /** A category's messages. */

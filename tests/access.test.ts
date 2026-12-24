@@ -11,12 +11,22 @@ const TABLES = [
   'ai_conversations',
   'ai_message_reports',
   'ai_messages',
+  'card_game_turns',
+  'couple_activities',
+  'couple_activity_packs',
+  'couple_consents',
+  'couple_members',
+  'couple_session_cards',
+  'couple_sessions',
+  'couples',
   'discovery_actions',
   'discovery_preferences',
   'experience_themes',
+  'friendships',
   'game_cards',
   'game_invitations',
   'game_rooms',
+  'game_round_responses',
   'game_sessions',
   'interaction_messages',
   'interactions',
@@ -27,8 +37,20 @@ const TABLES = [
   'predefined_messages',
   'profiles',
   'public_profiles',
+  'quiz_answers',
+  'quiz_categories',
+  'quiz_custom_questions',
+  'quiz_questions',
+  'quiz_sessions',
+  'seduction_cards',
   'tic_tac_toe_games',
   'tic_tac_toe_moves',
+  'truth_or_dare_games',
+  'truth_or_dare_prompts',
+  'truth_or_dare_segments',
+  'truth_or_dare_turns',
+  'view_once_photo_consents',
+  'view_once_photos',
 ]
 const DENIED = /permission denied/
 
@@ -70,8 +92,12 @@ test('every function players can run needs a login, and has a fixed search path'
   // 14 from Milestone 1 and Step 2, 14 for discovery, matching, blocking and reporting, 9 for
   // interactions, 4 for tic-tac-toe and what's available, 9 for players' AI conversations and
   // consent, 4 that only the AI companion's Edge Function can run, 13 for the 18+ area's
-  // themed experiences, and 1 for a match's game history.
-  assert.equal(functions.length, 68)
+  // themed experiences, 1 for a match's game history, 2 for friends, 8 for the quiz, 11 for
+  // Verdade ou Desafio, 24 for Modo Casal and its couples challenges (2 of them in Verdade ou
+  // Desafio), 7 for view-once photos, 7 for Cartas da Sedução, 5 for its view-once photos, 6
+  // for answers sent in the game, 8 for questions players write for the quiz and 1 for whether a
+  // quiz can be skipped (designated testers).
+  assert.equal(functions.length, 147)
   for (const { name, anyone, fixed } of functions) {
     assert.equal(anyone, false, name)
     assert.equal(fixed, true, name)

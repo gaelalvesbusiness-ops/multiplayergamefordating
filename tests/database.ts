@@ -285,8 +285,20 @@ export async function createDatabase({ before }: { before?: string } = {}) {
     return game
   }
 
+  /**
+   * Applies one later migration on its own, skipping those before it, as a project that has only
+   * some of them would (the live project has only Steps 1-5).
+   */
+  async function applyOnly(name: string) {
+    const index = pending.indexOf(name)
+    if (index < 0) throw new Error(`There's no pending migration called ${name}.`)
+    pending.splice(index, 1)
+    await db.exec(readFileSync(new URL(name, MIGRATIONS), 'utf8'))
+  }
+
   return {
     migrate: () => migrate(),
+    applyOnly,
     owner,
     as,
     asService,

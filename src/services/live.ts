@@ -6,11 +6,23 @@ export type FriendPresence = 'connecting' | 'unavailable' | 'away' | 'here'
 
 /**
  * What the database tells a player about: `changed` for their invitations and rooms, `matches`
- * for their matches, and `interactions` for their interactions and the messages in them.
+ * for their matches, `interactions` for their interactions and the messages in them, `friends`
+ * for their friends, `quiz` for their quizzes and every answer given in them, and
+ * `truth_or_dare` for their Verdade ou Desafio games and every spin and turn in them, and
+ * `couple` for their Modo Casal partner, invitations, confirmations and couples challenges.
  */
-export type PlayerEvent = 'changed' | 'matches' | 'interactions'
+export type PlayerEvent =
+  'changed' | 'matches' | 'interactions' | 'friends' | 'quiz' | 'truth_or_dare' | 'couple'
 
-const PLAYER_EVENTS: PlayerEvent[] = ['changed', 'matches', 'interactions']
+const PLAYER_EVENTS: PlayerEvent[] = [
+  'changed',
+  'matches',
+  'interactions',
+  'friends',
+  'quiz',
+  'truth_or_dare',
+  'couple',
+]
 
 interface PlayerListeners {
   /** Something the listener is watching has changed. */
@@ -126,6 +138,31 @@ export function enterRoom(
     } else {
       onFriend('unavailable')
     }
+  })
+}
+
+/**
+ * Shows the partner that this player is in Modo Casal now, and listens for whether they are too,
+ * on the couple's private channel, which only its two partners can join, and only while they're
+ * linked. Nothing else is sent on it. Returns a function that leaves.
+ */
+export function enterCouple(
+  coupleId: string,
+  userId: string,
+  onPartner: (presence: FriendPresence) => void,
+) {
+  const channel = getSupabase().channel(`couple:${coupleId}`, {
+    config: { private: true, presence: { key: userId } },
+  })
+
+  channel.on('presence', { event: 'sync' }, () => {
+    const partnerIsHere = Object.keys(channel.presenceState()).some((id) => id !== userId)
+    onPartner(partnerIsHere ? 'here' : 'away')
+  })
+
+  return join(channel, (connected) => {
+    if (connected) void channel.track({})
+    else onPartner('unavailable')
   })
 }
 

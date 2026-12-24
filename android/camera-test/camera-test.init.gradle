@@ -1,0 +1,64 @@
+// The Android CAMERA TEST app: the app with the private camera allowed, for testing the camera and
+// the view-once photos on phones, against the test Supabase project only. See docs/native-apps.md.
+//
+// It changes nothing in the production build. The production app (android/app as it is) never asks
+// for the camera and leaves the photos out; only a build run with this file is different:
+//   npm run build:camera-test-web
+//   cd android
+//   gradlew.bat -I camera-test/camera-test.init.gradle assembleDebug      (Windows)
+//   ./gradlew -I camera-test/camera-test.init.gradle assembleDebug        (macOS, Linux)
+// The app it makes, android/camera-test/build/gradle/app/outputs/apk/debug/app-debug.apk:
+//   - is a separate app, com.multiplayergamefordating.app.cameratest, named CAMERA TEST, so it can
+//     never replace, or be uploaded as, the real one;
+//   - asks for the camera (camera-test/AndroidManifest.xml is added to the app's own manifest);
+//   - holds the web app from `npm run build:camera-test-web` (vite --mode native-test: the photos
+//     and the camera check screen, and the test project from .env.native-test.local);
+//   - is a debug build, signed with this computer's debug key. Release builds and app bundles are
+//     refused, so it can't reach a store.
+// Gradle builds it into android/camera-test/build, so the APKs in android/app/build stay as they are.
+// With -PcameraTestBuild=<number>, the version is "1.0-test.<number>-cameratest" and the version code
+// <number>, to match a TEST kit (test.3 onwards); without it, "1.0-cameratest" as before.
+
+def cameraTest = initscript.sourceFile.parentFile
+def out = new File(cameraTest, 'build')
+def assets = new File(out, 'assets')
+def numberGiven = gradle.startParameter.projectProperties['cameraTestBuild']
+def buildNumber = numberGiven ? (numberGiven as Integer) : null
+
+def asked = gradle.startParameter.taskNames.collect { it.toLowerCase() }
+def refused = asked.findAll { it.contains('release') || it.contains('bundle') || it.contains('publish') }
+if (refused) {
+    throw new GradleException("The camera test app is a debug build only, never for a store. Refused: ${refused.join(', ')}")
+}
+if (!new File(assets, 'public/index.html').exists()) {
+    throw new GradleException("No camera test web build in ${assets}/public: run npm run build:camera-test-web first")
+}
+
+gradle.beforeProject { p ->
+    if (p.path != ':app') return
+    // Capacitor's own files, which `npx cap sync android` writes next to the production web build.
+    // The camera test app takes them as they are, and its own web build in place of the production one.
+    def main = new File(p.projectDir, 'src/main/assets')
+    ['capacitor.config.json', 'capacitor.plugins.json'].each { name ->
+        def from = new File(main, name)
+        if (!from.exists()) throw new GradleException("No ${from}: run npx cap sync android first")
+        java.nio.file.Files.copy(from.toPath(), new File(assets, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+
+    p.layout.buildDirectory.set(new File(out, 'gradle/app'))
+    p.pluginManager.withPlugin('com.android.application') {
+        def android = p.extensions.getByName('android')
+        android.defaultConfig.applicationIdSuffix = '.cameratest'
+        android.defaultConfig.versionNameSuffix = buildNumber ? "-test.${buildNumber}-cameratest" : '-cameratest'
+        android.sourceSets.getByName('main').assets.setSrcDirs([assets])
+        android.sourceSets.getByName('debug').manifest.srcFile(new File(cameraTest, 'AndroidManifest.xml'))
+        android.sourceSets.getByName('debug').res.srcDirs(new File(cameraTest, 'res'))
+        def components = p.extensions.getByName('androidComponents')
+        components.beforeVariants(components.selector().withBuildType('release')) { it.enable = false }
+        if (buildNumber) {
+            components.onVariants(components.selector().all()) { variant ->
+                variant.outputs.each { it.versionCode.set(buildNumber) }
+            }
+        }
+    }
+}

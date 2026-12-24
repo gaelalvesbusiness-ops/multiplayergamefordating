@@ -8,10 +8,11 @@ import {
   messagesIn,
   quickReplies,
   type ExperienceCategory,
+  type Flirt,
   type MessageCategory,
   type PredefinedMessageId,
 } from '@/lib/messageCatalog'
-import { gestureIcons, messageIcons } from './interactionIcons'
+import { gestureIcons } from './interactionIcons'
 
 const choice =
   'min-h-11 rounded-control px-3.5 py-2 text-left font-semibold ring-1 transition outline-none focus-visible:ring-4 focus-visible:ring-champagne'
@@ -64,7 +65,7 @@ export function MessagePicker({
             <li key={messageId}>
               <button
                 type="button"
-                className={cn(choice, 'passion-gradient text-white shadow-glow ring-transparent')}
+                className={cn(choice, 'bg-wine text-white ring-transparent hover:bg-crimson')}
                 onClick={() => onSend(messageId)}
               >
                 {t(`messages.${messageId}`)}
@@ -139,8 +140,52 @@ export function MessagePicker({
   )
 }
 
-/** The friendly gestures, each with its picture. */
-export function GesturePicker({ onSend }: { onSend: (messageId: PredefinedMessageId) => void }) {
+/** The flirting gestures, each with its picture: a match's, or offered in an experience. */
+function FlirtChoices({ onSend }: { onSend: (messageId: PredefinedMessageId) => void }) {
+  const { t } = useTranslation()
+  // The last one sent, and how many times, so its picture is marked again each time.
+  const [sent, setSent] = useState<{ flirt: Flirt; times: number } | null>(null)
+
+  return (
+    // Where there's room, the picture sits beside its words; where there isn't, such as on a phone
+    // or beside the history, above them.
+    <ul className="grid grid-cols-2 gap-2">
+      {GESTURES.map((flirt) => {
+        const Icon = gestureIcons[flirt]
+        const marked = sent?.flirt === flirt
+        return (
+          <li key={flirt} className="@container">
+            <button
+              type="button"
+              className="flex h-full min-h-11 w-full flex-col items-center gap-2 rounded-control bg-ivory-tint px-2.5 py-3 text-center text-sm leading-snug font-semibold text-ink ring-1 ring-ivory-edge transition outline-none hover:bg-white hover:ring-blush focus-visible:ring-4 focus-visible:ring-champagne @[13rem]:flex-row @[13rem]:gap-3 @[13rem]:px-3.5 @[13rem]:py-2.5 @[13rem]:text-left"
+              onClick={() => {
+                setSent((last) => ({
+                  flirt,
+                  times: last?.flirt === flirt ? last.times + 1 : 1,
+                }))
+                onSend(`gestures.${flirt}`)
+              }}
+            >
+              <span
+                key={marked ? sent.times : 0}
+                className={cn(
+                  'grid size-10 shrink-0 place-items-center rounded-full bg-wine text-champagne ring-1 ring-champagne/30',
+                  marked && 'motion-safe:animate-flirt-in',
+                )}
+              >
+                <Icon aria-hidden className="size-5" />
+              </span>
+              {t(`interactions.flirt.actions.${flirt}`)}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** A match's flirting. */
+export function FlirtPicker({ onSend }: { onSend: (messageId: PredefinedMessageId) => void }) {
   const { t } = useTranslation()
   const id = useId()
 
@@ -149,35 +194,14 @@ export function GesturePicker({ onSend }: { onSend: (messageId: PredefinedMessag
       <h3 id={id} className="text-sm font-bold tracking-wide text-ink-muted uppercase">
         {t('interactions.talk.chooseGesture')}
       </h3>
-      <ul className="grid grid-cols-2 gap-2 min-[25rem]:grid-cols-4">
-        {GESTURES.map((gesture) => {
-          const Icon = gestureIcons[gesture]
-          return (
-            <li key={gesture}>
-              <button
-                type="button"
-                className={cn(
-                  choice,
-                  'grid w-full justify-items-center gap-1.5 bg-ivory-tint py-3 text-center text-sm text-ink ring-ivory-edge hover:bg-white hover:ring-blush',
-                )}
-                onClick={() => onSend(`gestures.${gesture}`)}
-              >
-                <span className="grid size-10 place-items-center rounded-full passion-gradient text-white shadow-glow">
-                  <Icon aria-hidden className="size-5" />
-                </span>
-                {t(`messages.gestures.${gesture}`)}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+      <FlirtChoices onSend={onSend} />
     </section>
   )
 }
 
 /**
- * An experience's messages: only from the categories its theme offers, in its order. Gestures,
- * if it offers them, have their pictures.
+ * An experience's messages: only from the categories its theme offers, in its order. Flirting,
+ * if it offers it, is offered as in a match.
  */
 export function ExperiencePicker({
   categories,
@@ -258,36 +282,26 @@ export function ExperiencePicker({
         aria-labelledby={`${id}-tab-${category}`}
         className="outline-none"
       >
-        <ul
-          className={cn(
-            'grid gap-2',
-            category === 'gestures' ? 'grid-cols-2 min-[25rem]:grid-cols-4' : 'sm:grid-cols-2',
-          )}
-        >
-          {experienceMessagesIn(category).map((messageId) => {
-            const Icon = messageIcons[messageId]
-            return (
+        {category === 'gestures' ? (
+          <FlirtChoices onSend={onSend} />
+        ) : (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {experienceMessagesIn(category).map((messageId) => (
               <li key={messageId}>
                 <button
                   type="button"
                   className={cn(
                     choice,
                     'w-full bg-ivory-tint text-ink ring-ivory-edge hover:bg-white hover:ring-blush',
-                    Icon && 'grid justify-items-center gap-1.5 py-3 text-center text-sm',
                   )}
                   onClick={() => onSend(messageId)}
                 >
-                  {Icon && (
-                    <span className="grid size-10 place-items-center rounded-full passion-gradient text-white shadow-glow">
-                      <Icon aria-hidden className="size-5" />
-                    </span>
-                  )}
                   {t(`messages.${messageId}`)}
                 </button>
               </li>
-            )
-          })}
-        </ul>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   )

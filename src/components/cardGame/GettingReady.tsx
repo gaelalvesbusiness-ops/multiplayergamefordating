@@ -1,5 +1,5 @@
-import { Check, Clock, Heart } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { Check, Clock, Link2 } from 'lucide-react'
+import { useState } from 'react'
 import { HiddenPlayerCard } from '@/components/games/HiddenPlayerCard'
 import { Seat } from '@/components/games/Seat'
 import { PageHeader } from '@/components/PageHeader'
@@ -8,12 +8,25 @@ import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { DeckChoice, LevelChoice } from '@/components/seductionCards/DeckChoice'
+import { SeductionHowToPlay } from '@/components/seductionCards/SeductionHowToPlay'
+import { partnerOf } from '@/components/seductionCards/players'
+import { CardPhotoConsent } from '@/components/viewOncePhotos'
+import { SHOWS_WEB_ONLY_CARDS } from '@/content/seductionCards'
+import { useArea } from '@/hooks/useArea'
+import { useFeatures } from '@/hooks/useFeatures'
 import { useGameAction } from '@/hooks/useGameAction'
 import { useTranslation } from '@/hooks/useTranslation'
 import type { MessageKey } from '@/i18n/types'
 import { cn } from '@/lib/cn'
-import { burstFrom } from '@/lib/effects'
-import { setReady } from '@/services/cardGame'
+import {
+  databaseHasSeductionCards,
+  setCardGameReady,
+  setReady,
+  type CardGame,
+  type CardLevel,
+  type Deck,
+} from '@/services/cardGame'
 import type { Failure } from '@/services/failures'
 import type { FriendPresence } from '@/services/live'
 import type { Profile } from '@/services/profiles'
@@ -21,6 +34,9 @@ import { HowToPlay } from './HowToPlay'
 
 interface GettingReadyProps {
   roomId: string
+  /** The room's latest game, if any: a waiting one says which deck, and this player's level. */
+  game: CardGame | null
+  userId: string
   you: Profile
   friend: Profile | null
   presence: FriendPresence
@@ -48,6 +64,8 @@ const friendStatus: Record<FriendPresence, MessageKey> = {
 /** Where players meet before a game. It starts once they're both ready. */
 export function GettingReady({
   roomId,
+  game,
+  userId,
   you,
   friend,
   presence,
@@ -58,20 +76,42 @@ export function GettingReady({
 }: GettingReadyProps) {
   const { t } = useTranslation()
   const { busy, problem, run } = useGameAction(catchUp)
+  const { features } = useFeatures()
+  // Cartas da Sedução, once it's switched on: otherwise this is the classic game, as it always was.
+  const offersSeduction = features?.seductionCards === true && databaseHasSeductionCards()
+  const waiting = game?.status === 'waiting' ? game : null
+  const [pickedDeck, setPickedDeck] = useState<Deck | null>(null)
+  const [pickedLevel, setPickedLevel] = useState<CardLevel | null>(null)
+  // Before the room's first game, the 18+ area says whether Provocante can be chosen.
+  const area = useArea(offersSeduction && features?.adultArea === true && !game)
+  const areaOpen = area.state.status === 'ready' && area.state.info.status === 'ready'
+  const maxLevel: CardLevel = game ? game.maxLevel : areaOpen ? 3 : 2
 
-  // Once both players are in the room, the heart between them beats and throws off a few hearts.
+  const deck: Deck = !offersSeduction
+    ? 'classic'
+    : youAreReady && waiting
+      ? waiting.deck
+      : (pickedDeck ?? waiting?.deck ?? 'classic')
+  const level: CardLevel = Math.min(
+    (youAreReady ? waiting?.myLevel : null) ?? pickedLevel ?? waiting?.myLevel ?? 1,
+    maxLevel,
+  ) as CardLevel
+  const partnerChoseOther = friendIsReady && waiting !== null && waiting.deck !== deck
+
+  function toggleReady() {
+    if (!offersSeduction) return run(setReady(roomId, !youAreReady))
+    return run(
+      setCardGameReady(roomId, {
+        deck,
+        ready: !youAreReady,
+        level: deck === 'seduction' ? level : null,
+        webContent: SHOWS_WEB_ONLY_CARDS,
+      }),
+    )
+  }
+
+  // Once both players are in the room, the link between their cards turns gold.
   const together = friend !== null && presence === 'here'
-  const heart = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    if (together)
-      burstFrom(heart.current, {
-        count: 12,
-        distance: 110,
-        sizes: [14, 24],
-        startRadius: 24,
-        delay: 300,
-      })
-  }, [together])
 
   const description = friendIsReady
     ? 'cardGame.gettingReady.partnerWantsToPlay'
@@ -87,22 +127,14 @@ export function GettingReady({
 
       <div className="relative mt-6 grid grid-cols-2 gap-4 sm:gap-6">
         <Seat isHere status={t('cardGame.players.you')}>
-          <PlayerCard
-            username={you.username}
-            avatarId={you.avatarId}
-            className={cn('transition duration-700', together && 'motion-safe:rotate-2')}
-          />
+          <PlayerCard username={you.username} avatarId={you.avatarId} />
         </Seat>
         <Seat
           isHere={presence === 'here' ? true : presence === 'away' ? false : undefined}
           status={t(friendStatus[presence])}
         >
           {friend ? (
-            <PlayerCard
-              username={friend.username}
-              avatarId={friend.avatarId}
-              className={cn('transition duration-700', together && 'motion-safe:-rotate-2')}
-            />
+            <PlayerCard username={friend.username} avatarId={friend.avatarId} />
           ) : (
             <HiddenPlayerCard label={t('cardGame.players.partner')} />
           )}
@@ -110,21 +142,13 @@ export function GettingReady({
 
         {/* Between the two cards, level with their middle (the status line below them is 2.25rem). */}
         <span
-          ref={heart}
           aria-hidden
           className={cn(
-            'absolute top-[calc(50%-1.125rem)] left-1/2 z-10 grid size-12 -translate-1/2 place-items-center rounded-full ring-4 ring-velvet-900 transition duration-500 sm:size-16',
-            together ? 'gloss passion-gradient shadow-glow-lg' : 'bg-velvet-800',
+            'absolute top-[calc(50%-1.125rem)] left-1/2 z-10 grid size-11 -translate-1/2 place-items-center rounded-full ring-4 ring-velvet-900 transition-colors duration-500 sm:size-14',
+            together ? 'bg-champagne text-velvet-950 shadow-card' : 'bg-velvet-800 text-velvet-200',
           )}
         >
-          <Heart
-            className={cn(
-              'size-6 sm:size-8',
-              together
-                ? 'fill-white text-white motion-safe:animate-heartbeat'
-                : 'text-velvet-200 motion-safe:animate-pulse',
-            )}
-          />
+          <Link2 className="size-5 sm:size-6" />
         </span>
       </div>
 
@@ -136,13 +160,30 @@ export function GettingReady({
             isReady={friendIsReady}
           />
         </ul>
+        {offersSeduction && (
+          <DeckChoice
+            deck={deck}
+            disabled={youAreReady || busy}
+            partnerChoseOther={partnerChoseOther && waiting ? waiting.deck : null}
+            onChange={setPickedDeck}
+          />
+        )}
+        {offersSeduction && deck === 'seduction' && (
+          <LevelChoice
+            level={level}
+            maxLevel={maxLevel}
+            disabled={youAreReady || busy}
+            partnerChose={waiting?.deck === 'seduction' && waiting.partnerChoseLevel}
+            onChange={setPickedLevel}
+          />
+        )}
         {problem && <Alert>{problem}</Alert>}
         <Button
           fullWidth
           variant={youAreReady ? 'secondary' : 'primary'}
           loading={busy}
           autoFocus={takeFocus}
-          onClick={() => void run(setReady(roomId, !youAreReady))}
+          onClick={() => void toggleReady()}
         >
           {t(
             youAreReady
@@ -150,8 +191,18 @@ export function GettingReady({
               : 'cardGame.gettingReady.button.ready',
           )}
         </Button>
-        <HowToPlay />
+        {deck === 'seduction' ? <SeductionHowToPlay /> : <HowToPlay />}
       </Card>
+
+      {waiting?.deck === 'seduction' && (
+        <div className="mt-6">
+          <CardPhotoConsent
+            game={waiting}
+            partner={partnerOf(waiting, userId, friend, t('cardGame.players.partner'))}
+            onChange={() => catchUp(null)}
+          />
+        </div>
+      )}
     </>
   )
 }

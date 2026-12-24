@@ -34,7 +34,7 @@ export function InteractionNotice() {
       {notice && target && Icon && !isThere && (
         <Card className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <p className="flex items-center gap-3 font-semibold">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full passion-gradient text-white shadow-glow">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-wine text-champagne ring-1 ring-champagne/30">
               <Icon aria-hidden className="size-4.5" />
             </span>
             {noticeText(t, notice)}

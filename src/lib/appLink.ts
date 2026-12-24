@@ -14,6 +14,7 @@ const LINKABLE_PAGES: readonly string[] = [
   paths.login,
   paths.resetPassword,
   paths.invite,
+  paths.coupleInvite,
 ]
 
 /**

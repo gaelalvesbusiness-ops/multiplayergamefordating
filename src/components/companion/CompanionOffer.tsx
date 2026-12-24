@@ -40,7 +40,7 @@ export function CompanionOffer() {
           <p className="text-sm font-semibold text-wine">
             {COMPANION_NAME} · {t('companion.aiLabel')}
           </p>
-          <h3 id="companion-offer" className="font-display text-lg leading-tight font-bold">
+          <h3 id="companion-offer" className="font-display text-lg leading-tight font-semibold">
             {t('companion.offer.title')}
           </h3>
         </div>

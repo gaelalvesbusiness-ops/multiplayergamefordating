@@ -98,7 +98,7 @@ export default {
     title: 'Temas',
     activities: {
       conversation: 'Conversación',
-      gestures: 'Gestos',
+      gestures: 'Coqueteo',
       cards: 'Juego de cartas',
       tic_tac_toe: 'Tres en raya',
     },
@@ -106,12 +106,45 @@ export default {
   },
   experiences: {
     title: 'Tus experiencias',
-    none: 'Aún no hay experiencias. Para invitar a un match, abre su página desde tus matches.',
+    none: 'Aún no hay experiencias. Cuando un match te invite, o invites a alguien, aparecerá aquí.',
     with: '{theme} con {username}',
     open: 'Abrir',
     unknownPlayer: 'Un match',
     unknownTheme: 'Experiencia',
     loadFailed: 'No pudimos cargar tus experiencias. {reason}',
+  },
+  howItWorks: {
+    title: 'Cómo funciona',
+    steps: {
+      choose: {
+        title: 'Elige tus temas',
+        text: 'En “Tus preferencias”, marca “Acepto invitaciones a experiencias”, elige los temas que te gustarían y guarda. Solo tú ves tu elección.',
+      },
+      invite: {
+        title: 'Invita a un match',
+        text: 'Los matches que también están en el área, y eligieron uno de tus temas, aparecen en “Matches que puedes invitar”.',
+      },
+      agree: {
+        title: 'Empiecen juntos',
+        text: 'Cuando los dos acepten, se abre un espacio privado para los dos. Las invitaciones que recibas aparecen en “Tus experiencias”.',
+      },
+    },
+  },
+  invites: {
+    title: 'Matches que puedes invitar',
+    description: 'Cada uno con los temas que los dos eligieron.',
+    themes: 'Temas que los dos eligieron',
+    invite: 'Invitar',
+    checking: 'Revisando tus matches…',
+    checkAgain: 'Revisar de nuevo',
+    noMatches:
+      'Aún no tienes matches. Cuando hagas match con alguien, podrás invitarle desde aquí.',
+    notOpen:
+      'Primero guarda tus preferencias: marca “Acepto invitaciones a experiencias” y elige al menos un tema. Después, los matches que puedes invitar aparecen aquí.',
+    none: 'Ninguno de tus matches puede recibir una invitación ahora. Un match aparece aquí cuando también está en el área +18, acepta invitaciones y eligió uno de tus temas.',
+    more: 'Aquí solo se revisan tus {count} matches más recientes. Para invitar a otra persona, abre su página desde tus matches.',
+    loadFailed: 'No pudimos cargar tus matches. {reason}',
+    checkFailed: 'No pudimos revisar todos los matches. {reason}',
   },
   leave: {
     label: 'Salir del área +18',

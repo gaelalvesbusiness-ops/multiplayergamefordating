@@ -70,7 +70,7 @@ function Invitations({ invitations, rooms, updatedAt, refresh }: InvitationsProp
 
         <div className="grid gap-8">
           <section aria-labelledby="pending-heading">
-            <h2 id="pending-heading" className="font-display text-2xl font-bold text-white">
+            <h2 id="pending-heading" className="font-display text-2xl font-semibold text-white">
               {t('games.invitations.pendingHeading')}
             </h2>
             {pending.length === 0 && (
@@ -91,7 +91,7 @@ function Invitations({ invitations, rooms, updatedAt, refresh }: InvitationsProp
 
           {past.length > 0 && (
             <section aria-labelledby="past-heading">
-              <h2 id="past-heading" className="font-display text-2xl font-bold text-white">
+              <h2 id="past-heading" className="font-display text-2xl font-semibold text-white">
                 {t('games.invitations.pastHeading')}
               </h2>
               <ul className="mt-4 grid gap-3">

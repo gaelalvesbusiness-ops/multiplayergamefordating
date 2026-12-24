@@ -17,7 +17,9 @@ export function AccountCard() {
 
   return (
     <Card>
-      <h2 className="font-display text-xl leading-tight font-bold">{t('profile.account.title')}</h2>
+      <h2 className="font-display text-xl leading-tight font-semibold">
+        {t('profile.account.title')}
+      </h2>
       <p className="mt-1 text-ink-muted">{t('profile.account.description')}</p>
       <dl className="mt-4 grid gap-4 lg:grid-cols-2">
         <div className="min-w-0">

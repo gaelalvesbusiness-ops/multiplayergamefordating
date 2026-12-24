@@ -457,13 +457,20 @@ test('asking for the same theme at once is a yes from each; another theme waits 
 test('messages come only from the theme’s categories, never typed text, and stop the moment either leaves', async () => {
   const { one, two, match, id } = await started('elegant_lounge')
   await send(one, id, 'atmosphere.cheers')
-  await send(two, id, 'gestures.wave')
+  await send(two, id, 'gestures.wink')
   const client = randomUUID()
   const [first] = await send(one, id, 'compliments.great_company', client)
   const [repeat] = await send(one, id, 'compliments.great_company', client)
   assert.equal(repeat?.id, first?.id)
 
-  for (const message of ['challenges.rematch', 'Hello there', 'atmosphere.unknown', '']) {
+  // Nor a friendly gesture that flirting replaced, though the theme offers gestures.
+  for (const message of [
+    'challenges.rematch',
+    'Hello there',
+    'atmosphere.unknown',
+    '',
+    'gestures.wave',
+  ]) {
     await assert.rejects(send(one, id, message), /invalid_message/, message)
   }
   // The conversation's own function doesn't carry experiences, and conversations don't carry
@@ -500,17 +507,17 @@ test('messages come only from the theme’s categories, never typed text, and st
     all.map(({ message_id, is_mine }) => [message_id, is_mine]),
     [
       ['atmosphere.cheers', false],
-      ['gestures.wave', true],
+      ['gestures.wink', true],
       ['compliments.great_company', false],
     ],
   )
   assert.deepEqual(
     (await read(two, ', $2', [all[2]?.id])).map(({ message_id }) => message_id),
-    ['atmosphere.cheers', 'gestures.wave'],
+    ['atmosphere.cheers', 'gestures.wink'],
   )
   assert.deepEqual(
     (await read(two, ', null, $2', [all[0]?.id])).map(({ message_id }) => message_id),
-    ['gestures.wave', 'compliments.great_company'],
+    ['gestures.wink', 'compliments.great_company'],
   )
   await assert.rejects(read(two, ', null, null, 0'), /invalid_request/)
   await assert.rejects(read(two, ', $2, $2', [all[0]?.id]), /invalid_request/)
@@ -938,7 +945,28 @@ test('older app builds see an experience as a kind they skip, and one more featu
     (await db.as<{ feature: string }>(one, 'select feature from get_feature_availability()')).map(
       ({ feature }) => feature,
     ),
-    ['tic_tac_toe', 'ai_companion', 'adult_area'],
+    // And Entre Nós's, from add_quiz.sql, Verdade ou Desafio's, from add_truth_or_dare.sql, Modo
+    // Casal's two, from add_couples_mode.sql, view-once photos', from add_view_once_photos.sql,
+    // the private camera's, from harden_view_once_photos.sql, Cartas da Sedução's, from
+    // add_seduction_cards.sql, its photos' and camera's, from add_photos_to_card_game.sql, and
+    // answers in the game, from add_game_responses.sql, and questions players write for the quiz,
+    // from add_personalized_quiz_questions.sql, which older builds skip too.
+    [
+      'tic_tac_toe',
+      'ai_companion',
+      'adult_area',
+      'quiz',
+      'truth_or_dare',
+      'couples_mode',
+      'couple_activities',
+      'view_once_photos',
+      'private_camera',
+      'seduction_cards',
+      'seduction_card_photos',
+      'seduction_card_camera',
+      'game_responses',
+      'personalized_quiz_questions',
+    ],
   )
 })
 

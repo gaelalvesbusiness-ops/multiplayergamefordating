@@ -6,6 +6,8 @@ import { themeStyle } from '@/components/experiences/themeStyles'
 import { LoadFailure } from '@/components/LoadFailure'
 import { LoadingScreen } from '@/components/LoadingScreen'
 import { PageHeader } from '@/components/PageHeader'
+import { AvatarPicture } from '@/components/profile/AvatarPicture'
+import { portraitFrame } from '@/components/profile/portraitStyles'
 import { Alert } from '@/components/ui/Alert'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -19,10 +21,12 @@ import { useExperiences } from '@/hooks/useExperiences'
 import { useInteractions } from '@/hooks/useInteractions'
 import { useNow } from '@/hooks/useNow'
 import { useTranslation } from '@/hooks/useTranslation'
+import { findAvatar } from '@/lib/avatars'
 import { cn } from '@/lib/cn'
 import { formatDate, formatTimeUntil } from '@/lib/dates'
-import { experiencePath, paths } from '@/routes/paths'
+import { experiencePath, inviteToExperiencePath, paths } from '@/routes/paths'
 import {
+  getOptions,
   giveAreaAgreement,
   GUIDELINES_VERSION,
   isOpenExperience,
@@ -37,6 +41,12 @@ import {
 const ELIGIBILITY = ['adult', 'agreed', 'standing'] as const
 const GUIDELINES = ['adults', 'consent', 'stop', 'kind', 'pressure', 'report'] as const
 const PRIVACY = ['preferences', 'ageCheck', 'consent', 'retention', 'leaving'] as const
+const STEPS = ['choose', 'invite', 'agree'] as const
+/**
+ * How many matches the invite list checks. Each check counts towards the player's reading
+ * allowance (60 a minute), so the list stays well inside it, even when read again.
+ */
+const MOST_CHECKED = 10
 
 /**
  * The 18+ area's entry: who can enter and where the player stands, its guidelines and how their
@@ -77,7 +87,15 @@ export function AreaPage() {
       info.status === 'ready' ? (
         <Inside info={info} themes={themes} leave={leave} />
       ) : (
-        <Outside info={info} leave={leave} onEntered={() => void refresh()} />
+        <Outside
+          info={info}
+          leave={leave}
+          onEntered={() => {
+            // "You left the 18+ area" no longer applies.
+            setNotice(null)
+            void refresh()
+          }}
+        />
       )
   }
 
@@ -177,7 +195,7 @@ function StatusCard({ title, children }: { title: string; children: ReactNode })
   return (
     <section aria-labelledby={id}>
       <Card className="grid gap-3">
-        <h2 id={id} className="font-display text-2xl font-bold">
+        <h2 id={id} className="font-display text-2xl font-semibold">
           {title}
         </h2>
         {children}
@@ -199,7 +217,7 @@ function InfoList({
   return (
     <section aria-labelledby={id}>
       <Card className="grid gap-3">
-        <h2 id={id} className="flex items-center gap-2 font-display text-xl font-bold">
+        <h2 id={id} className="flex items-center gap-2 font-display text-xl font-semibold">
           <Icon aria-hidden className="size-5 shrink-0 text-crimson" />
           {title}
         </h2>
@@ -222,7 +240,7 @@ function Guidelines({ children }: { children?: ReactNode }) {
   return (
     <section aria-labelledby={id}>
       <Card className="grid gap-4">
-        <h2 id={id} className="font-display text-2xl font-bold">
+        <h2 id={id} className="font-display text-2xl font-semibold">
           {t('area.guidelines.title')}
         </h2>
         <ol className="grid list-decimal gap-2 pl-5 marker:font-bold marker:text-crimson">
@@ -305,7 +323,10 @@ function Verified({ info }: { info: AreaInfo }) {
   )
 }
 
-/** For a player who has entered: their experiences, their preferences and the themes. */
+/**
+ * For a player who has entered: how experiences work, their experiences, the matches they can
+ * invite, and their preferences.
+ */
 function Inside({
   info,
   themes,
@@ -319,7 +340,9 @@ function Inside({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start">
       <div className="grid gap-6">
+        <HowItWorks />
         <ExperienceList themes={themes} />
+        <InviteList info={info} themes={themes} />
         <PreferencesForm info={info} themes={themes.filter((theme) => theme.isActive)} />
       </div>
       <div className="grid gap-6">
@@ -337,6 +360,209 @@ function Inside({
         {leave}
       </div>
     </div>
+  )
+}
+
+/** The three steps from choosing themes to an experience. */
+function HowItWorks() {
+  const { t } = useTranslation()
+  const id = useId()
+  return (
+    <section aria-labelledby={id}>
+      <Card className="grid gap-4">
+        <h2 id={id} className="font-display text-2xl font-semibold">
+          {t('area.howItWorks.title')}
+        </h2>
+        <ol className="grid gap-4 sm:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step} className="flex gap-3 sm:flex-col">
+              <span
+                aria-hidden
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-wine font-display font-semibold text-champagne ring-1 ring-champagne/30"
+              >
+                {index + 1}
+              </span>
+              <span className="grid content-start gap-1">
+                <span className="font-semibold">{t(`area.howItWorks.steps.${step}.title`)}</span>
+                <span className="text-sm text-ink-muted">
+                  {t(`area.howItWorks.steps.${step}.text`)}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </Card>
+    </section>
+  )
+}
+
+/** What the invite list found: the themes each match can be invited to. */
+interface Checked {
+  /** The matches and preferences it was read for, with the round. */
+  key: string
+  options: Record<string, string[]>
+  problem: string | null
+}
+
+/**
+ * The matches the player can invite now, and to which themes: what each match's page would
+ * offer. Like there, it never says why a match can't be invited, so nobody's preferences show.
+ * Matches with an experience open are left out: they're under "Your experiences".
+ */
+function InviteList({ info, themes }: { info: AreaInfo; themes: ExperienceTheme[] }) {
+  const { t, language } = useTranslation()
+  const { matches } = useDiscovery()
+  const { state } = useExperiences(true)
+  const now = useNow()
+  const id = useId()
+  const [checked, setChecked] = useState<Checked | null>(null)
+  const [round, setRound] = useState(0)
+
+  const isOpen = info.openToInvitations && info.themes.length > 0
+  const all = matches.status === 'ready' ? matches.matches : []
+  const ids = all
+    .slice(0, MOST_CHECKED)
+    .map((match) => match.id)
+    .join(',')
+  // Read again when the player's preferences change, or they ask.
+  const key = `${ids}|${String(info.openToInvitations)}|${info.themes.join(',')}|${round}`
+
+  useEffect(() => {
+    if (!isOpen || !ids) return
+    let stale = false
+    void Promise.all(
+      ids.split(',').map(async (matchId) => [matchId, await getOptions(matchId)] as const),
+    ).then((results) => {
+      if (stale) return
+      const options: Record<string, string[]> = {}
+      let problem: string | null = null
+      for (const [matchId, { data, failure }] of results) {
+        options[matchId] = data ?? []
+        problem ??= failure?.message ?? null
+      }
+      setChecked({ key, options, problem })
+    })
+    return () => {
+      stale = true
+    }
+  }, [isOpen, ids, key])
+
+  // One experience at a time in a match. An invitation that has run out no longer counts.
+  const busy = new Set(
+    state.status === 'ready'
+      ? state.experiences
+          .filter(
+            (experience) =>
+              isOpenExperience(experience) &&
+              !(experience.status === 'pending' && Date.parse(experience.expiresAt) <= now),
+          )
+          .map((experience) => experience.matchId)
+      : [],
+  )
+  const current = checked?.key === key ? checked : null
+  const nameOf = (themeId: string) => {
+    const theme = themes.find((found) => found.id === themeId)
+    return theme ? themeLabel(theme, language).name : t('area.experiences.unknownTheme')
+  }
+
+  let content: ReactNode
+  if (matches.status === 'loading') {
+    content = <p className="text-ink-muted">{t('common.loading')}</p>
+  } else if (matches.status === 'failed') {
+    content = <Alert>{t('area.invites.loadFailed', { reason: matches.message })}</Alert>
+  } else if (all.length === 0) {
+    content = <p className="text-ink-muted">{t('area.invites.noMatches')}</p>
+  } else if (!isOpen) {
+    content = <p className="text-ink-muted">{t('area.invites.notOpen')}</p>
+  } else if (!current) {
+    content = <p className="text-ink-muted">{t('area.invites.checking')}</p>
+  } else {
+    const invitable = all.filter(
+      (match) => (current.options[match.id]?.length ?? 0) > 0 && !busy.has(match.id),
+    )
+    content = (
+      <>
+        {current.problem && (
+          <Alert>{t('area.invites.checkFailed', { reason: current.problem })}</Alert>
+        )}
+        {invitable.length === 0 ? (
+          <p className="text-ink-muted">{t('area.invites.none')}</p>
+        ) : (
+          <ul className="grid gap-3">
+            {invitable.map((match) => (
+              <li
+                key={match.id}
+                className="flex flex-wrap items-center gap-3 rounded-card bg-ivory-tint p-3 ring-1 ring-ivory-edge"
+              >
+                <div className={cn(portraitFrame, 'w-14 shrink-0')}>
+                  <AvatarPicture avatar={findAvatar(match.player.avatarId)} />
+                </div>
+                <div className="grid min-w-0 flex-1 basis-40 gap-1.5">
+                  <span className="font-semibold wrap-anywhere">{match.player.username}</span>
+                  <ul aria-label={t('area.invites.themes')} className="flex flex-wrap gap-1.5">
+                    {(current.options[match.id] ?? []).map((themeId) => {
+                      const theme = themes.find((found) => found.id === themeId)
+                      const { icon: Icon, banner } = themeStyle(theme?.style)
+                      return (
+                        <li
+                          key={themeId}
+                          className={cn(
+                            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold text-white',
+                            banner,
+                          )}
+                        >
+                          <Icon aria-hidden className="size-3.5 shrink-0 text-champagne" />
+                          {nameOf(themeId)}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+                <ButtonLink
+                  to={inviteToExperiencePath(match.id)}
+                  size="sm"
+                  aria-label={t('area.option.invite', { username: match.player.username })}
+                >
+                  {t('area.invites.invite')}
+                </ButtonLink>
+              </li>
+            ))}
+          </ul>
+        )}
+      </>
+    )
+  }
+
+  const canCheck = matches.status === 'ready' && all.length > 0 && isOpen
+  return (
+    <section aria-labelledby={id} aria-busy={canCheck && !current}>
+      <Card className="grid gap-4">
+        <div>
+          <h2 id={id} className="font-display text-2xl font-semibold">
+            {t('area.invites.title')}
+          </h2>
+          <p className="mt-1 text-sm text-ink-muted">{t('area.invites.description')}</p>
+        </div>
+        {content}
+        {canCheck && all.length > MOST_CHECKED && (
+          <p className="text-sm text-ink-muted">
+            {t('area.invites.more', { count: MOST_CHECKED })}
+          </p>
+        )}
+        {canCheck && (
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={!current}
+            disabled={!current}
+            className="justify-self-start"
+            onClick={() => setRound((value) => value + 1)}
+          >
+            {t('area.invites.checkAgain')}
+          </Button>
+        )}
+      </Card>
+    </section>
   )
 }
 
@@ -389,7 +615,7 @@ function ExperienceList({ themes }: { themes: ExperienceTheme[] }) {
                   </span>
                 </span>
                 {experience.unreadCount > 0 && (
-                  <span className="rounded-full passion-gradient px-2.5 py-0.5 text-xs font-bold text-white shadow-glow">
+                  <span className="rounded-full bg-crimson px-2.5 py-0.5 text-xs font-bold text-white">
                     {t('interactions.list.unread', { count: experience.unreadCount })}
                   </span>
                 )}
@@ -404,7 +630,7 @@ function ExperienceList({ themes }: { themes: ExperienceTheme[] }) {
   return (
     <section aria-labelledby={id}>
       <Card className="grid gap-4">
-        <h2 id={id} className="font-display text-2xl font-bold">
+        <h2 id={id} className="font-display text-2xl font-semibold">
           {t('area.experiences.title')}
         </h2>
         {content}
@@ -464,7 +690,7 @@ function PreferencesForm({ info, themes }: { info: AreaInfo; themes: ExperienceT
     <section aria-labelledby={id}>
       <Card className="grid gap-5">
         <div>
-          <h2 id={id} className="font-display text-2xl font-bold">
+          <h2 id={id} className="font-display text-2xl font-semibold">
             {t('area.preferences.title')}
           </h2>
           <p className="mt-1 text-sm text-ink-muted">{t('area.preferences.description')}</p>
@@ -496,7 +722,7 @@ function PreferencesForm({ info, themes }: { info: AreaInfo; themes: ExperienceT
                     <div className="flex h-full flex-col overflow-hidden rounded-card bg-ivory-tint ring-2 ring-ivory-edge transition hover:ring-blush has-checked:ring-crimson">
                       <span className={cn('flex items-center gap-3 px-4 py-3 text-white', banner)}>
                         <Icon aria-hidden className="size-6 shrink-0 text-champagne" />
-                        <span className="font-display text-lg leading-tight font-bold">
+                        <span className="font-display text-lg leading-tight font-semibold">
                           {label.name}
                         </span>
                       </span>

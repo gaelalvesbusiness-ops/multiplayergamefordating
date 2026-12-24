@@ -1,6 +1,7 @@
 // The predefined messages and gestures players send each other (src/lib/messageCatalog.ts). Only
-// the id is sent, so each player reads them in their own language. Keep them friendly, short and
-// suitable for everyone, and the same in meaning in every language.
+// the id is sent, so each player reads them in their own language. Keep them short and tasteful,
+// never explicit, and the same in meaning in every language. Ids never change: a message no longer
+// offered keeps its text here, for the histories that have it.
 export default {
   greetings: {
     hello: 'Olá!',
@@ -70,6 +71,18 @@ export default {
     celebrate: 'Comemoração',
     good_luck: 'Boa sorte',
     cheer: 'Torcida',
+    // Flirting (Milestone 3). The friendly gestures above can't be sent any more, but older
+    // histories have them.
+    glances: 'Te lancei um olhar provocante. Percebeu?',
+    wink: 'Uma piscadinha para você.',
+    kiss: 'Um beijo para você.',
+    teasing_smile: 'Um sorriso especial, só para você.',
+    compliment: 'Você tem um charme difícil de ignorar.',
+    interest: 'Quero conhecer você melhor.',
+    hint: 'Tem alguém aqui chamando muito a minha atenção…',
+    dare: 'Te desafio para um jogo. Topa?',
+    curiosity: 'Tem uma curiosidade sobre mim que você ainda não sabe. Quer saber?',
+    surprise: 'Surpresa! Passei só para arrancar um sorriso seu.',
   },
   atmosphere: {
     cozy_here: 'Que lugar aconchegante.',

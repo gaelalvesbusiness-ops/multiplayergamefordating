@@ -307,6 +307,46 @@ export type Database = {
         }
         Relationships: []
       }
+      friendships: {
+        Row: {
+          created_at: string
+          id: string
+          last_room_at: string
+          player_one_id: string
+          player_two_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          last_room_at?: string
+          player_one_id: string
+          player_two_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_room_at?: string
+          player_one_id?: string
+          player_two_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'friendships_player_one_id_fkey'
+            columns: ['player_one_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'friendships_player_two_id_fkey'
+            columns: ['player_two_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       game_cards: {
         Row: {
           body: string
@@ -1110,6 +1150,8 @@ export type Database = {
         }[]
       }
       accept_invitation: { Args: { invitation_token: string }; Returns: string }
+      accept_quiz: { Args: { session_id: string }; Returns: string }
+      accept_truth_or_dare: { Args: { game_id: string }; Returns: string }
       ai_begin_turn: {
         Args: {
           body: string
@@ -1148,12 +1190,40 @@ export type Database = {
         Args: { player_id: string; reason: string; request_id: string }
         Returns: undefined
       }
+      answer_couple_invitation: {
+        Args: { accept: boolean; couple_id: string }
+        Returns: string
+      }
+      answer_couple_link: {
+        Args: { accept: boolean; invitation_token: string }
+        Returns: {
+          couple_id: string
+          status: string
+        }[]
+      }
+      answer_truth_or_dare_raise: {
+        Args: { accept: boolean; game_id: string }
+        Returns: number
+      }
       block_player: { Args: { target: string }; Returns: undefined }
+      can_skip_quiz_questions: { Args: { session_id: string }; Returns: boolean }
+      cancel_couple_invitation: { Args: { couple_id: string }; Returns: string }
       cancel_interaction: {
         Args: { interaction_id: string }
         Returns: undefined
       }
       cancel_invitation: { Args: { invitation_id: string }; Returns: undefined }
+      check_couple_link: {
+        Args: { invitation_token: string }
+        Returns: {
+          couple_id: string
+          expires_at: string
+          inviter_avatar_id: string
+          inviter_username: string
+          is_own: boolean
+          status: string
+        }[]
+      }
       check_invitation: {
         Args: { invitation_token: string }
         Returns: {
@@ -1163,10 +1233,30 @@ export type Database = {
           status: string
         }[]
       }
+      choose_card_option: {
+        Args: { option: string; session_id: string; turn: number }
+        Returns: string
+      }
+      choose_truth_or_dare_for_partner: {
+        Args: { game_id: string; kind: string; turn_number: number }
+        Returns: string
+      }
+      close_card_game_photo: { Args: { photo_id: string }; Returns: string }
+      close_quiz: { Args: { session_id: string }; Returns: string }
       close_room: { Args: { room_id: string }; Returns: undefined }
+      close_truth_or_dare: { Args: { game_id: string }; Returns: string }
+      close_truth_or_dare_photo: { Args: { photo_id: string }; Returns: string }
       complete_turn: {
         Args: { session_id: string; turn: number }
         Returns: undefined
+      }
+      create_couple_link: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          couple_id: string
+          expires_at: string
+          token: string
+        }[]
       }
       create_invitation: {
         Args: Record<PropertyKey, never>
@@ -1175,6 +1265,10 @@ export type Database = {
           id: string
           token: string
         }[]
+      }
+      create_quiz_question: {
+        Args: { body: string; options: string[]; partner_id: string }
+        Returns: { question_id: string; remaining: number }[]
       }
       decline_interaction: {
         Args: { interaction_id: string }
@@ -1193,7 +1287,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      delete_quiz_question: { Args: { question_id: string }; Returns: undefined }
       draw_card: {
+        Args: { session_id: string; turn: number }
+        Returns: undefined
+      }
+      draw_couple_activity: {
+        Args: { card_number: number; session_id: string }
+        Returns: {
+          activity_id: string
+          card_status: string
+          drawn_card: number
+        }[]
+      }
+      draw_seduction_card: {
         Args: { session_id: string; turn: number }
         Returns: undefined
       }
@@ -1201,6 +1308,7 @@ export type Database = {
         Args: { conversation_id: string }
         Returns: undefined
       }
+      end_couple_session: { Args: { session_id: string }; Returns: string }
       end_interaction: { Args: { interaction_id: string }; Returns: undefined }
       finish_game: { Args: { session_id: string }; Returns: undefined }
       get_ai_companion_status: {
@@ -1260,6 +1368,68 @@ export type Database = {
           blocked_at: string
           player_id: string
           username: string
+        }[]
+      }
+      get_card_game: { Args: { room_id: string }; Returns: Json }
+      get_card_game_turns: {
+        Args: { session_id: string }
+        Returns: {
+          actor: string
+          card_id: string
+          chooser_id: string
+          multiplier: number
+          option: string
+          outcome: string
+          player_id: string
+          player_one_points: number
+          player_two_points: number
+          resolved_at: string
+          responses: Json
+          special_id: string
+          turn_number: number
+        }[]
+      }
+      get_couple_history: {
+        Args: { couple_id: string }
+        Returns: {
+          detail: number
+          finished_at: string
+          game: string
+          id: string
+          result: string
+          started_at: string
+        }[]
+      }
+      get_couple_insights: {
+        Args: { couple_id: string }
+        Returns: {
+          category_id: string
+          questions: number
+          quizzes: number
+          same: number
+        }[]
+      }
+      get_couple_sessions: {
+        Args: { couple_id: string }
+        Returns: {
+          card_activity_id: string
+          card_number: number
+          card_status: string
+          created_at: string
+          done_count: number
+          ended_at: string
+          ended_by_me: boolean
+          level: number
+          my_joined: boolean
+          my_level: number
+          my_max_level: number
+          partner_joined: boolean
+          session_id: string
+          skipped_count: number
+          started_at: string
+          started_by_me: boolean
+          status: string
+          updated_at: string
         }[]
       }
       get_discovery_candidates: {
@@ -1358,6 +1528,34 @@ export type Database = {
           started_at: string
         }[]
       }
+      get_my_couples: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_at: string
+          both_in_area: boolean
+          closed_at: string
+          closed_by_me: boolean
+          couple_id: string
+          created_at: string
+          expires_at: string
+          invited_by_me: boolean
+          invited_via: string
+          match_id: string
+          my_activities: boolean
+          my_focuses: string[]
+          my_joined: boolean
+          my_max_level: number
+          partner_activities: boolean
+          partner_avatar_id: string
+          partner_id: string
+          partner_joined: boolean
+          partner_username: string
+          room_id: string
+          started_at: string
+          status: string
+          updated_at: string
+        }[]
+      }
       get_my_experiences: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1374,6 +1572,17 @@ export type Database = {
           status: string
           theme_id: string
           unread_count: number
+        }[]
+      }
+      get_my_friends: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_id: string
+          friends_since: string
+          last_played_at: string
+          player_id: string
+          room_id: string
+          username: string
         }[]
       }
       get_my_interactions: {
@@ -1408,6 +1617,48 @@ export type Database = {
           username: string
         }[]
       }
+      get_my_quiz_questions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          body: string
+          created_at: string
+          expires_at: string
+          options: string[]
+          partner_avatar_id: string
+          partner_id: string
+          partner_username: string
+          question_id: string
+          status: string
+          updated_at: string
+          used_at: string
+        }[]
+      }
+      get_my_quizzes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_at: string
+          category_id: string
+          closed_at: string
+          closed_by_me: boolean
+          completed_at: string
+          context: string
+          created_at: string
+          expires_at: string
+          invited_by_me: boolean
+          last_activity_at: string
+          match_id: string
+          my_answers: number
+          partner_answers: number
+          partner_avatar_id: string
+          partner_id: string
+          partner_username: string
+          question_ids: string[]
+          room_id: string
+          session_id: string
+          status: string
+          unread_answers: number
+        }[]
+      }
       get_my_reports: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1416,6 +1667,77 @@ export type Database = {
           report_id: string
           status: string
           username: string
+        }[]
+      }
+      get_my_truth_or_dare_games: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_at: string
+          closed_at: string
+          closed_by_me: boolean
+          completed_at: string
+          context: string
+          created_at: string
+          done_count: number
+          expires_at: string
+          game_id: string
+          invited_by_me: boolean
+          last_activity_at: string
+          level: number
+          match_id: string
+          max_level: number
+          my_level: number
+          my_turn: boolean
+          partner_avatar_id: string
+          partner_has_chosen: boolean
+          partner_id: string
+          partner_username: string
+          passed_count: number
+          proposed_by_me: boolean
+          proposed_level: number
+          room_id: string
+          segments: string[]
+          started_at: string
+          status: string
+          turn_count: number
+          turn_number: number
+          turn_status: string
+        }[]
+      }
+      get_quiz_answers: {
+        Args: { session_id: string }
+        Returns: {
+          answered_at: string
+          by_me: boolean
+          option_id: string
+          question_id: string
+          question_number: number
+        }[]
+      }
+      get_quiz_custom_questions: {
+        Args: { session_id: string }
+        Returns: { body: string; options: string[]; question_id: string }[]
+      }
+      get_quiz_partners: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_id: string
+          context: string
+          player_id: string
+          room_id: string
+          username: string
+        }[]
+      }
+      get_quiz_question_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          available: boolean
+          max_length: number
+          option_max_length: number
+          per_day: number
+          receive: boolean
+          remaining: number
+          resets_at: string
         }[]
       }
       get_random_candidate: {
@@ -1431,6 +1753,79 @@ export type Database = {
           username: string
         }[]
       }
+      get_truth_or_dare_couple: {
+        Args: { game_id: string }
+        Returns: {
+          available: boolean
+          my_together: boolean
+          partner_together: boolean
+        }[]
+      }
+      get_truth_or_dare_mode: {
+        Args: { game_id: string }
+        Returns: {
+          in_person: boolean
+          max_length: number
+          me_in_person: boolean
+          partner_in_person: boolean
+          responses_on: boolean
+        }[]
+      }
+      get_truth_or_dare_partners: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_id: string
+          context: string
+          player_id: string
+          room_id: string
+          username: string
+        }[]
+      }
+      get_truth_or_dare_photo_consent: {
+        Args: { game_id: string }
+        Returns: {
+          age_checked: boolean
+          available: boolean
+          my_agreed: boolean
+          notice_version: string
+          partner_agreed: boolean
+        }[]
+      }
+      get_truth_or_dare_photos: {
+        Args: { game_id: string }
+        Returns: {
+          closed_at: string
+          created_at: string
+          expires_at: string
+          height: number
+          opened_at: string
+          photo_id: string
+          prompt_id: string
+          reported_by_me: boolean
+          sent_by_me: boolean
+          status: string
+          turn_number: number
+          width: number
+        }[]
+      }
+      get_truth_or_dare_turns: {
+        Args: { game_id: string }
+        Returns: {
+          activity_id: string
+          by_me: boolean
+          chosen_kind: string
+          landing: number
+          level: number
+          prompt_id: string
+          resolved_at: string
+          resolved_by_me: boolean
+          responses: Json
+          segment_id: string
+          spun_at: string
+          status: string
+          turn_number: number
+        }[]
+      }
       give_ai_consent: {
         Args: { language: string; notice_version: string; provider: string }
         Returns: undefined
@@ -1439,13 +1834,60 @@ export type Database = {
         Args: { guidelines_version: string; language: string }
         Returns: undefined
       }
+      invite_couple_partner: {
+        Args: { partner_id: string }
+        Returns: {
+          couple_id: string
+          status: string
+        }[]
+      }
+      invite_to_quiz: {
+        Args: { category_id?: string; partner_id: string; question_count?: number }
+        Returns: {
+          session_id: string
+          status: string
+        }[]
+      }
+      invite_to_truth_or_dare: {
+        Args: { partner_id: string; turn_count?: number }
+        Returns: {
+          game_id: string
+          status: string
+        }[]
+      }
+      join_couple_activities: {
+        Args: { couple_id: string; language: string; notice_version: string }
+        Returns: boolean
+      }
+      join_couple_session: {
+        Args: {
+          level: number
+          packs: string[]
+          session_id: string
+          together: boolean
+        }
+        Returns: {
+          session_level: number
+          status: string
+        }[]
+      }
+      join_couples_mode: {
+        Args: { couple_id: string; language: string; notice_version: string }
+        Returns: boolean
+      }
       join_tic_tac_toe: { Args: { game_id: string }; Returns: undefined }
+      leave_couple_activities: { Args: { couple_id: string }; Returns: undefined }
+      leave_couples_mode: { Args: { couple_id: string }; Returns: string }
       like_player: {
         Args: { target: string }
         Returns: {
           match_id: string
           outcome: string
         }[]
+      }
+      lower_card_game_level: {
+        Args: { level: number; session_id: string }
+        Returns: number
       }
       mark_experience_read: {
         Args: { interaction_id: string }
@@ -1456,13 +1898,43 @@ export type Database = {
         Returns: undefined
       }
       mark_match_seen: { Args: { match_id: string }; Returns: undefined }
+      mark_quiz_read: { Args: { session_id: string }; Returns: undefined }
+      open_card_game_photo: {
+        Args: { photo_id: string }
+        Returns: {
+          height: number
+          image: string
+          status: string
+          width: number
+        }[]
+      }
+      open_couple_room: { Args: { couple_id: string }; Returns: string }
+      open_truth_or_dare_photo: {
+        Args: { photo_id: string }
+        Returns: {
+          height: number
+          image: string
+          status: string
+          width: number
+        }[]
+      }
       play_tic_tac_toe: {
         Args: { game_id: string; move_number: number; square: number }
         Returns: undefined
       }
+      remove_couple_partner: { Args: { couple_id: string }; Returns: string }
+      remove_friend: { Args: { player_id: string }; Returns: undefined }
       remove_match: { Args: { match_id: string }; Returns: undefined }
       report_ai_message: {
         Args: { details?: string; message_id: string; reason: string }
+        Returns: undefined
+      }
+      report_card_game_photo: {
+        Args: { details?: string; photo_id: string; reason: string }
+        Returns: undefined
+      }
+      report_game_response: {
+        Args: { details?: string; reason: string; response_id: string }
         Returns: undefined
       }
       report_player: {
@@ -1472,6 +1944,19 @@ export type Database = {
           reason: string
           target: string
         }
+        Returns: undefined
+      }
+      report_quiz_question: {
+        Args: {
+          details?: string
+          question_number: number
+          reason: string
+          session_id: string
+        }
+        Returns: undefined
+      }
+      report_truth_or_dare_photo: {
+        Args: { details?: string; photo_id: string; reason: string }
         Returns: undefined
       }
       request_experience: {
@@ -1500,7 +1985,30 @@ export type Database = {
         Args: { game_id: string; wanted?: boolean }
         Returns: undefined
       }
+      resolve_card_turn: {
+        Args: { outcome: string; session_id: string; turn: number }
+        Returns: undefined
+      }
+      resolve_couple_activity: {
+        Args: { card_number: number; outcome: string; session_id: string }
+        Returns: string
+      }
+      resolve_truth_or_dare_turn: {
+        Args: { game_id: string; outcome: string; turn_number: number }
+        Returns: string
+      }
       restart_game: { Args: { session_id: string }; Returns: undefined }
+      send_card_game_photo: {
+        Args: { image: string; session_id: string; turn_number: number }
+        Returns: string
+      }
+      send_card_game_response: {
+        Args: { body: string; client_id: string; session_id: string; turn: number }
+        Returns: {
+          response_id: string
+          sent_at: string
+        }[]
+      }
       send_experience_message: {
         Args: { client_id: string; interaction_id: string; message_id: string }
         Returns: {
@@ -1515,15 +2023,105 @@ export type Database = {
           id: string
         }[]
       }
+      send_truth_or_dare_photo: {
+        Args: { game_id: string; image: string; turn_number: number }
+        Returns: string
+      }
+      send_truth_or_dare_response: {
+        Args: {
+          body?: string
+          choice?: number
+          client_id: string
+          game_id: string
+          turn_number: number
+        }
+        Returns: {
+          response_id: string
+          sent_at: string
+        }[]
+      }
+      set_card_game_photos: {
+        Args: {
+          agree: boolean
+          language?: string
+          notice_version?: string
+          session_id: string
+        }
+        Returns: boolean
+      }
+      set_card_game_ready: {
+        Args: {
+          deck: string
+          level?: number
+          ready: boolean
+          room_id: string
+          web_content?: boolean
+        }
+        Returns: undefined
+      }
+      set_couple_focuses: {
+        Args: { couple_id: string; focuses: string[] }
+        Returns: string[]
+      }
       set_experience_preferences: {
         Args: { open_to_invitations: boolean; themes: string[] }
         Returns: undefined
       }
+      set_quiz_question_preference: { Args: { receive: boolean }; Returns: undefined }
       set_ready: {
         Args: { ready: boolean; room_id: string }
         Returns: undefined
       }
+      set_truth_or_dare_level: {
+        Args: { game_id: string; level: number }
+        Returns: {
+          game_level: number
+          proposed_level: number
+          status: string
+        }[]
+      }
+      set_truth_or_dare_photos: {
+        Args: {
+          agree: boolean
+          game_id: string
+          language?: string
+          notice_version?: string
+        }
+        Returns: string[]
+      }
+      set_truth_or_dare_in_person: {
+        Args: { game_id: string; in_person: boolean }
+        Returns: boolean
+      }
+      set_truth_or_dare_together: {
+        Args: { game_id: string; packs: string[]; together: boolean }
+        Returns: string[]
+      }
       skip_player: { Args: { target: string }; Returns: undefined }
+      spin_truth_or_dare: {
+        Args: { game_id: string; turn_number: number }
+        Returns: {
+          activity_id: string
+          landing: number
+          prompt_id: string
+          segment_id: string
+          spun_turn: number
+          turn_status: string
+        }[]
+      }
+      start_couple_session: { Args: { couple_id: string }; Returns: string }
+      submit_quiz_answer: {
+        Args: {
+          client_id: string
+          option_id: string
+          question_number: number
+          session_id: string
+        }
+        Returns: {
+          answered_at: string
+          status: string
+        }[]
+      }
       unblock_player: { Args: { target: string }; Returns: undefined }
       update_discovery_settings: {
         Args: { changes: Json }
@@ -1535,6 +2133,10 @@ export type Database = {
           show_online: boolean
           status: string
         }[]
+      }
+      update_quiz_question: {
+        Args: { body: string; options: string[]; question_id: string }
+        Returns: undefined
       }
       update_public_profile: {
         Args: { changes: Json }
@@ -1554,6 +2156,10 @@ export type Database = {
       }
       withdraw_experience_consent: {
         Args: { interaction_id: string }
+        Returns: undefined
+      }
+      withdraw_game_response: {
+        Args: { response_id: string }
         Returns: undefined
       }
     }

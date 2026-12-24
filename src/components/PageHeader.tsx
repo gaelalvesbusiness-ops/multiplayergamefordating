@@ -6,14 +6,11 @@ interface PageHeaderProps {
 export function PageHeader({ title, description }: PageHeaderProps) {
   return (
     <header className="pt-4 md:pt-8">
-      <h1 className="font-display text-4xl leading-none font-extrabold tracking-tight text-white md:text-5xl">
+      <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight text-white md:text-5xl">
         {title}
       </h1>
-      <span
-        aria-hidden
-        className="mt-4 block h-1.5 w-16 rounded-full bg-linear-to-r from-champagne via-flame to-crimson shadow-glow"
-      />
-      <p className="mt-4 text-lg text-velvet-200">{description}</p>
+      <span aria-hidden className="mt-4 block h-px w-14 bg-champagne/70" />
+      <p className="mt-4 max-w-2xl text-lg text-velvet-200">{description}</p>
     </header>
   )
 }

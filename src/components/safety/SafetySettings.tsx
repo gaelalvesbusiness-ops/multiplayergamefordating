@@ -31,7 +31,7 @@ export function SafetySettings() {
 
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="font-display text-2xl font-bold text-white">
+      <h2 id={headingId} className="font-display text-2xl font-semibold text-white">
         {t('safety.title')}
       </h2>
       <p className="mt-1 text-velvet-200">{t('safety.description')}</p>

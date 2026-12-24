@@ -67,6 +67,18 @@ export default {
     celebrate: 'Celebración',
     good_luck: 'Buena suerte',
     cheer: 'Ánimo',
+    // Flirting (Milestone 3). The friendly gestures above can't be sent any more, but older
+    // histories have them.
+    glances: 'Te lancé una mirada provocadora. ¿Te diste cuenta?',
+    wink: 'Un guiño, solo para ti.',
+    kiss: 'Te mando un beso.',
+    teasing_smile: 'Una sonrisa especial, solo para ti.',
+    compliment: 'Tienes un encanto difícil de ignorar.',
+    interest: 'Me gustaría conocerte mejor.',
+    hint: 'Alguien por aquí me ha llamado mucho la atención…',
+    dare: 'Te reto a un juego. ¿Te animas?',
+    curiosity: 'Hay algo curioso sobre mí que aún no sabes. ¿Quieres saberlo?',
+    surprise: '¡Sorpresa! Solo pasaba para sacarte una sonrisa.',
   },
   atmosphere: {
     cozy_here: 'Qué lugar tan acogedor.',

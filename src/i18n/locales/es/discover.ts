@@ -48,8 +48,8 @@ export default {
     skipped: 'Pasaste a {username}.',
     loadFailed: 'No pudimos cargar más jugadores. {reason}',
     empty: {
-      title: 'No hay nadie nuevo por ahora',
-      text: 'Vuelve más tarde para ver quién llegó.',
+      title: 'Ya viste a todos por ahora',
+      text: 'Quienes te gustaron no vuelven a aparecer, y tus matches están en Matches. Los que pasaste vuelven en 30 días, y los jugadores nuevos aparecen aquí cuando se unen.',
     },
     filtered: 'O cambia los filtros para ver más jugadores.',
     refresh: 'Buscar de nuevo',

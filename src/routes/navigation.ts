@@ -1,4 +1,4 @@
-import { CircleUserRound, Compass, HeartHandshake, House, Sparkles, Users } from 'lucide-react'
+import { CircleUserRound, Compass, HeartHandshake, House, Spade, Users } from 'lucide-react'
 import type { NavItem } from '@/types/navigation'
 import { paths } from './paths'
 
@@ -15,7 +15,7 @@ export const navItems: NavItem[] = [
     to: paths.play,
     label: 'nav.play.label',
     description: 'nav.play.description',
-    icon: Sparkles,
+    icon: Spade,
     accent: 'text-wine',
   },
   {
@@ -41,7 +41,7 @@ export const discoveryNavItems: NavItem[] = [
     label: 'nav.discover.label',
     description: 'nav.discover.description',
     icon: Compass,
-    accent: 'text-flame',
+    accent: 'text-scarlet',
   },
   {
     to: paths.matches,

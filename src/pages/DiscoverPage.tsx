@@ -80,11 +80,11 @@ function Locked({ status }: { status: Exclude<DiscoveryStatus, 'ready' | 'not_op
   return (
     <Card className="grid gap-5">
       <div className="flex gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-full passion-gradient text-white shadow-glow">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-wine text-champagne ring-1 ring-champagne/30">
           <Icon aria-hidden className="size-6" />
         </span>
         <div>
-          <h2 className="font-display text-2xl font-bold">
+          <h2 className="font-display text-2xl font-semibold">
             {t(`discover.locked.${status}.title`)}
           </h2>
           <p className="mt-1 text-ink-muted">{t(`discover.locked.${status}.text`)}</p>
@@ -125,11 +125,11 @@ function OptIn({ settings, onJoined }: { settings: DiscoverySettings; onJoined: 
   return (
     <Card className="grid gap-6">
       <div className="flex gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-full passion-gradient text-white shadow-glow">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-wine text-champagne ring-1 ring-champagne/30">
           <Compass aria-hidden className="size-6" />
         </span>
         <div>
-          <h2 className="font-display text-2xl font-bold">{t('discover.optIn.title')}</h2>
+          <h2 className="font-display text-2xl font-semibold">{t('discover.optIn.title')}</h2>
           <p className="mt-1 text-ink-muted">{t('discover.optIn.text')}</p>
         </div>
       </div>
@@ -166,11 +166,12 @@ function Discovery({ settings, takeFocus }: { settings: DiscoverySettings; takeF
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="font-display text-3xl leading-none font-extrabold tracking-tight text-white outline-none md:text-4xl"
+          className="font-display text-3xl leading-none font-semibold tracking-tight text-white outline-none md:text-4xl"
         >
           {t('discover.title')}
         </h1>
-        <p className="mt-2 text-velvet-200">{t('discover.description')}</p>
+        {/* On a short screen it gives its room to the card, so Skip and Like fit above the menu. */}
+        <p className="mt-2 text-velvet-200 short:sr-only">{t('discover.description')}</p>
       </header>
       <div className="mt-5 grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-start">
         {/* Starts afresh when the filters change, so no card from before is left showing. */}
@@ -208,7 +209,10 @@ function Filters({ settings }: { settings: DiscoverySettings }) {
     <aside aria-labelledby={`${id}-title`} className="lg:sticky lg:top-8">
       <Card className="grid gap-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 id={`${id}-title`} className="flex items-center gap-2 font-display text-xl font-bold">
+          <h2
+            id={`${id}-title`}
+            className="flex items-center gap-2 font-display text-xl font-semibold"
+          >
             <SlidersHorizontal aria-hidden className="size-5 text-crimson" />
             {t('discover.filters.title')}
           </h2>
@@ -238,7 +242,7 @@ function Filters({ settings }: { settings: DiscoverySettings }) {
                 const value = event.target.value
                 void change({ filter_language: isTalkLanguage(value) ? value : null })
               }}
-              className="mt-1.5 h-13 w-full min-w-0 cursor-pointer rounded-control border-2 border-field bg-ivory px-4 text-base text-ink transition hover:border-crimson/70 focus:border-crimson focus:bg-ivory-tint disabled:opacity-60"
+              className="mt-1.5 h-13 w-full min-w-0 cursor-pointer rounded-control border-[1.5px] border-field bg-ivory px-4 text-base text-ink transition hover:border-crimson/70 focus:border-crimson focus:bg-ivory-tint disabled:opacity-60"
             >
               <option value="any">{t('discover.filters.anyLanguage')}</option>
               {TALK_LANGUAGES.map((language) => (

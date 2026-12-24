@@ -1,5 +1,5 @@
-// What matched players can do together: ask, answer, talk with predefined messages, send
-// gestures and play cards. The messages themselves are in messages.ts.
+// What matched players can do together: ask, answer, talk with predefined messages, flirt and
+// play cards. The messages themselves are in messages.ts.
 export default {
   heading: 'Façam algo juntos',
   intro: 'Cada opção precisa do sim de vocês dois, e qualquer um pode parar quando quiser.',
@@ -17,14 +17,14 @@ export default {
       accepted: 'Vocês estão conversando.',
     },
     social: {
-      name: 'Gestos amigáveis',
-      description: 'Mandem um aceno, um sorriso ou um soquinho.',
-      ask: 'Convidar para trocar gestos',
-      open: 'Abrir os gestos',
-      end: 'Parar os gestos',
-      endQuestion: 'Parar de trocar gestos, para vocês dois? Dá para convidar de novo depois.',
-      incoming: '{username} quer trocar gestos amigáveis com você.',
-      accepted: 'Vocês estão trocando gestos.',
+      name: 'Flerte',
+      description: 'Troquem olhares, piscadinhas e elogios, com leveza e respeito.',
+      ask: 'Convidar para flertar',
+      open: 'Abrir o flerte',
+      end: 'Parar o flerte',
+      endQuestion: 'Parar o flerte, para vocês dois? Dá para convidar de novo depois.',
+      incoming: '{username} quer flertar com você.',
+      accepted: 'Vocês estão flertando.',
     },
     game: {
       name: 'Jogo de cartas',
@@ -49,7 +49,8 @@ export default {
     },
   },
   status: {
-    waiting: 'Aguardando a resposta de {username}. O pedido expira {time}.',
+    waiting: 'Aguardando a resposta de {username}. O pedido vale até {date} ({time}).',
+    answerBy: 'Você tem até {date} para responder ({time}).',
     declinedByThem: '{username} disse que agora não.',
     declinedByMe: 'Você disse que agora não.',
     cancelledByThem: '{username} retirou o pedido.',
@@ -74,15 +75,15 @@ export default {
   talk: {
     titles: {
       conversation: 'Conversa com {username}',
-      social: 'Gestos com {username}',
+      social: 'Flerte com {username}',
     },
     back: 'Voltar para {username}',
     history: 'Mensagens',
     loadFailed: 'Não conseguimos carregar as mensagens. {reason}',
     empty: {
       conversation: 'Nenhuma mensagem ainda. Escolha uma abaixo para dizer olá.',
-      social: 'Nenhum gesto ainda. Mande o primeiro.',
-      experience: 'Nada aqui ainda. Escolha uma mensagem ou gesto abaixo para começar.',
+      social: 'Nenhum flerte ainda. Que tal uma piscadinha?',
+      experience: 'Nada aqui ainda. Escolha uma mensagem ou um flerte abaixo para começar.',
     },
     nothingYet: 'Vocês ainda não trocaram nada aqui.',
     earlier: 'Mostrar mensagens anteriores',
@@ -93,12 +94,12 @@ export default {
     notSent: 'Não enviada. {reason}',
     retry: 'Tentar de novo',
     choose: 'Escolha uma mensagem',
-    chooseGesture: 'Escolha um gesto',
+    chooseGesture: 'Escolha um flerte',
     categoriesLabel: 'Tipos de mensagem',
     quickReplies: 'Respostas rápidas',
     notTalking: {
       conversation: 'Vocês não estão conversando agora.',
-      social: 'Vocês não estão trocando gestos agora.',
+      social: 'Vocês não estão flertando agora.',
     },
     safety: 'Segurança',
     categories: {
@@ -115,13 +116,38 @@ export default {
       compliments: 'Elogios',
       challenges: 'Desafios',
       boundaries: 'Limites',
-      gestures: 'Gestos',
+      gestures: 'Flerte',
+    },
+  },
+  flirt: {
+    // On each button. What the other player reads is the message, in messages.ts.
+    actions: {
+      glances: 'Olhar provocante',
+      wink: 'Piscadinha',
+      kiss: 'Mandar um beijo',
+      teasing_smile: 'Sorriso especial',
+      compliment: 'Fazer um elogio',
+      interest: 'Demonstrar interesse',
+      hint: 'Mandar uma indireta',
+      dare: 'Convidar para um desafio',
+      curiosity: 'Revelar uma curiosidade',
+      surprise: 'Surpreender',
+    },
+    // Not a flirt: it goes to the invitations to play, on the same screen.
+    inviteToPlay: 'Convidar para jogar',
+    inviteToPlayHint: 'Leva aos convites para jogar, logo abaixo.',
+    // Why flirts can't be sent just now.
+    waiting: 'Aguardando o outro participante aceitar.',
+    closed: 'Esta interação foi encerrada.',
+    unavailable: {
+      offline: 'Verifique sua conexão.',
+      too_fast: 'Aguarde alguns segundos para enviar outro flerte.',
     },
   },
   notices: {
     accepted: {
       conversation: '{username} aceitou. Vocês já podem conversar.',
-      social: '{username} aceitou. Vocês já podem trocar gestos.',
+      social: '{username} aceitou. Vocês já podem flertar.',
       game: '{username} aceitou. A sala de vocês está aberta.',
       tic_tac_toe: '{username} aceitou. A sala do Jogo da Velha está aberta.',
     },
@@ -129,12 +155,12 @@ export default {
     cancelled: '{username} retirou um pedido.',
     ended: {
       conversation: '{username} encerrou a conversa.',
-      social: '{username} parou os gestos.',
+      social: '{username} parou o flerte.',
       game: '{username} encerrou o jogo.',
       tic_tac_toe: '{username} encerrou o Jogo da Velha.',
     },
     message: '{username} mandou uma mensagem.',
-    gesture: '{username} mandou um gesto.',
+    gesture: '{username} mandou um flerte.',
     view: 'Ver',
     dismiss: 'Fechar',
   },

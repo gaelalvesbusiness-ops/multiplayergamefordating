@@ -302,8 +302,18 @@ test('a suspended player’s matches disappear for both at once, and come back w
 })
 
 test('every function players can call has been decided for suspended players', async () => {
-  // The 18+ area is on here, so what refuses Sam is the suspension, not the switch.
+  // The 18+ area, the quiz, Verdade ou Desafio, Modo Casal and view-once photos are on here, so
+  // what refuses Sam is the suspension, not the switch.
   await db.setSwitch('adult_area')
+  await db.setSwitch('quiz')
+  await db.setSwitch('truth_or_dare')
+  await db.setSwitch('couples_mode')
+  await db.setSwitch('couple_activities')
+  await db.setSwitch('view_once_photos')
+  await db.setSwitch('seduction_cards')
+  await db.setSwitch('game_responses')
+  await db.setSwitch('card_game_photos')
+  await db.setSwitch('personalized_quiz_questions')
   const sam = await db.addMember('Sam_F', { languages: ['pt'] })
   const ana = await db.addMember('Ana_F', { languages: ['pt'] })
   const bo = await db.addMember('Bo_F', { languages: ['pt'] })
@@ -324,6 +334,13 @@ test('every function players can call has been decided for suspended players', a
         kind,
       ])
     )[0].interaction_id
+  // Bo and Sam are partners in Modo Casal: the suspension ends that (couples.test.ts).
+  const [{ couple_id: couple }] = await db.as<{ couple_id: string }>(
+    bo,
+    'select * from invite_couple_partner($1)',
+    [sam],
+  )
+  await db.as(sam, 'select answer_couple_invitation($1, true)', [couple])
   const talking = await ask(sam, 'conversation')
   await db.as(ana, 'select * from accept_interaction($1)', [talking])
   await db.as(ana, 'select * from send_interaction_message($1, $2, gen_random_uuid())', [
@@ -345,6 +362,50 @@ test('every function players can call has been decided for suspended players', a
     'complete_turn(uuid,integer)': ['select complete_turn($1, 1)', [game.id], RESTRICTED],
     'finish_game(uuid)': ['select finish_game($1)', [game.id], RESTRICTED],
     'restart_game(uuid)': ['select restart_game($1)', [game.id], RESTRICTED],
+    // Cartas da Sedução: like every other move in a game, and nothing to read while it lasts.
+    'set_card_game_ready(uuid,text,boolean,integer,boolean)': [
+      `select set_card_game_ready($1, 'seduction', true, 1)`,
+      [room],
+      RESTRICTED,
+    ],
+    'draw_seduction_card(uuid,integer)': [
+      'select draw_seduction_card($1, 1)',
+      [game.id],
+      RESTRICTED,
+    ],
+    'choose_card_option(uuid,integer,text)': [
+      `select choose_card_option($1, 1, 'a')`,
+      [game.id],
+      RESTRICTED,
+    ],
+    'resolve_card_turn(uuid,integer,text)': [
+      `select resolve_card_turn($1, 1, 'done')`,
+      [game.id],
+      RESTRICTED,
+    ],
+    'lower_card_game_level(uuid,integer)': [
+      'select lower_card_game_level($1, 1)',
+      [game.id],
+      RESTRICTED,
+    ],
+    'get_card_game(uuid)': ['select get_card_game($1)', [room], RESTRICTED],
+    'get_card_game_turns(uuid)': ['select * from get_card_game_turns($1)', [game.id], RESTRICTED],
+    // Answers in the game: nothing to send while it lasts (gameResponses.test.ts).
+    'send_card_game_response(uuid,integer,text,uuid)': [
+      'select * from send_card_game_response($1, 1, $2, gen_random_uuid())',
+      [game.id, 'Oi'],
+      RESTRICTED,
+    ],
+    'send_card_game_photo(uuid,integer,text)': [
+      'select send_card_game_photo(gen_random_uuid(), 1, $1)',
+      ['AAAA'],
+      RESTRICTED,
+    ],
+    'open_card_game_photo(uuid)': [
+      'select * from open_card_game_photo(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
     // Tic-tac-toe: like every other move in a game.
     'join_tic_tac_toe(uuid)': ['select join_tic_tac_toe(gen_random_uuid())', [], RESTRICTED],
     'play_tic_tac_toe(uuid,integer,integer)': [
@@ -438,6 +499,174 @@ test('every function players can call has been decided for suspended players', a
       [match],
       /discovery_unavailable/,
     ],
+    // Their friends, as they can't invite or play with them meanwhile.
+    'get_my_friends()': ['select * from get_my_friends()', [], RESTRICTED],
+    // Entre Nós: nothing while it lasts, and their quizzes have ended (quiz.test.ts).
+    'get_quiz_partners()': ['select * from get_quiz_partners()', [], RESTRICTED],
+    'invite_to_quiz(uuid,text,integer)': [
+      'select * from invite_to_quiz($1, $2)',
+      [bo, 'trust'],
+      RESTRICTED,
+    ],
+    'accept_quiz(uuid)': ['select accept_quiz(gen_random_uuid())', [], RESTRICTED],
+    'submit_quiz_answer(uuid,integer,text,uuid)': [
+      'select * from submit_quiz_answer(gen_random_uuid(), 1, $1, gen_random_uuid())',
+      ['eyes'],
+      RESTRICTED,
+    ],
+    'mark_quiz_read(uuid)': ['select mark_quiz_read(gen_random_uuid())', [], RESTRICTED],
+    'get_my_quizzes()': ['select * from get_my_quizzes()', [], RESTRICTED],
+    'get_quiz_answers(uuid)': ['select * from get_quiz_answers(gen_random_uuid())', [], RESTRICTED],
+    // Questions players write for the quiz: nothing written, changed or read while it lasts
+    // (personalizedQuizQuestions.test.ts).
+    'create_quiz_question(uuid,text,text[])': [
+      'select * from create_quiz_question($1, $2, $3)',
+      [bo, 'Pergunta?', ['Um', 'Dois', 'Três']],
+      RESTRICTED,
+    ],
+    'update_quiz_question(uuid,text,text[])': [
+      'select update_quiz_question(gen_random_uuid(), $1, $2)',
+      ['Pergunta?', ['Um', 'Dois', 'Três']],
+      RESTRICTED,
+    ],
+    'get_my_quiz_questions()': ['select * from get_my_quiz_questions()', [], RESTRICTED],
+    'get_quiz_custom_questions(uuid)': [
+      'select * from get_quiz_custom_questions(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    // Whether a quiz can be skipped (designatedTesters.test.ts).
+    'can_skip_quiz_questions(uuid)': [
+      'select can_skip_quiz_questions(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    // Verdade ou Desafio: nothing while it lasts, and their games have ended
+    // (truthOrDare.test.ts).
+    'get_truth_or_dare_partners()': ['select * from get_truth_or_dare_partners()', [], RESTRICTED],
+    'invite_to_truth_or_dare(uuid,integer)': [
+      'select * from invite_to_truth_or_dare($1)',
+      [bo],
+      RESTRICTED,
+    ],
+    'accept_truth_or_dare(uuid)': [
+      'select accept_truth_or_dare(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    'set_truth_or_dare_level(uuid,integer)': [
+      'select * from set_truth_or_dare_level(gen_random_uuid(), 1)',
+      [],
+      RESTRICTED,
+    ],
+    'answer_truth_or_dare_raise(uuid,boolean)': [
+      'select answer_truth_or_dare_raise(gen_random_uuid(), true)',
+      [],
+      RESTRICTED,
+    ],
+    'spin_truth_or_dare(uuid,integer)': [
+      'select * from spin_truth_or_dare(gen_random_uuid(), 1)',
+      [],
+      RESTRICTED,
+    ],
+    'choose_truth_or_dare_for_partner(uuid,integer,text)': [
+      'select choose_truth_or_dare_for_partner(gen_random_uuid(), 1, $1)',
+      ['truth'],
+      RESTRICTED,
+    ],
+    'resolve_truth_or_dare_turn(uuid,integer,text)': [
+      'select resolve_truth_or_dare_turn(gen_random_uuid(), 1, $1)',
+      ['skipped'],
+      RESTRICTED,
+    ],
+    'get_my_truth_or_dare_games()': ['select * from get_my_truth_or_dare_games()', [], RESTRICTED],
+    'get_truth_or_dare_turns(uuid)': [
+      'select * from get_truth_or_dare_turns(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    'get_truth_or_dare_couple(uuid)': [
+      'select * from get_truth_or_dare_couple(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    // Answers in the game: nothing to read or send while it lasts (gameResponses.test.ts).
+    'get_truth_or_dare_mode(uuid)': [
+      'select * from get_truth_or_dare_mode(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    'send_truth_or_dare_response(uuid,integer,uuid,text,integer)': [
+      'select * from send_truth_or_dare_response(gen_random_uuid(), 1, gen_random_uuid(), $1)',
+      ['Oi'],
+      RESTRICTED,
+    ],
+    // View-once photos: nothing to read, agree to, send or open while it lasts, and their waiting
+    // photos stop being openable (viewOncePhotos.test.ts).
+    'get_truth_or_dare_photo_consent(uuid)': [
+      'select * from get_truth_or_dare_photo_consent(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    'get_truth_or_dare_photos(uuid)': [
+      'select * from get_truth_or_dare_photos(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    'send_truth_or_dare_photo(uuid,integer,text)': [
+      'select send_truth_or_dare_photo(gen_random_uuid(), 1, $1)',
+      ['AAAA'],
+      RESTRICTED,
+    ],
+    'open_truth_or_dare_photo(uuid)': [
+      'select * from open_truth_or_dare_photo(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    // Modo Casal: nothing while it lasts, and their couple has ended (couples.test.ts).
+    'create_couple_link()': ['select * from create_couple_link()', [], RESTRICTED],
+    'check_couple_link(text)': [
+      'select * from check_couple_link($1)',
+      ['x'.repeat(43)],
+      RESTRICTED,
+    ],
+    'invite_couple_partner(uuid)': ['select * from invite_couple_partner($1)', [bo], RESTRICTED],
+    'join_couples_mode(uuid,text,text)': [
+      'select join_couples_mode($1, $2, $3)',
+      [couple, '2026-12-22-draft', 'en'],
+      RESTRICTED,
+    ],
+    'join_couple_activities(uuid,text,text)': [
+      'select join_couple_activities($1, $2, $3)',
+      [couple, '2026-12-22-draft', 'en'],
+      RESTRICTED,
+    ],
+    'set_couple_focuses(uuid,text[])': [
+      'select set_couple_focuses($1, $2)',
+      [couple, ['trust']],
+      RESTRICTED,
+    ],
+    'start_couple_session(uuid)': ['select start_couple_session($1)', [couple], RESTRICTED],
+    'join_couple_session(uuid,integer,boolean,text[])': [
+      'select * from join_couple_session(gen_random_uuid(), 1, true, $1)',
+      [['essentials']],
+      RESTRICTED,
+    ],
+    'draw_couple_activity(uuid,integer)': [
+      'select * from draw_couple_activity(gen_random_uuid(), 1)',
+      [],
+      RESTRICTED,
+    ],
+    'resolve_couple_activity(uuid,integer,text)': [
+      'select resolve_couple_activity(gen_random_uuid(), 1, $1)',
+      ['done'],
+      RESTRICTED,
+    ],
+    'open_couple_room(uuid)': ['select open_couple_room($1)', [couple], RESTRICTED],
+    'get_my_couples()': ['select * from get_my_couples()', [], RESTRICTED],
+    'get_couple_sessions(uuid)': ['select * from get_couple_sessions($1)', [couple], RESTRICTED],
+    'get_couple_history(uuid)': ['select * from get_couple_history($1)', [couple], RESTRICTED],
+    'get_couple_insights(uuid)': ['select * from get_couple_insights($1)', [couple], RESTRICTED],
   }
   // Answers, but shows nobody.
   const hidden = ['get_friend(uuid)']
@@ -468,6 +697,12 @@ test('every function players can call has been decided for suspended players', a
     // Where they stand with the 18+ area (restricted), and marking an experience read.
     'get_area_status()',
     'mark_experience_read(uuid)',
+    // Cancelling their own partner invitation.
+    'cancel_couple_invitation(uuid)',
+    // How many quiz questions they could write (none, while suspended), and deleting one of
+    // theirs that's waiting.
+    'get_quiz_question_status()',
+    'delete_quiz_question(uuid)',
   ]
   // Keeping safe works for everyone: blocking, reporting, removing a match, and saying no to,
   // or stopping, an interaction.
@@ -476,12 +711,45 @@ test('every function players can call has been decided for suspended players', a
     'unblock_player(uuid)',
     'report_player(uuid,text,text,text)',
     'remove_match(uuid)',
+    'remove_friend(uuid)',
     'decline_interaction(uuid)',
     'end_interaction(uuid)',
     'report_ai_message(uuid,text,text)',
     // Leaving the 18+ area, or an experience, always works.
     'withdraw_area_agreement()',
     'withdraw_experience_consent(uuid)',
+    // Saying no to a quiz, or leaving one.
+    'close_quiz(uuid)',
+    // Saying no to a game of Verdade ou Desafio, or leaving one.
+    'close_truth_or_dare(uuid)',
+    // Saying no to a partner, leaving Modo Casal or couples challenges, removing the partner,
+    // ending a session, and saying, in Verdade ou Desafio, that the two aren't together. Saying
+    // yes is refused (below).
+    'answer_couple_link(text,boolean)',
+    'answer_couple_invitation(uuid,boolean)',
+    'leave_couples_mode(uuid)',
+    'remove_couple_partner(uuid)',
+    'leave_couple_activities(uuid)',
+    'end_couple_session(uuid)',
+    'set_truth_or_dare_together(uuid,boolean,text[])',
+    // Withdrawing from view-once photos, declining or taking back a photo, and reporting one.
+    // Agreeing is refused (below).
+    'set_truth_or_dare_photos(uuid,boolean,text,text)',
+    'close_truth_or_dare_photo(uuid)',
+    'report_truth_or_dare_photo(uuid,text,text)',
+    // The same in Cartas da Sedução (seductionCardPhotos.test.ts).
+    'set_card_game_photos(uuid,boolean,text,text)',
+    'close_card_game_photo(uuid)',
+    'report_card_game_photo(uuid,text,text)',
+    // Taking back an answer, reporting one, and saying the two aren't together; saying they are
+    // is refused (gameResponses.test.ts).
+    'withdraw_game_response(uuid)',
+    'report_game_response(uuid,text,text)',
+    'set_truth_or_dare_in_person(uuid,boolean)',
+    // Reporting a quiz question, and saying no to questions written by players; saying yes is
+    // refused (personalizedQuizQuestions.test.ts).
+    'report_quiz_question(uuid,integer,text,text)',
+    'set_quiz_question_preference(boolean)',
   ]
 
   // A function added later fails here until it's been decided.
@@ -519,7 +787,18 @@ test('every function players can call has been decided for suspended players', a
   assert.deepEqual(await db.as(sam, 'select * from get_feature_availability() order by feature'), [
     { feature: 'adult_area', available: false },
     { feature: 'ai_companion', available: false },
+    { feature: 'couple_activities', available: false },
+    { feature: 'couples_mode', available: false },
+    { feature: 'game_responses', available: false },
+    { feature: 'personalized_quiz_questions', available: false },
+    { feature: 'private_camera', available: false },
+    { feature: 'quiz', available: false },
+    { feature: 'seduction_card_camera', available: false },
+    { feature: 'seduction_card_photos', available: false },
+    { feature: 'seduction_cards', available: false },
     { feature: 'tic_tac_toe', available: false },
+    { feature: 'truth_or_dare', available: false },
+    { feature: 'view_once_photos', available: false },
   ])
   assert.equal(
     (await db.as<{ status: string }>(sam, 'select status from get_area_status()'))[0]?.status,
@@ -527,6 +806,44 @@ test('every function players can call has been decided for suspended players', a
   )
   await db.as(sam, 'select mark_experience_read(gen_random_uuid())')
   await db.as(sam, 'select withdraw_area_agreement()')
+  // Modo Casal: the suspension ended Sam's couple, so leaving finds it over, and saying yes to
+  // anything is refused.
+  assert.deepEqual(await db.as(sam, 'select leave_couples_mode($1) as status', [couple]), [
+    { status: 'ended' },
+  ])
+  assert.deepEqual(await db.as(sam, 'select remove_couple_partner($1) as status', [couple]), [
+    { status: 'ended' },
+  ])
+  await db.as(sam, 'select leave_couple_activities($1)', [couple])
+  await assert.rejects(
+    db.as(sam, 'select answer_couple_invitation($1, false)', [couple]),
+    /couple_not_found/,
+  )
+  await assert.rejects(
+    db.as(sam, 'select * from answer_couple_link($1, false)', ['x'.repeat(43)]),
+    /couple_invitation_not_found/,
+  )
+  for (const sql of [
+    'select answer_couple_invitation($1, true)',
+    `select * from answer_couple_link('${'x'.repeat(43)}', true) where $1::uuid is not null`,
+    "select set_truth_or_dare_together($1, true, '{}')",
+    "select set_truth_or_dare_photos($1, true, '2026-12-22-draft', 'pt-BR')",
+  ]) {
+    await assert.rejects(db.as(sam, sql, [couple]), RESTRICTED, sql)
+  }
+  for (const [sql, found] of [
+    ['select set_truth_or_dare_photos(gen_random_uuid(), false)', 'truth_or_dare_not_found'],
+    ['select close_truth_or_dare_photo(gen_random_uuid())', 'photo_not_found'],
+    [`select report_truth_or_dare_photo(gen_random_uuid(), 'spam')`, 'photo_not_found'],
+  ]) {
+    assert.equal(await db.as(sam, sql).catch((error: Error) => error.message), found, sql)
+  }
+  assert.deepEqual(
+    await db
+      .as(sam, "select set_truth_or_dare_together(gen_random_uuid(), false, '{}')")
+      .catch((error: Error) => error.message),
+    'truth_or_dare_not_found',
+  )
   assert.equal(
     (await db.as<{ available: boolean }>(sam, 'select available from get_ai_companion_status()'))[0]
       ?.available,
@@ -566,6 +883,14 @@ test('every function players can call has been decided for suspended players', a
   }
   assert.deepEqual(await db.as(ana, 'select match_id from get_my_matches()'), [])
   assert.deepEqual(await db.as(ana, 'select * from get_my_interactions()'), [])
+  assert.deepEqual(await db.as(bo, 'select * from get_my_friends()'), [])
+
+  // Removing a friend works, as keeping safe does.
+  await db.as(sam, 'select remove_friend($1)', [bo])
+  assert.deepEqual(
+    await db.owner('select 1 from friendships where $1 in (player_one_id, player_two_id)', [sam]),
+    [],
+  )
 })
 
 test('direct requests can’t lift a suspension, see it, or reopen a room', async () => {

@@ -5,7 +5,7 @@ import { portraitCaption, portraitFrame } from '@/components/profile/portraitSty
 import { useTranslation } from '@/hooks/useTranslation'
 import { findAvatar } from '@/lib/avatars'
 import { cn } from '@/lib/cn'
-import { prefersLessMotion } from '@/lib/effects'
+import { prefersLessMotion } from '@/lib/motion'
 import type { Candidate } from '@/services/discovery'
 import { PlayerFacts } from './PlayerFacts'
 
@@ -163,17 +163,17 @@ export function SwipeCard({ candidate, isRandom, leaving, onSwipe, onLeft }: Swi
         <span
           aria-hidden
           style={{ opacity: 'clamp(0, var(--drag), 1)' }}
-          className="absolute top-6 left-5 inline-flex -rotate-12 items-center gap-1.5 rounded-control border-3 border-white bg-heart/85 px-3 py-1 font-display text-2xl font-extrabold text-white uppercase shadow-glow"
+          className="absolute top-6 left-5 inline-flex -rotate-6 items-center gap-1.5 rounded-control border-2 border-champagne bg-crimson/90 px-3 py-1 text-xl font-semibold tracking-[0.12em] text-white uppercase shadow-card"
         >
-          <Heart aria-hidden className="size-6 fill-white" />
+          <Heart aria-hidden className="size-5" />
           {t('discover.deck.like')}
         </span>
         <span
           aria-hidden
           style={{ opacity: 'clamp(0, calc(var(--drag) * -1), 1)' }}
-          className="absolute top-6 right-5 inline-flex rotate-12 items-center gap-1.5 rounded-control border-3 border-white bg-velvet-950/85 px-3 py-1 font-display text-2xl font-extrabold text-white uppercase"
+          className="absolute top-6 right-5 inline-flex rotate-6 items-center gap-1.5 rounded-control border-2 border-velvet-200 bg-velvet-950/85 px-3 py-1 text-xl font-semibold tracking-[0.12em] text-white uppercase"
         >
-          <X aria-hidden className="size-6" />
+          <X aria-hidden className="size-5" />
           {t('discover.deck.skip')}
         </span>
       </figure>

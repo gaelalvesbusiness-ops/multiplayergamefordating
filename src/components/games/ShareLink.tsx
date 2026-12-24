@@ -6,13 +6,29 @@ import { TextField } from '@/components/ui/TextField'
 import { useTranslation } from '@/hooks/useTranslation'
 import { APP_NAME } from '@/lib/app'
 import { createInvitationLink } from '@/lib/invitationLink'
+import { sharedLinksOpenByThemselves } from '@/lib/platform'
 
 const COPIED_MESSAGE_MS = 2500
 
-/** An invitation's link, with ways to send it to a friend. Use it inside a Card. */
-export function ShareLink({ token }: { token: string }) {
+/**
+ * An invitation's link, with ways to send it to a friend. Use it inside a Card. A room's
+ * invitation, unless another page and message are given (Modo Casal's partner links). Where the
+ * link can't open the app by itself, it says where the other person pastes it: `where`.
+ */
+export function ShareLink({
+  token,
+  path,
+  message,
+  where = 'friends',
+}: {
+  token: string
+  path?: string
+  message?: string
+  where?: 'friends' | 'couples'
+}) {
   const { t } = useTranslation()
-  const link = createInvitationLink(token)
+  const link = createInvitationLink(token, path)
+  const pasteHint = sharedLinksOpenByThemselves ? null : t(`games.share.pasteHint.${where}`)
   const field = useRef<HTMLInputElement>(null)
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
@@ -42,7 +58,9 @@ export function ShareLink({ token }: { token: string }) {
     try {
       await navigator.share({
         title: APP_NAME,
-        text: t('games.share.message', { app: APP_NAME }),
+        text: [message ?? t('games.share.message', { app: APP_NAME }), pasteHint]
+          .filter(Boolean)
+          .join(' '),
         url: link,
       })
     } catch (error) {
@@ -61,6 +79,7 @@ export function ShareLink({ token }: { token: string }) {
         value={link}
         onFocus={(event) => event.target.select()}
       />
+      {pasteHint && <p className="text-sm text-ink-muted">{pasteHint}</p>}
       <div className="grid gap-3 sm:flex">
         {canShare && (
           <Button size="sm" onClick={() => void share()}>

@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/Card'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/cn'
-import { prefersLessMotion } from '@/lib/effects'
+import { prefersLessMotion } from '@/lib/motion'
 import {
   chooseMove,
   DIFFICULTIES,
@@ -110,7 +110,7 @@ function GameSettings({
         }}
       >
         <fieldset className="grid gap-3">
-          <legend id={difficultyId} className="mb-1 font-display text-lg font-bold">
+          <legend id={difficultyId} className="mb-1 font-display text-lg font-semibold">
             {t('ticTacToe.computerGame.difficulty')}
           </legend>
           <div className="grid grid-cols-3 gap-2">
@@ -126,7 +126,7 @@ function GameSettings({
           </div>
         </fieldset>
         <fieldset className="grid gap-3">
-          <legend id={startsId} className="mb-1 font-display text-lg font-bold">
+          <legend id={startsId} className="mb-1 font-display text-lg font-semibold">
             {t('ticTacToe.computerGame.whoStarts')}
           </legend>
           <div className="grid grid-cols-2 gap-2">
@@ -157,9 +157,9 @@ function Choice(props: { name: string; checked: boolean; onChange: () => void; l
   return (
     <label
       className={cn(
-        'grid min-h-12 cursor-pointer place-items-center rounded-control px-3 text-center font-display font-bold ring-2 transition has-focus-visible:ring-4 has-focus-visible:ring-champagne',
+        'grid min-h-12 cursor-pointer place-items-center rounded-control px-3 text-center font-semibold ring-2 transition has-focus-visible:ring-4 has-focus-visible:ring-champagne',
         props.checked
-          ? 'passion-gradient text-white shadow-glow ring-transparent'
+          ? 'bg-crimson text-white shadow-card ring-transparent'
           : 'bg-ivory text-crimson ring-crimson/25 hover:ring-crimson/50',
       )}
     >
@@ -233,7 +233,7 @@ function ComputerGame({
         />
       </div>
 
-      <p role="status" className="text-center font-display text-xl font-bold text-white">
+      <p role="status" className="text-center font-display text-xl font-semibold text-white">
         {status}
       </p>
 

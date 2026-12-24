@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react'
+import { Clock } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/cn'
@@ -8,7 +8,7 @@ interface PlaceholderSectionProps {
   description: string
 }
 
-/** Marks out where a future feature goes, with shimmering outlines of what's to come. */
+/** Marks out where a future feature goes, with quiet outlines of what's to come. */
 export function PlaceholderSection({ title, description }: PlaceholderSectionProps) {
   const headingId = useId()
   const { t } = useTranslation()
@@ -16,11 +16,11 @@ export function PlaceholderSection({ title, description }: PlaceholderSectionPro
   return (
     <section aria-labelledby={headingId}>
       <div className="flex items-center justify-between gap-4">
-        <h2 id={headingId} className="font-display text-2xl font-bold text-white">
+        <h2 id={headingId} className="font-display text-2xl font-semibold text-white">
           {title}
         </h2>
-        <p className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-flame/15 px-3 py-1 text-sm font-semibold text-blush ring-1 ring-flame/30">
-          <Sparkles aria-hidden className="size-3.5" />
+        <p className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-champagne ring-1 ring-champagne/40">
+          <Clock aria-hidden className="size-3.5" />
           {t('home.placeholder.comingSoon')}
         </p>
       </div>
@@ -30,8 +30,7 @@ export function PlaceholderSection({ title, description }: PlaceholderSectionPro
   )
 }
 
-const shimmer =
-  'bg-linear-to-r from-white/8 via-white/20 to-white/8 bg-size-[200%_100%] motion-safe:animate-shimmer'
+const outline = 'bg-white/10'
 
 function RowSpots() {
   return (
@@ -39,12 +38,12 @@ function RowSpots() {
       {[0, 1, 2].map((row) => (
         <div
           key={row}
-          className="flex h-18 items-center gap-4 rounded-card border-2 border-dashed border-white/15 bg-white/3 px-4"
+          className="flex h-18 items-center gap-4 rounded-card border border-dashed border-white/15 bg-white/3 px-4"
         >
-          <div className={cn('size-10 rounded-full', shimmer)} />
+          <div className={cn('size-10 rounded-full', outline)} />
           <div className="grid flex-1 gap-2">
-            <div className={cn('h-3 w-2/5 rounded-full', shimmer)} />
-            <div className={cn('h-3 w-3/5 rounded-full opacity-60', shimmer)} />
+            <div className={cn('h-3 w-2/5 rounded-full', outline)} />
+            <div className={cn('h-3 w-3/5 rounded-full opacity-60', outline)} />
           </div>
         </div>
       ))}

@@ -27,7 +27,7 @@ export function DiscoverySettingsSection({ availability }: { availability: Avail
 
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="font-display text-2xl font-bold text-white">
+      <h2 id={headingId} className="font-display text-2xl font-semibold text-white">
         {t('settings.discovery.title')}
       </h2>
       <p className="mt-1 text-velvet-200">{t('settings.discovery.description')}</p>

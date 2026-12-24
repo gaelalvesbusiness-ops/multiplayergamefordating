@@ -1,8 +1,9 @@
-// Interactions between matched players: asking, answering, predefined conversations, gestures and
+// Interactions between matched players: asking, answering, predefined conversations, flirting and
 // games, and the rules that keep them safe, whatever the app asks.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, test } from 'node:test'
+import { GESTURES, RETIRED_GESTURES } from '../src/lib/messageCatalog.ts'
 import { awayFromMinuteEnd, createDatabase } from './database.ts'
 
 const db = await createDatabase()
@@ -11,6 +12,7 @@ await db.openDiscovery()
 
 // Either no right at all, or no rule that allows it.
 const DENIED = /permission denied|row-level security/
+const HOUR = 3600
 
 interface Outcome {
   interaction_id: string
@@ -246,7 +248,8 @@ test('a request can be declined, cancelled or left to expire, and each is final'
   // The player who was declined waits an hour before asking for the same again.
   await assert.rejects(ask(one, match), /request_cooldown/)
   // The other player isn't held back, and nor is another kind.
-  assert.equal((await ask(one, match, 'social')).status, 'pending')
+  const social = await ask(one, match, 'social')
+  assert.equal(social.status, 'pending')
   await db.owner(
     `update interactions set closed_at = now() - interval '61 minutes' where id = $1`,
     [declined.interaction_id],
@@ -261,21 +264,22 @@ test('a request can be declined, cancelled or left to expire, and each is final'
   await assert.rejects(decline(two, cancelled.interaction_id), /interaction_cancelled/)
   await assert.rejects(end(one, cancelled.interaction_id), /interaction_cancelled/)
 
-  // Conversations wait 24 hours for an answer; games, an hour.
+  // Invitations to talk or swap gestures wait 48 hours for an answer; games, an hour.
   const conversation = await ask(two, match)
   const game = await ask(two, match, 'game')
   const lifetimes = await db.owner<{ kind: string; hours: number }>(
     `select kind, extract(epoch from expires_at - created_at)::int / 3600 as hours
-     from interactions where id in ($1, $2) order by kind`,
-    [conversation.interaction_id, game.interaction_id],
+     from interactions where id in ($1, $2, $3) order by kind`,
+    [conversation.interaction_id, game.interaction_id, social.interaction_id],
   )
   assert.deepEqual(lifetimes, [
-    { kind: 'conversation', hours: 24 },
+    { kind: 'conversation', hours: 48 },
     { kind: 'game', hours: 1 },
+    { kind: 'social', hours: 48 },
   ])
 
   await db.owner(
-    `update interactions set created_at = now() - interval '25 hours',
+    `update interactions set created_at = now() - interval '49 hours',
        expires_at = now() - interval '1 hour' where id in ($1, $2)`,
     [conversation.interaction_id, game.interaction_id],
   )
@@ -380,10 +384,10 @@ test('only messages from the list are accepted, and only for their kind of inter
     await assert.rejects(send(one, id, made_up), /invalid_message/, made_up)
   }
   await assert.rejects(send(one, id, null as unknown as string), /invalid_request/)
-  // Gestures are for the social interaction, and messages for conversations.
-  await assert.rejects(send(one, id, 'gestures.wave'), /invalid_message/)
+  // Flirting gestures are for the social interaction, and messages for conversations.
+  await assert.rejects(send(one, id, 'gestures.wink'), /invalid_message/)
   await assert.rejects(send(one, social, 'greetings.hello'), /invalid_message/)
-  await send(one, social, 'gestures.wave')
+  await send(one, social, 'gestures.wink')
   // A message that has been switched off can't be sent, but keeps its meaning where it was.
   await send(one, id, 'reactions.wow')
   await db.owner(`update predefined_messages set is_active = false where id = 'reactions.wow'`)
@@ -415,6 +419,130 @@ test('only messages from the list are accepted, and only for their kind of inter
   ]) {
     await assert.rejects(db.as(one, sql), DENIED, sql)
   }
+})
+
+test('flirting replaced the friendly gestures: each flirt can be sent, the old gestures can’t, and histories keep them', async () => {
+  const { one, two, match, id } = await talking('social')
+
+  // A history from before: a friendly gesture sent while it was still offered.
+  await db.owner(`update predefined_messages set is_active = true where id = 'gestures.wave'`)
+  await send(two, id, 'gestures.wave')
+  await db.owner(`update predefined_messages set is_active = false where id = 'gestures.wave'`)
+
+  for (const gesture of RETIRED_GESTURES) {
+    await assert.rejects(send(one, id, `gestures.${gesture}`), /invalid_message/, gesture)
+  }
+  for (const gesture of GESTURES) await send(one, id, `gestures.${gesture}`)
+
+  // Both read the same history, the old gesture included, each as theirs or the other's.
+  const expected = ['gestures.wave', ...GESTURES.map((gesture) => `gestures.${gesture}`)]
+  for (const [player, mine] of [
+    [one, (index: number) => index > 0],
+    [two, (index: number) => index === 0],
+  ] as const) {
+    const read = await history(player, match, { kind: 'social' })
+    assert.deepEqual(
+      read.map((message) => message.message_id),
+      expected,
+    )
+    assert.deepEqual(
+      read.map((message) => message.is_mine),
+      expected.map((_, index) => mine(index)),
+    )
+  }
+
+  // Flirting is only between the two: it ends for both, and asks for a yes again.
+  await end(two, id)
+  await assert.rejects(send(one, id, 'gestures.wink'), /interaction_ended/)
+  const again = await ask(one, match, 'social')
+  assert.equal(again.status, 'pending')
+  await assert.rejects(send(one, again.interaction_id, 'gestures.wink'), /interaction_pending/)
+})
+
+test('a request runs out by the database’s clock: 48 hours to talk or flirt, an hour for a game', async () => {
+  const { one, two, match } = await pair()
+  await db.setSwitch('tic_tac_toe')
+  const conversation = (await ask(one, match)).interaction_id
+  const social = (await ask(one, match, 'social')).interaction_id
+  const game = (await ask(one, match, 'game')).interaction_id
+  const ticTacToe = (await ask(two, match, 'tic_tac_toe')).interaction_id
+  await db.setSwitch('tic_tac_toe', false)
+  const ids = [conversation, social, game, ticTacToe]
+
+  // Exactly, whatever the app's clock says: the app is never asked when.
+  const lifetimes = await db.owner<{ kind: string; seconds: number }>(
+    `select kind, extract(epoch from expires_at - created_at)::int as seconds
+     from interactions where id = any($1) order by kind`,
+    [ids],
+  )
+  assert.deepEqual(lifetimes, [
+    { kind: 'conversation', seconds: 48 * HOUR },
+    { kind: 'game', seconds: HOUR },
+    { kind: 'social', seconds: 48 * HOUR },
+    { kind: 'tic_tac_toe', seconds: HOUR },
+  ])
+  // Each player is told the same moment, to show it.
+  for (const player of [one, two]) {
+    const told = new Map((await shown(player)).map((row) => [row.interaction_id, row.expires_at]))
+    const stored = await db.owner<{ id: string; expires_at: string }>(
+      'select id, expires_at from interactions where id = any($1)',
+      [ids],
+    )
+    for (const row of stored) {
+      assert.equal(String(told.get(row.id)), String(row.expires_at), row.id)
+    }
+  }
+
+  /** Moves a request back in time, as if it had been made `ago` before now. */
+  const age = (id: string, ago: string, lifetime: string) =>
+    db.owner(
+      `update interactions set created_at = now() - $2::interval,
+         expires_at = now() - $2::interval + $3::interval where id = $1`,
+      [id, ago, lifetime],
+    )
+
+  // A minute before the end, it can still be accepted.
+  await age(conversation, '47 hours 59 minutes', '48 hours')
+  assert.equal((await accept(two, conversation)).status, 'accepted')
+  await age(game, '59 minutes', '1 hour')
+  assert.equal((await accept(two, game)).status, 'accepted')
+
+  // At the end, it can't: it shows as expired to both, and can't be answered.
+  await age(social, '48 hours', '48 hours')
+  await age(ticTacToe, '1 hour', '1 hour')
+  await assert.rejects(accept(two, social), /interaction_expired/)
+  await assert.rejects(accept(one, ticTacToe), /interaction_expired/)
+  for (const player of [one, two]) {
+    const statuses = new Map((await shown(player)).map((row) => [row.interaction_id, row.status]))
+    assert.equal(statuses.get(social), 'expired')
+    assert.equal(statuses.get(ticTacToe), 'expired')
+  }
+  // A new request starts its own 48 hours.
+  const fresh = await ask(one, match, 'social')
+  assert.notEqual(fresh.interaction_id, social)
+  assert.equal(fresh.status, 'pending')
+})
+
+test('a private invitation link still lasts 24 hours, and likes never run out', async () => {
+  const player = await db.addPlayer()
+  const { id } = await db.invite(player)
+  const [link] = await db.owner<{ seconds: number }>(
+    `select extract(epoch from expires_at - created_at)::int as seconds
+     from game_invitations where id = $1`,
+    [id],
+  )
+  assert.equal(link?.seconds, 24 * HOUR)
+
+  // A like has no expiry: it waits until the other player likes back, skips, or it's cleared
+  // after six months unanswered.
+  const columns = await db.owner<{ column_name: string }>(
+    `select column_name from information_schema.columns
+     where table_schema = 'public' and table_name = 'discovery_actions'`,
+  )
+  assert.equal(
+    columns.some((column) => column.column_name.includes('expire')),
+    false,
+  )
 })
 
 test('only the two players can read their messages and interactions', async () => {

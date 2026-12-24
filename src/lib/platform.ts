@@ -8,6 +8,12 @@ export const isNativeApp = Capacitor.isNativePlatform()
 export const APP_RESUMED_EVENT = 'app-resumed'
 
 /**
+ * Sent when the native app goes into the background. The private camera turns off and an open
+ * view-once photo closes then, as they do when a browser tab is hidden.
+ */
+export const APP_PAUSED_EVENT = 'app-paused'
+
+/**
  * Where an email link should bring the player back to: this site on the web,
  * and the app itself in the Android and iOS apps.
  */
@@ -21,6 +27,15 @@ export function returnLink(path: string): string {
  * VITE_PUBLIC_APP_URL says where it is. Without it, the link only works for
  * someone who has the app installed.
  */
+/**
+ * Whether a link given to someone else opens by itself on their device: true on the web, and in
+ * the native apps when VITE_PUBLIC_APP_URL gives them a website. Otherwise the link only works
+ * when pasted into the app (PasteInvitationLink), since chats and browsers don't open the app's
+ * own links.
+ */
+export const sharedLinksOpenByThemselves =
+  !isNativeApp || !!import.meta.env.VITE_PUBLIC_APP_URL?.trim()
+
 export function shareableLink(path: string): string {
   if (!isNativeApp) return window.location.origin + path
   const site = import.meta.env.VITE_PUBLIC_APP_URL?.trim().replace(/\/+$/, '')

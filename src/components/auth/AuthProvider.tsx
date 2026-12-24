@@ -2,7 +2,11 @@ import type { User } from '@supabase/supabase-js'
 import { useEffect, useState, type ReactNode } from 'react'
 import { AuthContext, type AuthStatus } from '@/hooks/useAuth'
 import { forgetRecoveryLink, isRecoveringPassword } from '@/lib/authLink'
-import { forgetReceivedInvitation, forgetSentInvitations } from '@/lib/invitationLink'
+import {
+  forgetReceivedCoupleLink,
+  forgetReceivedInvitation,
+  forgetSentInvitations,
+} from '@/lib/invitationLink'
 import { APP_RESUMED_EVENT } from '@/lib/platform'
 import { getSupabase } from '@/lib/supabase'
 import { SetupNeededPage } from '@/pages/SetupNeededPage'
@@ -38,7 +42,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Whoever uses this device next shouldn't find the player's invitations.
         // Visitors keep theirs, because they have to log in to answer it.
         forgetSentInvitations()
-        if (wasLoggedIn) forgetReceivedInvitation()
+        if (wasLoggedIn) {
+          forgetReceivedInvitation()
+          forgetReceivedCoupleLink()
+        }
       }
       wasLoggedIn = nextUser !== null
       if (nextUser) setAccountGone(false)

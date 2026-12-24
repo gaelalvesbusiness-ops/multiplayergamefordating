@@ -43,6 +43,7 @@ export function InteractionsProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<{ userId: string; news: News } | null>(null)
   const [connected, setConnected] = useState(false)
   const latestRequest = useRef(0)
+  const shownRequest = useRef(0)
   const previous = useRef<{ userId: string; byId: Map<string, Interaction> } | null>(null)
   const viewing = useRef<{ matchId: string; kind: TalkKind } | null>(null)
   const told = useRef(new Set<string>())
@@ -65,8 +66,10 @@ export function InteractionsProvider({ children }: { children: ReactNode }) {
     const request = ++latestRequest.current
 
     return getInteractions().then(({ data, failure }) => {
-      // A newer request is on its way, and it will have fresher answers.
-      if (request !== latestRequest.current) return
+      // Shown unless a newer answer already is. An older one still on its way when a newer
+      // request starts is shown when it comes, rather than waiting for the newer one.
+      if (request < shownRequest.current) return
+      shownRequest.current = request
       // The player can no longer see matches: what's showing is out of date. Discovery's status
       // is read again, which says why, and whatever follows the interactions reads again too.
       if (failure?.code === 'discovery_unavailable') {
@@ -125,6 +128,8 @@ export function InteractionsProvider({ children }: { children: ReactNode }) {
     if (!userId || !available) return
 
     void refresh()
+    // Live updates already working means that request went with them on: nothing to catch up on.
+    let joining = true
     const stopWatching = watchPlayer(
       userId,
       {
@@ -132,11 +137,12 @@ export function InteractionsProvider({ children }: { children: ReactNode }) {
         onConnection: (isConnected) => {
           setConnected(isConnected)
           // Catch up on anything missed while disconnected, messages included.
-          if (isConnected) refreshSoon()
+          if (isConnected && !joining) refreshSoon()
         },
       },
       'interactions',
     )
+    joining = false
 
     return () => {
       stopWatching()

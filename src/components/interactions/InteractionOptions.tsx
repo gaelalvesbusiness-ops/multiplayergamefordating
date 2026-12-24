@@ -15,7 +15,7 @@ import {
 import { useNow } from '@/hooks/useNow'
 import { useTranslation, type Translation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/cn'
-import { formatTimeUntil } from '@/lib/dates'
+import { formatDeadline, formatTimeUntil } from '@/lib/dates'
 import { roomPath, talkPath } from '@/routes/paths'
 import type { Match } from '@/services/discovery'
 import type { Failure, Result } from '@/services/failures'
@@ -52,7 +52,7 @@ export function InteractionOptions({ match }: { match: Match }) {
   return (
     <section aria-labelledby={headingId} className="grid gap-4">
       <div>
-        <h2 id={headingId} className="font-display text-2xl font-bold text-white">
+        <h2 id={headingId} className="font-display text-2xl font-semibold text-white">
           {t('interactions.heading')}
         </h2>
         <p className="mt-1 text-velvet-200">{t('interactions.intro')}</p>
@@ -106,6 +106,10 @@ export interface InteractionOptionProps {
   interaction: Interaction | null
   /** Whether to move focus to its button as it appears, such as after ending what it replaces. */
   autoFocus?: boolean
+  /** Said first, such as why nothing can be sent on the screen it's on. */
+  note?: string | null
+  /** Without its name and description, where the screen already says what it is. */
+  compact?: boolean
 }
 
 export function InteractionOption({
@@ -114,6 +118,8 @@ export function InteractionOption({
   loading,
   interaction,
   autoFocus = false,
+  note = null,
+  compact = false,
 }: InteractionOptionProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -172,12 +178,15 @@ export function InteractionOption({
   const ask = () => run('ask', () => requestInteraction(match.id, kind))
 
   let statusText: string | null = null
+  // By when an incoming request must be answered. The database set it, and refuses a late answer.
+  let deadlineText: string | null = null
   let actions
   if (loading) {
     actions = null
   } else if (open?.status === 'pending' && open.isMine) {
     statusText = t('interactions.status.waiting', {
       username,
+      date: formatDeadline(open.expiresAt),
       time: formatTimeUntil(open.expiresAt, now),
     })
     actions = (
@@ -194,6 +203,10 @@ export function InteractionOption({
     )
   } else if (open?.status === 'pending') {
     statusText = t(`interactions.kinds.${kind}.incoming`, { username })
+    deadlineText = t('interactions.status.answerBy', {
+      date: formatDeadline(open.expiresAt),
+      time: formatTimeUntil(open.expiresAt, now),
+    })
     actions = (
       <>
         <Button
@@ -274,14 +287,14 @@ export function InteractionOption({
       role="group"
       aria-labelledby={titleId}
       aria-busy={loading}
-      className="grid h-full content-start gap-4"
+      className={cn('grid h-full content-start', compact ? 'gap-3 p-4 sm:p-5' : 'gap-4')}
     >
-      <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full passion-gradient text-white shadow-glow">
+      <div className={cn('flex items-start gap-3', compact && 'sr-only')}>
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-wine text-champagne ring-1 ring-champagne/30">
           <Icon aria-hidden className="size-5" />
         </span>
         <div className="min-w-0">
-          <h3 id={titleId} className="font-display text-xl font-bold">
+          <h3 id={titleId} className="font-display text-xl font-semibold">
             {t(`interactions.kinds.${kind}.name`)}
           </h3>
           <p className="text-sm text-ink-muted">{t(`interactions.kinds.${kind}.description`)}</p>
@@ -290,7 +303,9 @@ export function InteractionOption({
 
       {/* Read out when it changes, such as when the other player answers. */}
       <div aria-live="polite" className="grid gap-1 empty:hidden">
+        {note && <p className="font-semibold wrap-anywhere text-wine">{note}</p>}
         {statusText && <p className="font-semibold wrap-anywhere">{statusText}</p>}
+        {deadlineText && <p className="text-sm text-ink-muted">{deadlineText}</p>}
         {coolingDown && !open && (
           <p className="text-sm text-ink-muted">
             {t('interactions.status.askAgainAt', {
@@ -299,7 +314,7 @@ export function InteractionOption({
           </p>
         )}
         {unread > 0 && (
-          <p className="justify-self-start rounded-full passion-gradient px-2.5 py-0.5 text-sm font-bold text-white shadow-glow">
+          <p className="justify-self-start rounded-full bg-crimson px-2.5 py-0.5 text-sm font-bold text-white">
             {t('interactions.list.unread', { count: unread })}
           </p>
         )}

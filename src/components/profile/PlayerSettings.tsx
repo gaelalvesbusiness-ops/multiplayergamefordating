@@ -1,4 +1,4 @@
-import { CircleCheck, EyeOff, Moon, Sparkles } from 'lucide-react'
+import { CircleCheck, CircleDot, EyeOff, Moon } from 'lucide-react'
 import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { DiscoverySettingsSection } from '@/components/discovery/DiscoverySettingsSection'
 import { LoadFailure } from '@/components/LoadFailure'
@@ -21,7 +21,7 @@ type Setting = 'language' | 'country' | 'showCountry' | 'availability'
 /** What happened to the last change to a setting. */
 type SaveState = { status: 'saving' } | { status: 'saved' } | { status: 'failed'; message: string }
 
-const availabilityIcons = { available: Sparkles, busy: Moon, hidden: EyeOff }
+const availabilityIcons = { available: CircleDot, busy: Moon, hidden: EyeOff }
 
 /**
  * The player's own settings: language, country and availability, each saved as soon as it
@@ -53,7 +53,7 @@ export function PlayerSettings({ userId }: { userId: string }) {
   return (
     <>
       <section aria-labelledby={headingId}>
-        <h2 id={headingId} className="font-display text-2xl font-bold text-white">
+        <h2 id={headingId} className="font-display text-2xl font-semibold text-white">
           {t('settings.title')}
         </h2>
         <p className="mt-1 text-velvet-200">{t('settings.description')}</p>
@@ -137,7 +137,7 @@ function LanguageSetting({
           const value = event.target.value
           onChoose(isLanguage(value) ? value : null)
         }}
-        className="mt-1.5 h-13 w-full min-w-0 cursor-pointer rounded-control border-2 border-field bg-ivory px-4 text-base text-ink transition hover:border-crimson/70 focus:border-crimson focus:bg-ivory-tint"
+        className="mt-1.5 h-13 w-full min-w-0 cursor-pointer rounded-control border-[1.5px] border-field bg-ivory px-4 text-base text-ink transition hover:border-crimson/70 focus:border-crimson focus:bg-ivory-tint"
       >
         <option value="auto">
           {t('settings.language.automatic', { language: LANGUAGE_NAMES[deviceLanguage()] })}
@@ -183,7 +183,7 @@ function AvailabilitySetting({
             <label
               key={availability}
               className={cn(
-                'relative flex cursor-pointer gap-3 rounded-control border-2 border-field p-3 transition',
+                'relative flex cursor-pointer gap-3 rounded-control border-[1.5px] border-field p-3 transition',
                 'hover:border-crimson/70 has-checked:border-crimson has-checked:bg-crimson/6',
                 'has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-crimson',
                 'has-disabled:cursor-not-allowed has-disabled:opacity-60',
@@ -229,9 +229,6 @@ function ConnectionStatus() {
       <h3 className="font-semibold text-ink">{t('settings.connection.label')}</h3>
       <p className="mt-1 flex items-center gap-2 font-semibold">
         <span aria-hidden className="relative flex size-3 shrink-0">
-          {isOnline && (
-            <span className="absolute inset-0 rounded-full bg-online opacity-75 motion-safe:animate-ping" />
-          )}
           <span
             className={cn(
               'relative size-3 rounded-full border-2',

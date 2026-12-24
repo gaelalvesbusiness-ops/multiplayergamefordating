@@ -63,6 +63,21 @@ export default {
     copied: 'Copied',
     copiedStatus: 'Link copied.',
     copyFailed: 'We couldn’t copy the link. It’s selected, so you can copy it yourself.',
+    // In the Android and iOS apps, where a link can't open the app from a chat or a browser.
+    pasteHint: {
+      friends:
+        'On the other phone: open the app, go to Friends, and paste the link under “Got a link?”.',
+      couples:
+        'On the other phone: open the app, go to Play, then Modo Casal, and paste the link under “Got a link from your partner?”.',
+    },
+  },
+  // Where a player pastes an invitation link they were sent (Friends).
+  paste: {
+    title: 'Got a link?',
+    text: 'If someone sent you an invitation link, paste it here to open it.',
+    label: 'Invitation link',
+    open: 'Open the invitation',
+    notALink: 'That doesn’t look like an invitation link. Copy the whole link and paste it again.',
   },
   invite: {
     welcome:
@@ -129,5 +144,37 @@ export default {
     sendLink: 'Send a private link',
     yourFriends: 'Your friends',
     yourFriendsDescription: 'Everyone you add will show up here.',
+    listDescription:
+      'When someone accepts your invitation, or you accept theirs, you become friends.',
+    loadFailed: 'We couldn’t load your friends. {reason}',
+    empty: {
+      title: 'No friends yet',
+      text: 'Send someone a private link. Once they accept it, you’re friends, and they show up here.',
+    },
+    lastPlayed: 'Last played together on {date}',
+    since: 'Friends since {date}',
+    openRoom: 'Open room',
+    openRoomName: 'Open room with {username}',
+    inviteAgain: 'Invite again',
+    inviteAgainName: 'Invite again: {username}',
+    options: 'Options',
+    optionsName: 'Options for {username}',
+    remove: {
+      label: 'Remove friend',
+      question:
+        'Remove {username} from your friends? You’ll come off their list too. Rooms you share stay open.',
+      confirm: 'Remove',
+      keep: 'Keep',
+      done: '{username} is no longer on your friends list.',
+    },
+    block: {
+      label: 'Block',
+      question:
+        'Block {username}? You stop being friends, rooms you share close, and neither of you will see the other again. They aren’t told.',
+      confirm: 'Block',
+      keep: 'Cancel',
+      done: 'You blocked {username}.',
+    },
+    report: 'Report',
   },
 }
