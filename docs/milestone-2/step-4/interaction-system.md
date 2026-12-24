@@ -2,17 +2,19 @@
 
 Milestone 2, Step 4. Written on 14 December 2026.
 
+> **Update, 17 December 2026.** Requests to talk or to swap gestures now wait **48 hours** instead of 24, from [`let_match_invitations_wait_two_days`](../../../supabase/migrations/20261220120000_let_match_invitations_wait_two_days.sql), at the client's request. It's applied to the test project only: the live project keeps 24 hours until it's applied there. Game requests still wait an hour.
+
 A match on its own lets two players do nothing together. One of them asks for an **interaction**, the other says yes or no, and it starts only once they've said yes. Either of them can end it at any time. The database enforces every rule here, whatever the app sends.
 
 ## The three kinds
 
 | Kind           | Called in the app                     | What it is                                                                                                            | A request waits |
 | -------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `conversation` | Conversation (Conversa, Conversación) | Chatting with [predefined messages](predefined-conversations.md). Never free text.                                    | 24 hours        |
-| `social`       | Friendly gestures                     | Swapping gestures, such as a wave or a fist bump. This is the brief's "social interaction".                           | 24 hours        |
+| `conversation` | Conversation (Conversa, Conversación) | Chatting with [predefined messages](predefined-conversations.md). Never free text.                                    | 48 hours        |
+| `social`       | Friendly gestures                     | Swapping gestures, such as a wave or a fist bump. This is the brief's "social interaction".                           | 48 hours        |
 | `game`         | Card game                             | The existing card game. Accepting opens a private room for the two of them. [The card game](#the-card-game) has more. | 1 hour          |
 
-A game is for playing now, so its request lasts an hour. A conversation or gestures can wait until the other player next opens the app.
+A game is for playing now, so its request lasts an hour. A conversation or gestures can wait until the other player next opens the app, even on another day.
 
 Nothing else is offered: no AI, no adult content, no other games, nothing paid, and nothing shown as "coming soon". [Adding a kind](#adding-a-kind-later) says how a later step would add one.
 
@@ -88,7 +90,7 @@ Nobody can ask themselves, answer their own request, or reach a match that isn't
 
 Over the limit, the database answers `too_many_requests`, or `too_many_messages` for messages, and the app says to wait a moment. A request that's refused for any reason doesn't count.
 
-**Why these numbers.** 24 hours matches invitation links, which players already know. An hour for a game is long enough to finish what you're doing, short enough that an old request doesn't drop someone into a room when they've moved on. An hour after a "Not now" is a respectful pause that doesn't stop two people who changed their minds. 30 messages a minute is one every two seconds, which nobody tapping predefined messages needs to go over. These are settings in [the migration](database-migrations.md) and easy to change in a later one.
+**Why these numbers.** 48 hours leaves time for the other player to open the app on another day: the client found 24 too short. An hour for a game is long enough to finish what you're doing, short enough that an old request doesn't drop someone into a room when they've moved on. An hour after a "Not now" is a respectful pause that doesn't stop two people who changed their minds. 30 messages a minute is one every two seconds, which nobody tapping predefined messages needs to go over. These are settings in [the migration](database-migrations.md) and easy to change in a later one.
 
 ## Taking turns
 
@@ -117,7 +119,7 @@ Players can ask from the match screen, or from the conversation or gestures scre
 | Where things stand        | The card says                                                 | Buttons                                             |
 | ------------------------- | ------------------------------------------------------------- | --------------------------------------------------- |
 | Nothing yet, or it's over | How the last one ended, if it did                             | Ask to chat / Ask to swap gestures / Invite to play |
-| Waiting for their answer  | "Waiting for Ben to answer. The request expires in 23 hours." | Withdraw request                                    |
+| Waiting for their answer  | "Waiting for Ben to answer. The request expires in 47 hours." | Withdraw request                                    |
 | They asked                | "Ben wants to chat with you."                                 | Accept, Not now                                     |
 | Started                   | "You're chatting."                                            | Open the conversation (or Go to the room), End      |
 | They said "Not now"       | "Ben said not now." and "You can ask again in 59 minutes."    | Ask, disabled until then                            |

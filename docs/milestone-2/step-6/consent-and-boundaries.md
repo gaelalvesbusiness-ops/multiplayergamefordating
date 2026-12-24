@@ -42,6 +42,7 @@ Saving "open" with no theme says "Choose at least one theme, or turn off invitat
 
 - Nobody can invite a player until that player is open to invitations.
 - A match sees only the themes both of them chose, and only when both are open and both can enter the area. They never see the rest of the other's list. If the two have none in common, the card says "There's no theme you can invite Bea to right now." That gives no hint of which side is missing: either of them may have chosen no theme, chosen different ones, or not be in the area.
+- **Matches you can invite,** on the area's page, gathers what those cards would show: each match the two have a theme in common with, with those themes. It reads the player's 10 newest matches, each through the same function as the card, `get_experience_options`. A match with nothing in common is simply left out, and when nobody is listed the page says only that a match appears there once they're in the area too, open to invitations and have chosen one of your themes. It gives no hint of which side is missing either.
 - Nothing about preferences is sent in live updates, shown on profiles, or used for anything else: not discovery, not matching, not ordering. Nothing is worked out from them about a player who hasn't chosen to share them.
 
 **Recorded** (`private.experience_preferences`): one row per player, whether they're open, the themes (20 at most), and when they last changed it. **Deleted** when the player leaves the area or deletes their account.

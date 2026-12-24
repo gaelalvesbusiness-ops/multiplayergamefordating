@@ -1,171 +1,162 @@
 # Visual identity
 
-Multiplayergame for dating should feel like a night out: bright, warm, flirty and a little glamorous, the way a good dating app does, not a children's card game or a business tool. The client asked for red, burgundy or wine, and named Tinder's red as a reference. The app takes that direction its own way: a glowing ruby background, crisp white cards, glossy raspberry-to-red buttons and gold sparkle. Tinder's pink-to-orange flame and its layouts aren't used.
+Multiplayergame for dating should feel like an evening out for two adults: warm, sensual and quietly premium, like a good wine bar, not a children's card game or a business tool. The client asked for red, burgundy or wine. In Milestone 3 they asked to keep the warm reds but drop the floating hearts and romantic animations, which felt too cute. So the app now uses ruby, burgundy and dark wine with restrained gold, on clean, still backgrounds, and leaves the decoration out.
 
-An earlier version on 13 December used a darker wine-black background, a serif for headlines and arched portraits. It was replaced the same day because it felt too heavy for a dating game.
+The earlier looks, for the record: a darker wine-black design on 13 December 2026, replaced the same day as too heavy; then a bright, flirty ruby with drifting hearts, sparkles and bursts of hearts, used until Milestone 3, Step 1 (22 December 2026).
 
 Every colour, font, corner and shadow is a token at the top of `src/styles/index.css`. Use the tokens, not new colours. To see them together, run the dev server and open http://localhost:5173/style-guide.
 
 ## Palette
 
-The token names `velvet` and `ivory` come from the darker version. Their values are now brighter, but the names were kept so that every screen didn't have to change.
+The token names `velvet` and `ivory` come from the first version. Their values changed with each look, but the names were kept so that every screen didn't have to change.
 
-| Token        | HEX       | Use                                                                                     |
-| ------------ | --------- | --------------------------------------------------------------------------------------- |
-| `velvet-950` | `#1c0410` | The darkest shade: the edge of the screen, the phone tab bar                            |
-| `velvet-900` | `#2a0616` | The background behind every screen, and the browser and status bar colour               |
-| `velvet-800` | `#3d0a22` | An avatar that hasn't been chosen yet                                                   |
-| `velvet-700` | `#5a1034` | Not used yet: kept for lines on the background                                          |
-| `velvet-600` | `#7d1a48` | Scroll bars, the icon in an avatar that hasn't been chosen                              |
-| `velvet-200` | `#ffd0dc` | Secondary text on the background                                                        |
-| `velvet-100` | `#fff1f5` | Main text on the background                                                             |
-| `ivory`      | `#ffffff` | Cards: forms, game cards and anything to read                                           |
-| `ivory-tint` | `#fff1f5` | Fields being typed in, quiet badges                                                     |
-| `ivory-edge` | `#f7d4df` | Lines and outlines on white                                                             |
-| `field`      | `#b97a8f` | Field borders                                                                           |
-| `ink`        | `#2d0718` | Text on white                                                                           |
-| `ink-muted`  | `#7a4a5c` | Secondary text on white                                                                 |
-| `wine`       | `#b0124f` | A deep raspberry: the start of the main gradient                                        |
-| `crimson`    | `#e0004a` | The brand red: the middle of the gradient, and red on white (links, outlines, ticks)    |
-| `scarlet`    | `#dc1f2d` | A true red: the end of the gradient, one of the background lights                       |
-| `flame`      | `#ff4f79` | A hot pink: hearts, the ring around the player whose turn it is, the logo tile          |
-| `blush`      | `#ffb3c6` | Soft pink: floating hearts, "coming soon" labels                                        |
-| `champagne`  | `#ffd38a` | Gold: sparkles, "for dating", the edge of the ace and of profile cards, the Mars symbol |
-| `online`     | `#34d399` | Someone is in the room                                                                  |
-| `heart`      | `#d6003f` | Errors, and the challenge card's label                                                  |
-| `diamond`    | `#b0127a` | The question card, a magenta so it differs from challenges                              |
-| `club`       | `#047857` | Success and "open"                                                                      |
+| Token        | HEX       | Use                                                                         |
+| ------------ | --------- | --------------------------------------------------------------------------- |
+| `velvet-950` | `#170509` | The darkest shade: the edge of the screen, the phone tab bar                |
+| `velvet-900` | `#2b0a12` | The background behind every screen, and the browser and status bar colour   |
+| `velvet-800` | `#3d0f1a` | An avatar that hasn't been chosen yet, the back of a card                   |
+| `velvet-700` | `#561626` | One theme's room in the 18+ area                                            |
+| `velvet-600` | `#742035` | Scroll bars, the icon in an avatar that hasn't been chosen                  |
+| `velvet-200` | `#f0d3d6` | Secondary text on the background                                            |
+| `velvet-100` | `#fcf1f0` | Main text on the background                                                 |
+| `ivory`      | `#fffaf5` | Cards: forms, game cards and anything to read. A warm white, not pure white |
+| `ivory-tint` | `#f8eee8` | Fields being typed in, choices, the other player's messages                 |
+| `ivory-edge` | `#ecdad2` | Lines and outlines on ivory                                                 |
+| `field`      | `#a07d84` | Field borders                                                               |
+| `ink`        | `#2a0b12` | Text on ivory                                                               |
+| `ink-muted`  | `#6c4a51` | Secondary text on ivory                                                     |
+| `wine`       | `#6f1024` | Dark wine: icon medallions, the end of the main gradient                    |
+| `crimson`    | `#a3172f` | Ruby, the brand red: your messages, counts, red on ivory (links, ticks)     |
+| `scarlet`    | `#c22434` | A warm red: the start of the main gradient                                  |
+| `flame`      | `#e8606b` | A light ruby, readable on the dark background: connection warnings          |
+| `blush`      | `#e7b9bc` | Dusty rose: quiet outlines on hover                                         |
+| `champagne`  | `#d6b77c` | Restrained gold: hairlines, frames, eyebrows, icons in medallions, "&"      |
+| `online`     | `#34d399` | Someone is in the room, or available                                        |
+| `heart`      | `#b42033` | Errors, and the challenge card's label                                      |
+| `diamond`    | `#7a1f4b` | The question card, a deep plum so it differs from challenges                |
+| `club`       | `#047857` | Success and "open"                                                          |
 
-The main gradient, `passion-gradient`, runs from wine through crimson to scarlet. Buttons show its first half and slide towards scarlet on hover, while a glint sweeps across. It's for one main action per screen, the current item in the navigation, the "waiting" badge and the game's progress bar. Secondary buttons are frosted glass on the background, or a crimson outline on white.
+**Gradients.** `passion-gradient` runs from scarlet through crimson to wine, at an angle. It's only for the main action on a screen (the primary button) and a few states, such as Tic-tac-toe's winning line. Secondary buttons are a quiet outline: on the background, a light edge; on ivory, a crimson one. `gold-frame` draws a gold hairline around profile cards, game cards and the companion's picture. `gold-text` is for a few large words in gold.
+
+**Medallions.** An icon that marks a kind of thing, such as the conversation or the flirt on a match's screen, sits in a round wine medallion with a gold icon and a faint gold ring. There's one style for all of them, so no screen has a rainbow of icon tiles.
 
 ### Light and colour
 
-The background is a ruby sky: bright raspberry light at the top left, a warmer red at the top right and magenta at the bottom, fading to deep wine at the edges. Red is the light, not the fill of every surface. Content sits on white cards, because long text and forms are easiest to read dark on light, and white against ruby looks fresh and confident.
+The background (`Backdrop`, the `velvet-sky` class) is still: a soft ruby light at the top fading to burgundy and then dark wine, with a quiet vignette at the edges. Nothing moves in it. Red is the light, not the fill of every surface: content sits on ivory cards, because long text and forms are easiest to read dark on light.
 
 ### Contrast
 
-Every pair below meets WCAG AA: 4.5:1 for normal text, 3:1 for large text, focus rings and field borders. "The brightest glow" is the lightest point of the background, at the top left.
+Every pair below meets WCAG AA: 4.5:1 for normal text, 3:1 for large text, focus rings and field borders. "The brightest glow" is the lightest point of the background, at the top.
 
-| Pair                                                 | Ratio           |
-| ---------------------------------------------------- | --------------- |
-| `velvet-100` on `velvet-900`                         | 16.9            |
-| `velvet-200` on the brightest glow                   | 4.7             |
-| White on the brightest glow                          | 6.5             |
-| White focus ring on the brightest glow               | 6.5             |
-| `champagne` "for dating", against the glow behind it | 4.8             |
-| `champagne` on `velvet-900`                          | 13.2            |
-| The glowing headline words (large text), at worst    | 3.1             |
-| `ink` on white                                       | 18.2            |
-| `ink-muted` on white                                 | 7.1             |
-| `ink-muted` on `ivory-tint`                          | 6.5             |
-| `crimson` on white                                   | 4.9             |
-| `heart` / `diamond` / `club` on white                | 5.3 / 6.5 / 5.5 |
-| White on `wine` / `crimson` / `scarlet`              | 6.9 / 4.9 / 4.9 |
-| A white button label under the gloss, at its worst   | 4.6             |
-| "Que química!": `wine` on `ivory-tint`               | 6.3             |
-| `field` border on white                              | 3.4             |
+| Pair                                    | Ratio            |
+| --------------------------------------- | ---------------- |
+| `velvet-100` on `velvet-900`            | 16.4             |
+| `velvet-200` on the brightest glow      | 7.0              |
+| White on the brightest glow             | 9.8              |
+| `champagne` on the brightest glow       | 5.1              |
+| `champagne` on `velvet-900`             | 9.5              |
+| `ink` on `ivory`                        | 17.5             |
+| `ink-muted` on `ivory` / `ivory-tint`   | 7.4 / 6.7        |
+| `crimson` on `ivory` / `ivory-tint`     | 7.4 / 6.8        |
+| `heart` / `diamond` / `club` on `ivory` | 6.3 / 9.5 / 5.3  |
+| White on `wine` / `crimson` / `scarlet` | 11.8 / 7.7 / 5.8 |
+| `wine` on `ivory-tint`                  | 10.4             |
+| `velvet-950` on `champagne`             | 10.3             |
+| `field` border on `ivory`               | 3.5              |
 
-Two rules keep these true:
-
-- **Glowing text (`glow-text`) is only for large headline words.** Its rose and flame parts reach 3:1 on the glow, not 4.5:1, so small text such as "for dating" is plain gold.
-- **The gloss on buttons fades out above the middle,** so a white label never sits on the lightest part. Focus rings are white on the background and crimson on white, because a red ring disappears into the red glow.
+Focus rings are light on the background and crimson on ivory, because a red ring disappears into the red background.
 
 ## Typography
 
-| Font                             | Where                                                                                        |
-| -------------------------------- | -------------------------------------------------------------------------------------------- |
-| Gabarito (`font-display`)        | Headlines, the wordmark, buttons, player names, the text on game cards. Bold and extra bold. |
-| Fraunces italic (`font-romance`) | A few words in a headline, such as "uma carta de cada vez", and "for dating" in the wordmark |
-| Figtree (`font-sans`)            | Everything else: body text, labels, the navigation                                           |
+| Font                             | Where                                                                                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| Fraunces (`font-display`)        | Headlines, the wordmark, player names, the text on game cards. Semibold, never extra bold |
+| Fraunces italic (`font-romance`) | A few words in a headline, such as "uma carta de cada vez", and "for dating"              |
+| Figtree (`font-sans`)            | Everything else: body text, buttons, labels, the navigation                               |
 
-All three are variable fonts bundled with the app, so nothing is fetched from Google. Gabarito is round and confident, and the italic serif adds the romantic note.
+Both are variable fonts bundled with the app, so nothing is fetched from Google. A serif for headlines reads as an evening out rather than a game show; buttons and labels stay in the sans, so actions look like actions. Small labels above a section (the "eyebrows") are gold, in capitals, widely spaced, after a short gold rule.
 
 ## Surfaces, corners and light
 
-- **Cards** are white, with corners of 1.5 rem (`rounded-card`), a deep warm shadow (`shadow-card`) and a fine white edge. Fields and small panels use 1 rem (`rounded-control`). Buttons and the navigation are pills.
-- **Gloss.** The main buttons, the current navigation item and the ace of hearts have a lacquer-like highlight across the top (`gloss`). Main actions glow red (`shadow-glow`, and `shadow-glow-lg` on hover).
-- **The background** (`Backdrop`) has two lights that slowly breathe, seven gold sparkles that twinkle, and pink and gold hearts that drift up the screen.
-- **Game cards** are white, inside a gradient frame: magenta to pink to gold for questions, red to pink to gold for challenges. The label is a solid chip in the card's colour. The back of a card is a raspberry-to-red gradient with a gold diamond pattern and small hearts.
-- **The home page** shows two profile cards, Cleo and Basil, each with "Quer jogar" and a green dot, either side of a glossy ace of hearts, with floating "Pergunta" and "Desafio" labels. Two small avatars sit in the label above the headline.
-- **Animation** stays light: hearts drift, sparkles twinkle, the headline's gold shimmers, cards are dealt and flip, and the main button glints on hover. With reduced motion turned on, all of it stops and the hearts are hidden.
+- **Cards** are ivory, with corners of 1.25 rem (`rounded-card`), a soft warm shadow (`shadow-card`) and a fine light edge. Fields, choices and small panels use 0.875 rem (`rounded-control`). Buttons and the navigation are pills.
+- **Buttons.** The primary button is the ruby gradient with a faint gloss and a thin gold edge; it darkens a little on hover and sinks slightly when pressed. Everything else is quieter.
+- **Navigation.** The current item is an ivory pill with wine text, in the header on a computer and in the tab bar on a phone.
+- **Game cards** are ivory inside a gold hairline. The label is a solid chip in the card's colour. The back of a card is wine and dark burgundy with a fine gold lattice and a small gold diamond.
+- **Page headers** have a serif title and a short gold rule under it.
+- **Loading** is a thin ring turning, gold on dark, with a quiet label.
 
-## Effects and emotion
+## Motion
 
-A dating game should feel warm when something happens between two people, so the moments that matter answer with a little celebration. Every effect is decoration only: it changes nothing in the game, ignores the pointer, is hidden from screen readers, and doesn't run at all for players whose device asks for less motion.
+Motion is short and serves the content: things settle into place, and nothing loops for show.
 
-| Moment                        | What happens                                                                                                                                                      |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pressing a main button        | A small burst of hearts and gold sparkles from the finger, or from the middle of the button when it's pressed with the keyboard.                                  |
-| Choosing an avatar            | Hearts burst from the chosen picture.                                                                                                                             |
-| A profile card appears        | A band of light sweeps across it once, like light on a glossy photo, and again on hover (`shine-pass`). Profile cards, the hidden card and the home page's cards. |
-| The partner arrives in a room | A heart between the two profile cards turns from dim to glossy red, starts to beat and throws off hearts, and the two cards lean towards each other.              |
-| Your turn to draw             | The deck glows and gives a little nudge every few seconds.                                                                                                        |
-| A card turns over             | Hearts and sparkles in the card's colours fly out from its edges, and a band of gold light crosses it.                                                            |
-| The turn comes round to you   | Hearts burst from your seat. Whoever's turn it is has a soft ring that keeps spreading out from their picture.                                                    |
-| The end of a game             | Hearts and sparkles float up the whole screen, the existing burst of hearts surrounds the score, and "Que química!" appears above it after any round.             |
-| The home page                 | Small hearts keep floating up from the ace between Cleo and Basil. See also [Always alive](#always-alive).                                                        |
-| Loading                       | Two soft rings spread out from the beating heart.                                                                                                                 |
+| Where                      | What moves                                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Opening a screen           | The page fades in and rises half a rem (`AppLayout`).                                                     |
+| A card turns over          | It flips face up (`animate-flip`).                                                                        |
+| A chosen mark, a new badge | It settles into place, without overshoot (`animate-pop`).                                                 |
+| A menu                     | It drops open from its button (`animate-menu-in`).                                                        |
+| Waiting                    | Three dots pulse, or the loading ring turns.                                                              |
+| A flirt arrives            | The new bubble settles in and a thin gold ring fades out around it, once (`animate-flirt-in`). See below. |
+| Swiping in Discover        | The card follows the finger, as before.                                                                   |
 
-The bursts are drawn by `src/lib/effects.ts` on one layer above the page. A burst that belongs to a place on the page moves with it if the page scrolls while it flies. Hearts use the deep reds, so they show on white cards as well as on the ruby background, and sparkles are always gold.
+There are no hearts, particles, bursts, shooting stars, sparkles, floating labels, glints, tilting cards or lights that follow the mouse. `src/lib/effects.ts`, `usePointerLook`, `useTilt`, `CardRibbon` and `CardFan` were removed in Milestone 3, Step 1. `src/lib/motion.ts` keeps only `prefersLessMotion()`, for the few places that move in code.
 
-### Always alive
+### Flirting
 
-Between those moments, the app keeps moving gently, and answers the mouse, so it never feels like a still picture. Like the effects, all of it is decoration, and none of it runs for players who ask for less motion.
+When a player sends a flirt, the gesture's medallion on the button they pressed gets the same thin gold ring, so they see it went. A flirt from the other player that arrives while the history is open gets it too; older ones, and conversation messages, don't. Sending also shows the bubble straight away, marked "Enviando…" until the server has it.
 
-| Where                 | What moves                                                                                                                                                                                                                 |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Behind every screen   | Hearts drift up and sway, soft lights wander, sparkles twinkle, and every few seconds a shooting star crosses. With a mouse, a soft rose light trails it.                                                                  |
-| Opening any screen    | Its parts arrive one after another, rising into place.                                                                                                                                                                     |
-| The home page's title | "Conheça alguém," arrives word by word, out of a blur, then "uma carta de cada vez." glows in.                                                                                                                             |
-| The home page's cards | With a mouse, Cleo, Basil and the ace lean towards it, the Pergunta and Desafio chips follow it as if close by, and the sparkles drift the other way, as if further off.                                                   |
-| The main button       | On the home page, rings keep spreading out from "Criar conta" (or "Ir para Jogar"), and a glint crosses it every few seconds.                                                                                              |
-| The card ribbon       | Under the title, a tilted ribbon of real cards from the deck slides past, right across the screen. It stops while the mouse is over it or something in it has focus, and its button stops it for good, as WCAG 2.2.2 asks. |
-| Link cards            | With a mouse, they lean towards it, with a soft blush of light where it points.                                                                                                                                            |
-
-The mouse effects use `usePointerLook` (a whole scene) and `useTilt` (one card), and the `look-*`, `spotlight` and `tilt` classes in `index.css`. Neither does anything on a touch screen.
-
-### Big screens
-
-On screens bigger than 1920 by 1080, the whole page is drawn larger, in step with the screen, so a big monitor shows the same layout as an ordinary one instead of a small island in the middle. It's done with the root text size (`html` in `index.css`), which every size in the app follows; the bursts grow with it too. The layout's breakpoints don't move.
+The flirts' icons come from the icon set (an eye, a gem, a heart, a speech bubble, a bolt, an open lock, a gift, a rose for flirting itself). The set has no wink, blown kiss or teasing smile, so those three faces are drawn on its grid in its style, in `src/components/interactions/interactionIcons.ts`.
 
 ### Phones and tablets
 
-Below laptop width (1024px), the home page is one centred column: the badge, the title, the words and the buttons first, so "Criar conta" is on the first screen of every phone, then the cards, then the highlights. The cards and their scene are smaller on phones and middle-sized on tablets. From 1024px, the words and highlights sit on the left and the cards on the right.
+Below laptop width (1024px), the home page is one centred column: the eyebrow, the title, the words and the buttons first, so "Criar conta" is on the first screen of every phone, then the two profile cards with a question card between them, then the highlights. From 1024px, the words sit on the left and the cards on the right. Check layouts at about 360px, 662px and a laptop width.
+
+On the narrowest phones (under 360px), the wordmark is set a little smaller so the language menu fits beside it, and the eyebrow loses its rule.
+
+The flirt buttons show their picture above their words where a button is narrow (a phone, or the column beside the history on a computer), and beside them where there's room. They do this by the button's own width (a container query), not the screen's.
+
+### Big screens
+
+On screens bigger than 1920 by 1080, the whole page is drawn larger, in step with the screen, so a big monitor shows the same layout as an ordinary one instead of a small island in the middle. It's done with the root text size (`html` in `index.css`), which every size in the app follows. The layout's breakpoints don't move.
 
 ### Animations turned off
 
-Browsers tell pages when their computer or phone asks for less motion, and the app then draws the same screens standing still. Windows Server, and Windows over Remote Desktop, often have **Show animations in Windows** turned off, and Chrome passes that on: on such a computer, none of the movement shows. To see it, turn on **Settings > Ease of Access > Display > Show animations in Windows** (on Windows 11, **Settings > Accessibility > Visual effects > Animation effects**), then reload. For one tab, Chrome's DevTools can pretend instead: **More tools > Rendering > Emulate CSS media feature prefers-reduced-motion > no-preference**.
+Browsers tell pages when their computer or phone asks for less motion, and the app then draws the same screens standing still: every animation is behind `motion-safe`. Windows Server, and Windows over Remote Desktop, often have **Show animations in Windows** turned off, and Chrome passes that on: on such a computer, none of the movement shows. To see it, turn on **Settings > Ease of Access > Display > Show animations in Windows** (on Windows 11, **Settings > Accessibility > Visual effects > Animation effects**), then reload. For one tab, Chrome's DevTools can pretend instead: **More tools > Rendering > Emulate CSS media feature prefers-reduced-motion > no-preference**.
 
 ## Avatars
 
 Avatars are part of who a player is, so large ones are shown as dating-style profile cards:
 
-- **The profile card.** A 4:5 picture with rounded corners, inside a frame that runs from gold through pink to crimson, with the player's name across the bottom of the picture over a dark fade (`PlayerCard`, built from `AvatarPicture` and the classes in `portraitStyles.ts`). The profile and the room use it. In a room, the other player's card is face down until they join (`HiddenPlayerCard`).
-- **The picker** uses the same shape. The chosen avatar grows a little, gets a crimson ring and a tick, and glows.
-- **Small avatars,** beside the cards in a game and on the home page, stay round, with a gold, flame or white ring.
-- **The backdrop.** All twelve pictures share one backdrop, a rose spotlight (`#ff9bb0` to `#e2336b` to `#8a0c3f`) with a soft halo behind the head, so they look like one set. Their characters didn't change.
+- **The profile card.** A 4:5 picture with rounded corners, inside a gold hairline, with the player's name across the bottom of the picture over a dark fade (`PlayerCard`, built from `AvatarPicture` and the classes in `portraitStyles.ts`). The profile, Discover and the room use it. In a room, the other player's card is face down until they join (`HiddenPlayerCard`).
+- **The picker** uses the same shape. The chosen avatar gets a crimson ring and a tick.
+- **Small avatars,** beside the cards in a game, stay round.
+- **The pictures** share one rose backdrop, so they look like one set.
 
-The avatars stay non-explicit: they're the same friendly, clothed characters. The client wants more sensual characters in time; that's new artwork, and a later stage, with the avatar creator.
+The avatars are still the friendly, clothed cartoon characters from before, and they're now the most playful thing on screen. More mature artwork is new artwork, for a later step with the avatar creator.
+
+The client is choosing the new style from three options on a development-only page, using the same 4:5 cards and round seats: see [the avatar style preview](avatars/avatar-preview.md). [The future avatar system](avatars/future-avatar-system.md) plans the avatar creator.
 
 ## Logo
 
-The client sent interlocked female and male symbols as a reference. The logo (`src/assets/logo.svg`, also the browser icon) draws that idea again for this palette: a glossy tile running from flame through crimson to wine, with a white Venus symbol and a gold Mars symbol, really linked, each passing over the other once. The wordmark sets "Multiplayergame" in Gabarito and "for dating" in gold italic.
+The client sent interlocked female and male symbols as a reference. The logo (`src/assets/logo.svg`, also the browser icon) draws that idea for this palette: a ruby tile running from scarlet through crimson to wine, with a thin gold edge, a warm white Venus symbol and a gold Mars symbol, really linked, each passing over the other once. The wordmark sets "Multiplayergame" in Fraunces and "for dating" in gold italic.
 
-The app icon is the same symbols on a full-bleed glossy ruby square, which phones round off themselves. Android's adaptive icon puts the symbols alone, inside the circle no phone's mask cuts off, on the same ruby. The start-up screen is the logo glowing on the app's dark ruby (`#2a0616`, which is also the start-up colour in `capacitor.config.ts`), with a few gold sparkles and hearts near the middle, because phones crop the edges. The sources are in `assets/`; see [Changing the icon or start-up screen](native-apps.md#changing-the-icon-or-start-up-screen).
+The phone app's icon and start-up screen weren't redrawn in Step 1: they're still the brighter ruby with sparkles and hearts (`#2a0616`, which is also the start-up colour in `capacitor.config.ts`). The sources are in `assets/`; see [Changing the icon or start-up screen](native-apps.md#changing-the-icon-or-start-up-screen).
 
-The symbols say "a woman and a man". The game itself is written for any two people, so if the client wants to welcome every couple, a two-hearts or two-rings mark would say the same thing more widely.
+The symbols say "a woman and a man". The game itself is written for any two people, so if the client wants to welcome every couple, a two-rings mark would say the same thing more widely.
 
 ## Before and after
 
-Screenshots from 12 and 13 December 2026, against a simulated Supabase. The top row of each picture is the earlier pink and purple design, the bottom row this one.
+Screenshots from 12 and 13 December 2026, against a simulated Supabase, show the pink and purple design and the bright ruby one that followed. They don't show the Milestone 3 look yet.
 
 - [Welcome, logging in, registering, the Play screen](redesign/phone-welcome-and-login.jpg)
 - [The profile and avatar picker, a room, the deck and a card](redesign/phone-profile-and-game.jpg)
 - [Invitations, waiting for the other player, the end of a game](redesign/phone-invitations-and-end.jpg)
 - [Home and logging in on a computer](redesign/desktop.jpg)
-- [The effects, each caught at its peak](redesign/effects.jpg)
+- [The effects of the bright ruby look, each caught at its peak](redesign/effects.jpg) (since removed)
 - [The app icons and start-up screen](redesign/app-icons.jpg)
 
 ## Not changed yet
 
+- **The phone app's icon and start-up screen,** and the start-up colour in `capacitor.config.ts` (see [Logo](#logo)).
+- **The avatars** (see [Avatars](#avatars)).
 - **The screenshots in `docs/screenshots`** show the first, English version, and the demo video shows the pink and purple design.

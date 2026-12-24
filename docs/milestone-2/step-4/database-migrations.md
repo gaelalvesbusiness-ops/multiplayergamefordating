@@ -34,19 +34,19 @@ The catalog: one row per message or gesture, with no text. [The message catalog]
 
 One row per request, from asking to its end.
 
-| Column                                   | What it holds                                                                                                          |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `id`                                     |                                                                                                                        |
-| `match_id`                               | The match it's in. Deleted with it.                                                                                    |
-| `kind`                                   | `conversation`, `social` or `game`                                                                                     |
-| `requester_id`, `recipient_id`           | Who asked, and who was asked: always the match's two players, never the same                                           |
-| `status`                                 | `pending`, `accepted`, `declined`, `cancelled`, `expired` or `ended`                                                   |
-| `created_at`, `expires_at`               | When it was asked for, and until when it can be answered: 24 hours, or 1 hour for a game                               |
-| `accepted_at`                            | Set exactly when it's `accepted` or `ended`                                                                            |
-| `closed_at`                              | Set exactly when it's declined, cancelled, expired or ended                                                            |
-| `closed_by`                              | Who declined, withdrew or ended it. Empty when the database did.                                                       |
-| `closed_reason`                          | Why the database closed it: `removed`, `blocked`, `moderation`, `restricted` or `room_closed`. Never shown to players. |
-| `requester_read_at`, `recipient_read_at` | When each last read its messages, for their own unread count. Never shown to the other player.                         |
+| Column                                   | What it holds                                                                                                                                                                                                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                                     |                                                                                                                                                                                                                                                                                            |
+| `match_id`                               | The match it's in. Deleted with it.                                                                                                                                                                                                                                                        |
+| `kind`                                   | `conversation`, `social` or `game`                                                                                                                                                                                                                                                         |
+| `requester_id`, `recipient_id`           | Who asked, and who was asked: always the match's two players, never the same                                                                                                                                                                                                               |
+| `status`                                 | `pending`, `accepted`, `declined`, `cancelled`, `expired` or `ended`                                                                                                                                                                                                                       |
+| `created_at`, `expires_at`               | When it was asked for, and until when it can be answered: 48 hours, or 1 hour for a game (24 hours instead of 48 on the live project, until [`let_match_invitations_wait_two_days`](../../../supabase/migrations/20261220120000_let_match_invitations_wait_two_days.sql) is applied there) |
+| `accepted_at`                            | Set exactly when it's `accepted` or `ended`                                                                                                                                                                                                                                                |
+| `closed_at`                              | Set exactly when it's declined, cancelled, expired or ended                                                                                                                                                                                                                                |
+| `closed_by`                              | Who declined, withdrew or ended it. Empty when the database did.                                                                                                                                                                                                                           |
+| `closed_reason`                          | Why the database closed it: `removed`, `blocked`, `moderation`, `restricted` or `room_closed`. Never shown to players.                                                                                                                                                                     |
+| `requester_read_at`, `recipient_read_at` | When each last read its messages, for their own unread count. Never shown to the other player.                                                                                                                                                                                             |
 
 Checks on the table keep the columns consistent: for example, a row has `accepted_at` exactly when its status is `accepted` or `ended`. A unique index allows only one `pending` or `accepted` row of each kind per match.
 
@@ -116,7 +116,7 @@ In the `private` schema, which players can't reach:
 
 | Function                                        | What it does                                                                                                  |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `interaction_lifetime(kind)`                    | 1 hour for a game, 24 hours otherwise                                                                         |
+| `interaction_lifetime(kind)`                    | 1 hour for a game, 48 hours otherwise (24 on the live project for now)                                        |
 | `lock_players(one, other)`                      | Step 3's pair lock, plus a share lock on both profiles, so a suspension or a deletion waits, or is waited for |
 | `require_open_match(player, partner, match_id)` | Stops unless both can meet players, the match is active, and neither has blocked the other                    |
 | `expire_requests(match_id)`                     | Marks a match's requests that ran out as expired                                                              |

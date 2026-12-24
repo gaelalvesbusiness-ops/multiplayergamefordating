@@ -6,15 +6,17 @@ The apps don't load anything from a server of their own, and never from `localho
 
 ## Where it's up to
 
-| Step                                | Android                                                                                                                                                                                                                                                                                           | iOS                                                                                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Native project made and configured  | Yes, in `android/`                                                                                                                                                                                                                                                                                | Yes, in `ios/`                                                                                                                     |
-| Icons, start-up screen, link scheme | Yes                                                                                                                                                                                                                                                                                               | Yes                                                                                                                                |
-| Web app copied in (`cap sync`)      | Yes                                                                                                                                                                                                                                                                                               | Yes                                                                                                                                |
-| Compiled                            | A debug APK on 11 December 2026, a signed release APK on 12 December, and an app bundle for Google Play on 13 December: see [Build](#build-the-android-app). All three again on 15 December, from Milestone 2's final web app: see [Android build](milestone-2/final-validation/android-build.md) | No: needs a Mac. A cloud Mac build is set up but hasn't run: see [Build the iOS app in the cloud](#build-the-ios-app-in-the-cloud) |
-| Registered or uploaded to a store   | No: see [When the phone blocks it](#when-the-phone-blocks-it)                                                                                                                                                                                                                                     | No                                                                                                                                 |
-| Installed on a phone or emulator    | No. The client's phone in Brazil blocked the debug APK: see [When the phone blocks it](#when-the-phone-blocks-it)                                                                                                                                                                                 | No                                                                                                                                 |
-| Tested on a phone                   | No                                                                                                                                                                                                                                                                                                | No                                                                                                                                 |
+| Step                                               | Android                                                                                                                                                                                                                                                                                           | iOS                                                                                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Native project made and configured                 | Yes, in `android/`                                                                                                                                                                                                                                                                                | Yes, in `ios/`                                                                                                                     |
+| Icons, start-up screen, link scheme                | Yes                                                                                                                                                                                                                                                                                               | Yes                                                                                                                                |
+| Web app copied in (`cap sync`)                     | Yes                                                                                                                                                                                                                                                                                               | Yes                                                                                                                                |
+| Compiled                                           | A debug APK on 11 December 2026, a signed release APK on 12 December, and an app bundle for Google Play on 13 December: see [Build](#build-the-android-app). All three again on 15 December, from Milestone 2's final web app: see [Android build](milestone-2/final-validation/android-build.md) | No: needs a Mac. A cloud Mac build is set up but hasn't run: see [Build the iOS app in the cloud](#build-the-ios-app-in-the-cloud) |
+| Registered or uploaded to a store                  | No: see [When the phone blocks it](#when-the-phone-blocks-it)                                                                                                                                                                                                                                     | No                                                                                                                                 |
+| Installed on a phone or emulator                   | No. The client's phone in Brazil blocked the debug APK: see [When the phone blocks it](#when-the-phone-blocks-it)                                                                                                                                                                                 | No                                                                                                                                 |
+| Tested on a phone                                  | No                                                                                                                                                                                                                                                                                                | No                                                                                                                                 |
+| CAMERA TEST app, for testing the camera on phones  | A debug APK built on 23 December 2026, not yet installed on a phone: see [The camera test apps](#the-camera-test-apps)                                                                                                                                                                            | A cloud workflow ready, not yet run                                                                                                |
+| The standard TEST app with the camera (1.0-test.6) | Release and debug APKs built on 24 December 2026, for the developer, not sent and not yet installed on a phone: see [The standard TEST app with the camera](#the-standard-test-app-with-the-camera)                                                                                               | Not built                                                                                                                          |
 
 ## What's in them
 
@@ -35,16 +37,18 @@ The apps don't load anything from a server of their own, and never from `localho
 
 ## Where the files are
 
-| Path                    | What it is                                                                                   |
-| ----------------------- | -------------------------------------------------------------------------------------------- |
-| `capacitor.config.ts`   | App ID, name, colours and plugin settings for both apps                                      |
-| `android/`              | The Android Studio project                                                                   |
-| `ios/App/App.xcodeproj` | The Xcode project. Plugins come through Swift Package Manager, so there's no CocoaPods step. |
-| `codemagic.yaml`        | The cloud Mac build that makes the iOS app and uploads it for TestFlight                     |
-| `assets/`               | The icon and start-up screen artwork, as SVG and as the PNGs they were made from             |
-| `src/native/setup.ts`   | What only the apps do: links, the Back button, the keyboard, pause and resume                |
-| `src/lib/appLink.ts`    | The app's link scheme, and which pages a link may open                                       |
-| `src/lib/platform.ts`   | Whether this is an app or a browser, and which address email and invitation links use        |
+| Path                     | What it is                                                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `capacitor.config.ts`    | App ID, name, colours and plugin settings for both apps                                                               |
+| `android/`               | The Android Studio project                                                                                            |
+| `ios/App/App.xcodeproj`  | The Xcode project. Plugins come through Swift Package Manager, so there's no CocoaPods step.                          |
+| `codemagic.yaml`         | The cloud Mac builds: the iOS app for TestFlight, and the iOS CAMERA TEST app                                         |
+| `android/camera-test/`   | What makes the Android CAMERA TEST app different from the real one: see [The camera test apps](#the-camera-test-apps) |
+| `src/lib/nativeBuild.ts` | What each native build leaves out                                                                                     |
+| `assets/`                | The icon and start-up screen artwork, as SVG and as the PNGs they were made from                                      |
+| `src/native/setup.ts`    | What only the apps do: links, the Back button, the keyboard, pause and resume                                         |
+| `src/lib/appLink.ts`     | The app's link scheme, and which pages a link may open                                                                |
+| `src/lib/platform.ts`    | Whether this is an app or a browser, and which address email and invitation links use                                 |
 
 `android/` and `ios/` are made by Capacitor, then edited. Keep them in version control. `npx cap sync` updates them without undoing the edits.
 
@@ -55,6 +59,22 @@ npm run build:native
 ```
 
 This builds the web app and copies it into both projects. The apps only change when you run it, then build them again.
+
+### What the apps leave out
+
+The apps are built in a mode of their own (`vite build --mode native`, which `npm run build:native` and Codemagic's iOS build use). It leaves out content that must not be in a store app until it has been reviewed, so it isn't merely switched off but absent from the app:
+
+The list is in one place, `src/lib/nativeBuild.ts`: `vite.config.ts` replaces each file in it with its stand-in.
+
+- **Modo Casal's restricted packs of couples challenges** (the `intimate` pack, today). Each is replaced with an empty pack. The app then tells the database it can't show them, and the database never draws from them for that player's couple ([couples-mode.md](milestone-3/couples-mode.md#app-stores-and-the-law)).
+- **View-once photos and the private camera** (Milestone 3 Step 5). `src/components/viewOncePhotos/index.tsx` is replaced with `leftOut.tsx`: the apps show no photo notice and no photos, and a photo turn says photos aren't in this app. There's no automatic image moderation yet, and the store apps ask for no camera permission, so photos stay out of them until both are decided ([view-once-photos.md](milestone-3/view-once-photos.md#the-android-and-ios-apps)).
+- **The camera check**, a screen for trying the camera, is in no store build or website build.
+
+To check a build: search its output for `intimate.just_the_two_of_us`, `send_truth_or_dare_photo` and `getUserMedia`, and look for a `CameraCheckPage` file. None should be found. A website build has the first three.
+
+The **CAMERA TEST apps** are built in another mode, `native-test`, which keeps the photos and the camera check and still leaves out the restricted packs. They're never for a store: see [The camera test apps](#the-camera-test-apps).
+
+A plain `npm run build` is for the website and keeps everything. Never copy a website build into the apps with `npx cap sync` alone.
 
 ## Build the Android app
 
@@ -275,16 +295,90 @@ Apple doesn't review builds for internal testers. People outside the account nee
 - **A shared scheme**, in `ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme`. It tells a Mac that has never opened the project how to build the app. Xcode makes a private one for whoever opens the project, but the cloud Mac never opens it. Keep it in version control.
 - **Build numbers.** The cloud build sets `CURRENT_PROJECT_VERSION` itself, only on its own copy. The version people see, 1.0, is `MARKETING_VERSION` in Xcode.
 
+## The camera test apps
+
+Separate apps, named **CAMERA TEST**, for trying the private camera and view-once photos on real phones, against the **test** Supabase project only. They were added with Step 5's corrections on 23 December 2026. They're never for a store, and the real apps above are built exactly as before.
+
+|                             | The real apps                              | The CAMERA TEST apps                                                            |
+| --------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------- |
+| App ID                      | `com.multiplayergamefordating.app`         | `com.multiplayergamefordating.app.cameratest`, so both can be on one phone      |
+| Name on the phone           | Multiplayergame for dating                 | CAMERA TEST                                                                     |
+| Camera                      | Never asked for                            | Asked for the first time the player opens the app's camera                      |
+| Web app                     | `npm run build:native-web` (mode `native`) | `npm run build:camera-test-web` (mode `native-test`)                            |
+| Photos and the camera check | Left out                                   | Kept                                                                            |
+| Supabase project            | `.env.local`                               | The test project, from `.env.native-test.local`. The build refuses the real one |
+| Android build               | Debug, release, app bundle                 | Debug only. Release builds and bundles are refused                              |
+| iOS build                   | App Store, for TestFlight                  | Development, for registered iPhones, never uploaded                             |
+
+**No new plugin.** Capacitor's web view passes the page's camera request to the phone, which asks the player. The camera's picture stays in the page's memory: nothing is written to the phone, and nothing goes to the gallery. See [view-once-photos.md](milestone-3/view-once-photos.md#the-android-and-ios-apps).
+
+### The Android CAMERA TEST app
+
+You need what [Build the Android app](#build-the-android-app) needs, and:
+
+- `.env.native-test.local` in the project's folder, with the test project's `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Git ignores it.
+- Capacitor's files from an earlier `npx cap sync android` (`android/app/src/main/assets/capacitor.config.json` and `capacitor.plugins.json`).
+
+```sh
+npm run build:camera-test-web
+cd android
+gradlew.bat -I camera-test/camera-test.init.gradle assembleDebug      # Windows
+./gradlew -I camera-test/camera-test.init.gradle assembleDebug        # macOS, Linux
+```
+
+The app is `android/camera-test/build/gradle/app/outputs/apk/debug/app-debug.apk`. Install it as in [Install it on an Android phone](#install-it-on-an-android-phone). The same registration limits apply to it.
+
+- **What makes it different** is all in `android/camera-test/`:
+  - `camera-test.init.gradle`, the Gradle script;
+  - `AndroidManifest.xml`, which adds `CAMERA` and says a camera isn't required to install it;
+  - `res/values/strings.xml`, with its name.
+- **Gradle builds it into `android/camera-test/build`**, so the real app's files in `android/app/build` are never replaced. Git ignores the build folder.
+
+### The iOS CAMERA TEST app
+
+The `ios-camera-test` workflow in `codemagic.yaml`, on Codemagic's Mac. On that Mac's copy of the project, it gives the app:
+
+- its own bundle identifier;
+- the name CAMERA TEST;
+- `NSCameraUsageDescription`, the sentence iOS shows when it asks for the camera.
+
+The repository's iOS project stays the App Store one, with no camera string. Once set up, it needs:
+
+1. Apple's developer membership, and the identifier `com.multiplayergamefordating.app.cameratest` registered in it.
+2. The iPhones to test on, registered in the same account: a development build installs only on those.
+3. In Codemagic, an environment group named `supabase_camera_test`, with the test project's `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Never the real project's, and never a secret key.
+4. Start the workflow, then download the `.ipa` from the build's page and install it on a registered iPhone.
+
+It has never run: there's no Apple membership or Codemagic account yet.
+
+### The standard TEST app with the camera
+
+From **1.0-test.6** (24 December 2026), the standard TEST app has the photos, the camera and the camera check itself, so testers need only one app. It's built from a kit outside the repository, `C:\Users\root\Documents\multifulgame-test-build-1.0-test.6\`, whose README has the commands:
+
+- its web app is built by `tools\build-standard-web.mjs`, in vite's `native-test` mode, pointed at the **test** project, which refuses a build that names the live project;
+- its Gradle script (`tools\test-build.init.gradle`) gives the app the standard TEST IDs, `…app.test` and `…app.test.debug`, builds into the kit's own folder, and adds the camera permission from `android/camera-test/AndroidManifest.xml` (`-PcameraManifest`), with a camera not required; it refuses bundles and publishing;
+- `android/` itself isn't changed: the real app still asks only for the internet, and `android/app/build` isn't touched.
+
+The app updates test.5's standard TEST apps in place. It's never for a store: the real apps are built exactly as before. No iOS equivalent was built.
+
+### Using them
+
+- **The camera check.** On the Profile page, **Camera check (test build)** opens the camera check. It runs the same camera as a photo turn, and lists what happened. "Check it, without sending" checks the photo the way the server would, and sends nothing. It works before the photos' migrations are on the test project.
+- **Photo turns** work once the photos' migrations are on the test project and its switches (`truth_or_dare`, `view_once_photos`, `private_camera`) are on there. That needs approval.
+- **Links.** Both apps answer the same link scheme. If both are installed, the phone asks which one opens a sign-up or invitation link.
+- **Afterwards**, uninstall it. It's a test app, signed with this computer's debug key.
+
 ## Links into the app
 
 The apps open links that start with `com.multiplayergamefordating.app://app/`. Android's manifest and iOS's `Info.plist` register it. Only these pages can be opened that way, and anything else is ignored:
 
-| Link                                                    | Used for                 |
-| ------------------------------------------------------- | ------------------------ |
-| `com.multiplayergamefordating.app://app/login`          | Confirming a new account |
-| `com.multiplayergamefordating.app://app/reset-password` | Choosing a new password  |
-| `com.multiplayergamefordating.app://app/invite#…`       | Invitations              |
-| `com.multiplayergamefordating.app://app/`               | Home                     |
+| Link                                                     | Used for                 |
+| -------------------------------------------------------- | ------------------------ |
+| `com.multiplayergamefordating.app://app/login`           | Confirming a new account |
+| `com.multiplayergamefordating.app://app/reset-password`  | Choosing a new password  |
+| `com.multiplayergamefordating.app://app/invite#…`        | Invitations              |
+| `com.multiplayergamefordating.app://app/couple/invite#…` | Modo Casal partner links |
+| `com.multiplayergamefordating.app://app/`                | Home                     |
 
 ### Email links
 
@@ -313,7 +407,9 @@ Without it, Supabase sends email links to the **Site URL** instead, and they ope
 
 Invitation links are for friends, who may not have the app. So the apps make links to the website, if they know where it is. Set `VITE_PUBLIC_APP_URL` in `.env.local` to the website's address, such as `https://play.example.com`, before `npm run build:native`.
 
-Without it, the apps make `com.multiplayergamefordating.app://app/invite#…` links. These only open on a phone with the app installed, and most messaging apps don't make them tappable.
+Modo Casal's partner links work the same way, at `/couple/invite`.
+
+Without it, the apps make `com.multiplayergamefordating.app://app/invite#…` (or `…/couple/invite#…`) links. These only open on a phone with the app installed, and most messaging apps don't make them tappable.
 
 ### Links on the web that open the app
 
@@ -329,7 +425,7 @@ Ordinary `https://` links that open the app when it's installed, and the website
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Android Back button     | Goes back a page. From Home, or the first page opened, it puts the app in the background, as Android apps usually do.                                                                                                                                                                                                                    |
 | Keyboard                | The page shrinks to the space above it, and the tab bar steps aside until it closes                                                                                                                                                                                                                                                      |
-| Going to the background | The app stops refreshing the login until it's back                                                                                                                                                                                                                                                                                       |
+| Going to the background | The app stops refreshing the login until it's back. In the CAMERA TEST apps, the only ones with photos, it also turns the camera off and closes an open photo (`app-paused`).                                                                                                                                                            |
 | Coming back             | It refreshes the login if it's about to expire, fetches anything it missed, and checks the live connection. If that went quiet while the phone was paused, it reconnects at once. Since Step 7 it also checks, at most once a minute, that the account still exists: if it was deleted on another device, the app logs out and says why. |
 | No connection           | The same notices as the website. Live updates reconnect by themselves, and the app checks every few seconds until they do.                                                                                                                                                                                                               |
 | Logging in              | Stays logged in after the app is closed, like the website                                                                                                                                                                                                                                                                                |
@@ -375,6 +471,7 @@ The start-up colour, `#2a0616`, is set in two places: `backgroundColor` in `capa
 ## Known limitations
 
 - **Not installed or tested on a phone yet.** Android has debug and release builds and an app bundle for Google Play, and Brazilian phones block the APKs until the app is registered with Google. iOS hasn't been built: its cloud build is ready to set up. See [Where it's up to](#where-its-up-to).
+- **The CAMERA TEST apps haven't been on a phone.** The Android one is built. The iOS one needs Apple's membership and Codemagic. See [The camera test apps](#the-camera-test-apps).
 - **Registering in the app hasn't been tried.** Supabase's built-in email only reaches your Supabase team, two emails an hour. [Set up SMTP](deployment.md#3-set-up-email) first.
 - **The login is kept in the web view's storage**, inside the app's private folder, as on the website. It isn't in the phone's Keychain or Keystore. Backups are off on Android so it can't leave the phone that way.
 - **Invitation links need the website's address** (`VITE_PUBLIC_APP_URL`) to work for friends without the app.

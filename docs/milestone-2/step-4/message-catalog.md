@@ -4,6 +4,8 @@ Milestone 2, Step 4. Written on 14 December 2026.
 
 Every message and gesture players can send each other. There are **53**: 45 conversation messages in seven categories, and 8 friendly gestures. Each has a text in Brazilian Portuguese, English and Spanish.
 
+> **Changed in Milestone 3, Step 1 (22 December 2026):** flirting replaced the friendly gestures. Ten flirting gestures were added, and the eight below were switched off: they can't be sent any more, but histories that have them still read. See [Milestone 3's status](../../milestone-3/implementation-status.md#task-2-flirting-replaces-friendly-gestures). The list below is as it was in Step 4.
+
 | Category         | Id prefix        | For               | Messages |
 | ---------------- | ---------------- | ----------------- | -------: |
 | Greetings        | `greetings.`     | Conversations     |        5 |
@@ -157,9 +159,9 @@ In Portuguese "Despedidas", in Spanish "Despedidas".
 | `endings.bye`          | Tchau!               | Bye!               | ¡Adiós!                  |
 | `endings.have_to_go`   | Preciso ir agora.    | I have to go now.  | Tengo que irme.          |
 
-### Gestures: `gestures` (8)
+### Gestures: `gestures` (8, switched off in Milestone 3)
 
-In Portuguese "Gestos amigáveis", in Spanish "Gestos amistosos".
+In Portuguese "Gestos amigáveis", in Spanish "Gestos amistosos". Now "Flerte" and "Coqueteo", with other gestures.
 
 | Id                   | Brazilian Portuguese | English     | Spanish         |
 | -------------------- | -------------------- | ----------- | --------------- |
