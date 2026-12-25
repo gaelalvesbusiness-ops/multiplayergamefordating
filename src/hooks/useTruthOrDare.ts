@@ -22,6 +22,14 @@ export interface TruthOrDareHub {
    * regular check. An open game reads its turns again when it has changed: see gameVersion.
    */
   changes: number
+  /**
+   * Calls `listener` each time a reading of the games starts, before its answer is in; returns
+   * how to stop. What doesn't depend on the games' answer (a game's photos and its photo
+   * agreement) reads again then, at the same time as the games rather than after them, so a photo
+   * reaches the other screen one request sooner. As many reads as with `changes`: one for each
+   * reading of the games.
+   */
+  onReading: (listener: () => void) => () => void
   /** How many games are waiting for this player: see waitsForMe. */
   attention: number
   /** Whether live updates are working. */

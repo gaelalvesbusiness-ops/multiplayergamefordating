@@ -29,6 +29,7 @@ export function TruthOrDareProvider({ children }: { children: ReactNode }) {
   const latestRequest = useRef(0)
   const shownRequest = useRef(0)
   const liveRead = useRef<LiveRead | null>(null)
+  const readingListeners = useRef(new Set<() => void>())
 
   let state: TruthOrDareState
   if (!userId || !features) state = { status: 'loading' }
@@ -60,6 +61,8 @@ export function TruthOrDareProvider({ children }: { children: ReactNode }) {
     })
     // It covers the live updates already in: see src/lib/liveRefresh.ts.
     liveRead.current?.started(reading)
+    // The photos read alongside, not after: see onReading in useTruthOrDare.ts.
+    for (const listener of [...readingListeners.current]) listener()
     return reading
   }, [userId, on])
 
@@ -101,13 +104,20 @@ export function TruthOrDareProvider({ children }: { children: ReactNode }) {
 
   useAutoRefresh(refresh, connected, 'browse')
 
+  const onReading = useCallback((listener: () => void) => {
+    readingListeners.current.add(listener)
+    return () => {
+      readingListeners.current.delete(listener)
+    }
+  }, [])
+
   // The database marks invitations that ran out each time it lists them.
   const games = state.status === 'ready' ? state.games : []
   const attention = games.filter((game) => waitsForMe(game) !== null).length
 
   return (
     <TruthOrDareContext
-      value={{ state, refresh, refreshAfterChange, changes, attention, connected }}
+      value={{ state, refresh, refreshAfterChange, changes, onReading, attention, connected }}
     >
       {children}
     </TruthOrDareContext>

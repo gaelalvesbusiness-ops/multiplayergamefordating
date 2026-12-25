@@ -18,21 +18,32 @@ export function PhotoConsent({
   onChange: () => Promise<void>
 }) {
   const { t, language } = useTranslation()
-  const { changes } = useTruthOrDare()
+  // Read alongside the games, not after them (onReading, in useTruthOrDare.ts): agreeing or
+  // withdrawing shows on the other screen one request sooner.
+  const { onReading } = useTruthOrDare()
   const [loaded, setLoaded] = useState<{ gameId: string; consent: Consent | null } | null>(null)
   // Goes up after each change made here, so it's read again.
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
     let outdated = false
-    void getPhotoConsent(game.id).then(({ data, failure }) => {
-      // On a failure, what's already showing stays; with nothing showing, nothing is offered.
-      if (!outdated && !failure) setLoaded({ gameId: game.id, consent: data })
-    })
+    let latest = 0
+    const read = () => {
+      const request = ++latest
+      void getPhotoConsent(game.id).then(({ data, failure }) => {
+        // On a failure, what's already showing stays; with nothing showing, nothing is offered.
+        // Only the newest answer is shown.
+        if (!outdated && request === latest && !failure)
+          setLoaded({ gameId: game.id, consent: data })
+      })
+    }
+    read()
+    const stop = onReading(read)
     return () => {
       outdated = true
+      stop()
     }
-  }, [game.id, changes, version])
+  }, [game.id, version, onReading])
 
   const consent = loaded?.gameId === game.id ? loaded.consent : null
   if (!consent?.available) return null
