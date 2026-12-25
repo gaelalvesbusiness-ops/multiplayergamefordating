@@ -35,7 +35,7 @@
 
 - **667 testes automáticos** do código e **12 testes no navegador**: todos passaram.
 - A verificação de tipos, de estilo e de formatação do código: passou.
-- Os roteiros completos com dois jogadores, num servidor montado no computador (sem nada da internet): os resultados estão no relatório final.
+- Os roteiros completos com dois jogadores, num servidor montado no computador (sem nada da internet), inclusive com os arquivos de dentro da test.10: todos passaram no fim. Os resultados estão no `RELATORIO-DE-TESTES.md`, na pasta da test.10.
 - Os arquivos que vão para as lojas foram conferidos: **não têm** os rascunhos, as fotos, a câmera, o pacote íntimo nem o console de moderação.
 
 ## O que **não** foi testado
