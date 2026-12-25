@@ -1908,6 +1908,83 @@ export type Database = {
       }
       mark_match_seen: { Args: { match_id: string }; Returns: undefined }
       mark_quiz_read: { Args: { session_id: string }; Returns: undefined }
+      // Migration 51 (add_moderation_console), written by hand until it's applied to a project.
+      moderation_add_report_note: {
+        Args: { note: string; report_id: string }
+        Returns: undefined
+      }
+      moderation_get_report: {
+        Args: { report_id: string }
+        Returns: {
+          context: string
+          created_at: string
+          details: string | null
+          interaction_id: string | null
+          interaction_messages: number | null
+          moderator_note: string | null
+          photo: Json | null
+          question: Json | null
+          reason: string
+          reported_id: string | null
+          reported_username: string | null
+          reporter_id: string | null
+          reporter_username: string | null
+          reports_about_player: number | null
+          response: Json | null
+          restrictions: Json
+          reviewed_at: string | null
+          status: string
+        }[]
+      }
+      moderation_get_report_history: {
+        Args: { report_id: string }
+        Returns: {
+          created_at: string
+          from_status: string | null
+          moderator_username: string | null
+          note: string | null
+          to_status: string | null
+          what: string
+        }[]
+      }
+      moderation_lift_restriction: {
+        Args: { action_id: string; note: string }
+        Returns: undefined
+      }
+      moderation_list_reports: {
+        Args: {
+          before_created_at?: string
+          before_id?: string
+          context_filter?: string
+          page_size?: number
+          reason_filter?: string
+          status_filter?: string
+        }
+        Returns: {
+          context: string
+          created_at: string
+          evidence: string | null
+          has_details: boolean
+          open_reports_about_player: number
+          player_restricted: boolean
+          reason: string
+          report_id: string
+          reported_id: string | null
+          reported_username: string | null
+          reporter_id: string | null
+          reporter_username: string | null
+          reviewed_at: string | null
+          status: string
+        }[]
+      }
+      moderation_restrict_player: {
+        Args: { action: string; days?: number; reason: string; report_id: string }
+        Returns: string
+      }
+      moderation_set_report_status: {
+        Args: { note?: string; report_id: string; status: string }
+        Returns: undefined
+      }
       open_card_game_photo: {
         Args: { photo_id: string }
         Returns: {

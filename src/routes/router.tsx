@@ -26,6 +26,20 @@ const developmentRoutes = import.meta.env.DEV
     ]
   : []
 
+// The moderators' console (docs/milestone-3/moderation-console.md): in the development server
+// only, until the project's owner decides who moderates. Its path is written here, not in
+// paths.ts, so no build has even its address. The database refuses anyone not a moderator.
+const moderationRoutes = import.meta.env.DEV
+  ? [
+      {
+        path: '/dev/moderation',
+        lazy: async () => ({
+          Component: (await import('@/dev/moderation/ModerationPage')).ModerationPage,
+        }),
+      },
+    ]
+  : []
+
 // The camera check, which tests the camera without sending anything: the development server and
 // the camera test build only. Every other build is compiled without it (vite.config.ts).
 const cameraCheckRoutes = __CAMERA_CHECK__
@@ -96,6 +110,7 @@ export const router = createBrowserRouter([
                   { path: paths.coupleActivity, lazy: screens.coupleActivity },
                 ],
               },
+              ...moderationRoutes,
             ],
           },
           ...developmentRoutes,

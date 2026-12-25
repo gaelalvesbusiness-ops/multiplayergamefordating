@@ -314,7 +314,13 @@ test('every function players can call has been decided for suspended players', a
   await db.setSwitch('game_responses')
   await db.setSwitch('card_game_photos')
   await db.setSwitch('personalized_quiz_questions')
+  await db.setSwitch('moderation_console')
   const sam = await db.addMember('Sam_F', { languages: ['pt'] })
+  // Sam moderates too, so the console refuses Sam for the suspension, not for not moderating.
+  await db.owner(
+    `insert into private.moderators (user_id, added_by, why) values ($1, 'owner', 'test')`,
+    [sam],
+  )
   const ana = await db.addMember('Ana_F', { languages: ['pt'] })
   const bo = await db.addMember('Bo_F', { languages: ['pt'] })
   await db.as(ana, 'select * from like_player($1)', [sam])
@@ -670,6 +676,42 @@ test('every function players can call has been decided for suspended players', a
     'get_couple_activity_progress(uuid)': [
       'select * from get_couple_activity_progress($1)',
       [couple],
+      RESTRICTED,
+    ],
+    // The moderators' console: a suspended moderator can't use it.
+    'moderation_list_reports(text,text,text,timestamp with time zone,uuid,integer)': [
+      'select * from moderation_list_reports()',
+      [],
+      RESTRICTED,
+    ],
+    'moderation_get_report(uuid)': [
+      'select * from moderation_get_report(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    'moderation_get_report_history(uuid)': [
+      'select * from moderation_get_report_history(gen_random_uuid())',
+      [],
+      RESTRICTED,
+    ],
+    'moderation_set_report_status(uuid,text,text)': [
+      `select moderation_set_report_status(gen_random_uuid(), 'reviewing')`,
+      [],
+      RESTRICTED,
+    ],
+    'moderation_add_report_note(uuid,text)': [
+      `select moderation_add_report_note(gen_random_uuid(), 'note')`,
+      [],
+      RESTRICTED,
+    ],
+    'moderation_restrict_player(uuid,text,text,integer)': [
+      `select moderation_restrict_player(gen_random_uuid(), 'suspend', 'reason', 1)`,
+      [],
+      RESTRICTED,
+    ],
+    'moderation_lift_restriction(uuid,text)': [
+      `select moderation_lift_restriction(gen_random_uuid(), 'note')`,
+      [],
       RESTRICTED,
     ],
   }

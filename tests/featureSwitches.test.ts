@@ -52,6 +52,7 @@ test('on a new database every switch is off, and the restricted and draft packs 
     'couples_mode',
     'couple_activities',
     'adult_area',
+    'moderation_console',
   ]) {
     assert.ok(
       switches.some((each) => each.name === name),
