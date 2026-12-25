@@ -1,0 +1,210 @@
+{
+  "about": "The 12 pictures of the premium-3d look in the app, made by scripts/premium-avatars.ts from the approved previews.",
+  "look": "premium-3d",
+  "pictures": [
+    {
+      "file": "src/assets/avatars/styles/premium-3d/amber.webp",
+      "avatar_id": "amber",
+      "character": "f02-helena",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_f02-helena_portrait_preview_v01.png",
+      "source_sha256": "b2f7046e306512e3b3df57c67c419ab83a020d29159ade3b662f67a85d55bf93",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 514,
+        "height": 643
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 102832,
+      "sha256": "2b43e6b53ceb879fc26fd337284eda62f06c0ff5d8630a730461d1d08ff2026a"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/basil.webp",
+      "avatar_id": "basil",
+      "character": "m01-rafael",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_m01-rafael_portrait_preview_v01.png",
+      "source_sha256": "6c41c649112e989ade5c5bde1c4f03180b1f7077fa2bf05faaaf2931d12e0f2e",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 510,
+        "height": 638
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 78494,
+      "sha256": "afdb9f7936ea90a7d750ac19635630080a69ce42023140f00307e3f0378cd544"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/cleo.webp",
+      "avatar_id": "cleo",
+      "character": "f01-isabela",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_f01-isabela_portrait_preview_v01.png",
+      "source_sha256": "3c8f72b3958212e1e49b3ffb05475427fd6635c1008ff08baac9178322fa964a",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 510,
+        "height": 638
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 66190,
+      "sha256": "b7d1e12f2330c1a5a27a8c9a55a31b0338886ad52bbd58cac402a18c35c710b3"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/dune.webp",
+      "avatar_id": "dune",
+      "character": "f04-yasmin",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_f04-yasmin_portrait_preview_v01.png",
+      "source_sha256": "69e051df7207b3a7b943626dc56428412c6b4e10d82200b14b23b791ee302573",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 514,
+        "height": 643
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 70046,
+      "sha256": "cc4bf3e88a0cf31a2bd7ea35cb6f8d31838f8d956f1ee01df04ac9bb8997ce89"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/ember.webp",
+      "avatar_id": "ember",
+      "character": "m02-marcos",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_m02-marcos_portrait_preview_v01.png",
+      "source_sha256": "bac628d821e6b979fdc16ee0c45e8de7c7be06b9dd57e3ac3cda47440962c929",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 511,
+        "height": 639
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 83862,
+      "sha256": "43c5951760d50a996e915b0961337dacad022695f90b1675d73d3b43b0e29790"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/frost.webp",
+      "avatar_id": "frost",
+      "character": "m03-eduardo",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_m03-eduardo_portrait_preview_v01.png",
+      "source_sha256": "5ec5c47ec98ed3959c4925a4b943ed3fc9da9f184eabc89693045cbe56190e0f",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 524,
+        "height": 655
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 105504,
+      "sha256": "24493181201ae0304edecaa58648ccd79e060fa8987d6b1d4d5f55db19711c82"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/grove.webp",
+      "avatar_id": "grove",
+      "character": "f05-akemi",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_f05-akemi_portrait_preview_v01.png",
+      "source_sha256": "7b857e7624d483dbeed735c0adc9e334a4d9916dd4bc390a3335ad5e928e4fb5",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 511,
+        "height": 639
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 83174,
+      "sha256": "c80aeeb244fe70c593197a47656e454bfd0d3b65e1edbdfa6dbfd75f4c0e368b"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/haze.webp",
+      "avatar_id": "haze",
+      "character": "m06-daniel",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_m06-daniel_portrait_preview_v01.png",
+      "source_sha256": "4cd027fb3226272a5f7c767dd71ce7e618ffa1cc157a4630608ab4f6e5f0a7df",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 515,
+        "height": 644
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 65538,
+      "sha256": "01486275af533a0a02ae3b0324c9e9379fbced0229ac43d1d97da15f4c7326f0"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/indie.webp",
+      "avatar_id": "indie",
+      "character": "m04-lucas",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_m04-lucas_portrait_preview_v01.png",
+      "source_sha256": "f68502ed18eadafbe604900fc053336033e3e3e4d76aa2b946c6984dce8ede38",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 518,
+        "height": 648
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 96984,
+      "sha256": "bd6de9f63547f6da3bb46cdfd76088f7764055bbc51413ae22be08b3be03303b"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/jet.webp",
+      "avatar_id": "jet",
+      "character": "m05-icaro",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_m05-icaro_portrait_preview_v01.png",
+      "source_sha256": "0163daec5fcc91e9e494d2d90f147d1647b31bfd6e772c59cbd6a6982017f4b4",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 514,
+        "height": 643
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 87110,
+      "sha256": "956ce6dd13265375d50b28ae652897e38b37824e722cd968e9815174cc8cd622"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/koa.webp",
+      "avatar_id": "koa",
+      "character": "f03-camila",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_f03-camila_portrait_preview_v01.png",
+      "source_sha256": "d5527ced8e194beba6283ccec72d3f5a8de06a6d1a6c1dc756cbdffe96cf19fc",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 515,
+        "height": 644
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 94256,
+      "sha256": "da10b91e6f13d47b5a7a520708921ccd6b77506624a913d2ecf680ca41022a1d"
+    },
+    {
+      "file": "src/assets/avatars/styles/premium-3d/luna.webp",
+      "avatar_id": "luna",
+      "character": "f06-vera",
+      "source": "docs/milestone-3/avatar-concept-design/previews/mfg-av_f06-vera_portrait_preview_v01.png",
+      "source_sha256": "482910336e9e762946656f3aabb11b1664d71c9d7494385329edc0628539c362",
+      "cut": {
+        "x": 0,
+        "y": 130,
+        "width": 518,
+        "height": 648
+      },
+      "size_px": "640x800",
+      "webp_quality": 0.9,
+      "bytes": 93522,
+      "sha256": "dc8cd829470ac0dcf0da3223194357680f288b543291c644057653ccc795d32e"
+    }
+  ]
+}
