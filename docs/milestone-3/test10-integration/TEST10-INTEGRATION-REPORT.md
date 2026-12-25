@@ -142,7 +142,7 @@ See `OUTSTANDING-CLIENT-DECISIONS.md`. In short:
 - **The 18+ window.** It ends at 21:12:25 UTC today. If the client tests later, the higher levels need a renewal you approve, ideally timed with their test, and the documents' dates will need updating.
 - **Migration 50.** For the catalogue's "O que fizeram" on TEST, whenever you decide (appendix A).
 - **Rubi.** She stays off on TEST until you approve turning her on.
-- **Git.** This phase's documents and the corrected client documents are uncommitted.
+- **Git.** This phase's documents and the corrected client documents were uncommitted at the end of the phase. They were committed later the same day, with the owner's approval, in `75a9ff8` (see `../technical-closure/TECHNICAL-CLOSURE-REPORT.md`). Nothing was pushed or merged.
 - **Sending.** The client folder can go once you have decided the 18+ window (`FINAL-CLIENT-DELIVERY-REVIEW.md`).
 
 ---

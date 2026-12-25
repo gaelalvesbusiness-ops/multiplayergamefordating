@@ -1,0 +1,19 @@
+2026-12-25 09:59:23.111063|on
+card_game_photos|f|t|2026-12-24 21:11:22.978105+00
+personalized_quiz_questions|f|t|2026-12-24 21:11:22.978105+00
+private_camera|f|t|2026-12-24 21:11:22.978105+00
+view_once_photos|f|t|2026-12-24 21:11:22.978105+00
+Ana_Teste|card_game_photos||2026-12-24 21:11|2026-12-27 21:11|in force|t
+Ana_Teste|private_camera||2026-12-24 21:11|2026-12-27 21:11|in force|t
+Ana_Teste|view_once_photos||2026-12-24 21:11|2026-12-27 21:11|in force|t
+Ben_Test|card_game_photos||2026-12-24 21:11|2026-12-27 21:11|in force|t
+Ben_Test|private_camera||2026-12-24 21:11|2026-12-27 21:11|in force|t
+Ben_Test|view_once_photos||2026-12-24 21:11|2026-12-27 21:11|in force|t
+Carla_Prueba|card_game_photos||2026-12-24 21:11|2026-12-27 21:11|in force|t
+Carla_Prueba|private_camera||2026-12-24 21:11|2026-12-27 21:11|in force|t
+Carla_Prueba|view_once_photos||2026-12-24 21:11|2026-12-27 21:11|in force|t
+Ana_Teste|t|t|t|f
+Ben_Test|t|t|t|f
+Carla_Prueba|t|t|t|f
+Davi_Basico|f|f|f|f
+tutra|f|f|f|f

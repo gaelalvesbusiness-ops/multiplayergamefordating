@@ -1,0 +1,3 @@
+Scanned 270 files in 2 folders for 7 known secret values and 6 patterns.
+Known secret values by source: keystore.properties, test accounts, rotated
+Nothing found.

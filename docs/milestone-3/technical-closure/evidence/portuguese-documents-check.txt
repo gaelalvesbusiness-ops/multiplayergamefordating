@@ -1,0 +1,40 @@
+Markdown files: 17
+
+1. Encoding
+  BOM, CRLF: 7 files
+  no BOM, LF: 10 files
+
+2. NOVOS-DOCUMENTOS against the repo
+  AI-COMPANION-CONFIGURATION.md: identical
+  ANDROID-TESTING-INSTRUCTIONS.md: identical
+  AVATAR-CONCEPT-REVIEW.md: identical
+  CLIENT-FEATURE-SUMMARY-UPDATE.md: identical
+  IOS-SETUP-GUIDE.md: identical
+  KAMA-SUTRA-CONTENT-REVIEW.md: identical
+  MINHA-CURIOSIDADE-GUIDE.md: identical
+  MODERATION-ADMIN-GUIDE.md: identical
+  PERFORMANCE-OPTIMIZATION-REPORT.md: identical
+  REMAINING-CLIENT-DECISIONS.md: identical
+
+3. Files named in the documents
+  every named file exists
+
+4. Time limits and Rubi
+  18+ window 25/12 18h12: 18 in CHECKLIST-DOIS-CELULARES.md, EM-DESENVOLVIMENTO.md, GUIA-DE-TESTES.md, ANDROID-TESTING-INSTRUCTIONS.md, REMAINING-CLIENT-DECISIONS.md, RESUMO-DAS-FUNCOES.md
+  photo grants 27/12 18h11: 24 in CHECKLIST-DOIS-CELULARES.md, EM-DESENVOLVIMENTO.md, GUIA-DE-TESTES.md, ANDROID-TESTING-INSTRUCTIONS.md, CLIENT-FEATURE-SUMMARY-UPDATE.md, REMAINING-CLIENT-DECISIONS.md, RESUMO-DAS-FUNCOES.md, SEGURANCA-DAS-FOTOS.md
+  other 18hNN times: 0 in none
+  UTC times: 1 in AI-COMPANION-CONFIGURATION.md
+  lines saying Rubi is on with no "desligada": none
+
+5. Test counts
+  215 verifica: {"215 verifica":4}
+  6 roteiros|seis roteiros: {"6 roteiros":4}
+  \b(\d{3}) (testes|verificações): {"215 verificações":4,"667 testes":2,"488 verificações":1}
+
+6. Identifiers
+
+7. English words outside code (top documents)
+  NOVOS-DOCUMENTOS\KAMA-SUTRA-CONTENT-REVIEW.md: 5
+  NOVOS-DOCUMENTOS\IOS-SETUP-GUIDE.md: 2
+
+Problems: 0
