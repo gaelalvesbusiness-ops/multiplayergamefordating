@@ -230,6 +230,15 @@ Without a Mac, a Mac in the cloud can build it and send it to TestFlight: see [B
 
 It hasn't run yet. It needs accounts that only you or the client can open, so expect to fix small things the first time.
 
+**Checked again on 25 December 2026, on Windows (no build).**
+
+- **Plugins and configuration:** the plugins in `Package.swift` match `package.json`, and `ios/App/App/capacitor.config.json` matches `capacitor.config.ts`.
+- **No camera or microphone in the App Store build:** a `--mode native` build contains no `getUserMedia`, no photo functions, no intimate pack, no draft and no moderation console. The camera asks for video only, so no microphone string is ever needed.
+- **Milestone 3 needed nothing new in `ios/`.**
+- **One gap: no iOS TEST app.** This workflow builds the real app against whichever project the `supabase` group names, and the live project doesn't have Milestone 3's database. An iOS counterpart of the Android TEST app (`…app.test`, test project only, internal TestFlight) would need the owner's decision and a second App Store Connect record. It isn't set up.
+
+The client's guide, in Portuguese, is [IOS-SETUP-GUIDE.md](milestone-3/local-completion/IOS-SETUP-GUIDE.md).
+
 ### What it needs
 
 | What                        | Cost                | Why                                                                                                                      |
