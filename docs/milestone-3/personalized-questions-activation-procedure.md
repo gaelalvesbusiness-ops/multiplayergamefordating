@@ -31,6 +31,14 @@ The steps: apply migration 49 (its own approval), then `sql/PREPARED-designated-
 - **Verified on this computer with test.8's own web files:** journey Q 46 of 46 between two testers, journey T 31 of 31 between a tester and a player who isn't one.
 - **The one difference test.8 shows:** in a quiz between a tester and a player who isn't one, the tester is offered "Pular pergunta". The database refuses it, and test.8 says "Algo nesse pedido não estava certo…" without keeping or resending the skip. test.9 asks first and doesn't offer it. **For testing with test.8, testers play Entre Nós with each other.**
 
+**Update, 25 December 2026: a narrower script for this feature alone.** Migration 49 and the other designated grants (photos, camera and card photos for three accounts) went onto the test project at 21:11 UTC on 24 December, with Minha curiosidade granted to nobody. `PREPARED-designated-testers-on.sql` would set new end times on every grant in its list. So the ops folder now has two scripts for this feature only, neither run on any project: `sql/PREPARED-grant-minha-curiosidade-testers.sql` and `sql/PREPARED-revoke-minha-curiosidade-testers.sql`.
+
+- **The grant script refuses** if any of these is true: a placeholder is still unfilled; the end time is missing, in the past or more than 72 hours ahead; an account isn't a test account; Davi_Basico or tutra is in the list; a version is missing or below 8; the switch is on for everyone; Entre Nós is off.
+- **The grant script checks afterwards** that only this feature was granted, that every other grant's end time and revocation are unchanged, and that no switch changed.
+- **The revoke script** revokes only this feature.
+- **Tested** on a local copy of the database with made-up accounts: 14 of 14 checks.
+- **The client's steps,** in Portuguese, are in [local-completion/MINHA-CURIOSIDADE-GUIDE.md](local-completion/MINHA-CURIOSIDADE-GUIDE.md).
+
 The route below, the switch for every account, is unchanged.
 
 ## Contents
