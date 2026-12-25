@@ -1,0 +1,11 @@
+public tables without row level security|0
+views or materialized views in public|0
+app functions without a fixed search_path|0
+public functions logged-out visitors (anon) can run|0
+private functions an API role can run|0
+API role usage of the private schema|0
+tables logged-out visitors (anon) can touch|0
+tables players can write directly (insert, update or delete)|0
+private tables any API role can read|0
+service_role can read the photo images|false
+public tables players can read (by policy only)|0

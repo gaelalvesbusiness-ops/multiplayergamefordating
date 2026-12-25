@@ -1,0 +1,27 @@
+FAIL Ana_Teste: photos, camera and card photos; not Minha curiosidade; the ordinary features on — wrong: [["ai_companion",false]]
+FAIL Ben_Test: photos, camera and card photos; not Minha curiosidade; the ordinary features on — wrong: [["ai_companion",false]]
+FAIL Carla_Prueba: photos, camera and card photos; not Minha curiosidade; the ordinary features on — wrong: [["ai_companion",false]]
+FAIL Davi_Basico: none of the four restricted features; the ordinary features on — wrong: [["ai_companion",false]]
+  languages: Ana pt-BR, Ben en
+PASS Profile lists the camera check of the test app
+PASS The camera check opens, and says it runs in a browser here (not a phone)
+  game 71c191dd-c837-4911-a06d-1b6fadc53b8c
+PASS Ben_Test sees the invitation without reloading
+PASS Ana_Teste (pt-BR): the photo notice is offered, and “agree” waits for its box
+PASS Ben_Test (en): the photo notice is offered, and “agree” waits for its box
+PASS Photos are on once both agree, on both screens
+PASS Ana_Teste (pt-BR): four levels, and level 4 can be chosen — 4 levels
+PASS Ben_Test (en): four levels, and level 4 can be chosen — 4 levels
+PASS The game starts at level 4 — {"status":"active","level":4}
+PASS The view-once photo is on this game’s wheel — ["truth","dare","surprise","special","partner_choice","view_once_photo"]
+FAIL Journey ran to the end — locator.waitFor: Timeout 20000ms exceeded.
+PASS Afterwards: the game is closed, nothing left open — ended
+  for the clean-up check later: game 71c191dd-c837-4911-a06d-1b6fadc53b8c, photo undefined, picture to be deleted after undefined
+  calls by Ana_Teste (pt-BR): total 117, busiest minute 112 (get_my_truth_or_dare_games 14, game_rooms 11, get_truth_or_dare_photo_consent 10, profiles 8, get_truth_or_dare_couple 7, game_invitations 6, get_discovery_status 6, get_my_matches 6), websockets 3, frames 16
+  calls by Ben_Test (en): total 108, busiest minute 103 (get_my_truth_or_dare_games 13, game_rooms 12, get_truth_or_dare_photo_consent 10, profiles 7, game_invitations 6, get_discovery_status 6, get_my_matches 6, get_my_interactions 6), websockets 3, frames 15
+  request times for Ana_Teste (pt-BR): median 183 ms; slowest get_my_interactions 689 ms, get_discovery_candidates 684 ms, profiles 638 ms, game_rooms 636 ms, get_feature_availability 606 ms
+  request times for Ben_Test (en): median 175 ms; slowest get_my_quizzes 758 ms, get_my_quizzes 622 ms, get_my_couples 609 ms, get_my_couples 602 ms, game_rooms 590 ms
+
+live deliveries: 0 by Realtime, 0 by polling, 0 missed
+11/16 checks passed
+exit 1

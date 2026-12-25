@@ -1,0 +1,45 @@
+  languages: Ben en, Davi es
+PASS Ben_Test: no photo notice in this game
+PASS Davi_Basico: no photo notice in this game
+PASS Ben (tester): his own agreement through the API is recorded, by design (it’s his) — recorded
+PASS Davi: agreeing to photos through the API is refused — photos_unavailable
+PASS The game’s photo status, even with Ben’s agreement: not available (both players must be testers) — {"available":false,"age_checked":true,"my_agreed":true,"partner_agreed":false,"notice_version":"2026-12-22-draft"}
+PASS Davi (no strong age check) can’t choose levels 3 or 4 — [true,true]
+PASS Ben (strong age check renewed) can choose level 4
+PASS The game starts at the lower level, 2 — {"status":"active","level":2}
+PASS The photo isn’t on the wheel — ["truth","dare","surprise","special","partner_choice"]
+PASS 8 real spins: none on the photo — partner_choice, special, dare, dare, partner_choice, special, truth, partner_choice
+PASS Ben sending a photo in this game is refused (the turn isn’t a photo turn, and photos aren’t allowed in this game) — invalid_request
+PASS The game is closed — ended
+PASS Davi sees the card game request without reloading — realtime: broadcast "interactions" 211 ms after the action, on screen after 833 ms
+PASS Ben: Provocative is open to him
+PASS Davi: Provocative is locked (no 18+ area)
+PASS Cartas da Sedução starts at 2 — {"status":"active","level":2}
+PASS Ben_Test: no card photo agreement
+PASS Davi_Basico: no card photo agreement
+PASS Ben agreeing to card photos through the API is refused or changes nothing — false
+PASS Card 3 offers a photo, but Ben_Test isn’t offered one
+PASS Ben_Test sending a card photo is refused — photos_not_allowed
+  cards drawn: romance.three_words, flirt.first_message, flirt.wink
+PASS No card photo stored in this game — 0
+PASS Davi can’t open Ana and Ben’s photo — photos_unavailable
+PASS Davi can’t list the photos of their game — truth_or_dare_not_found
+PASS Davi can’t report their photo (it was never his) — photo_not_found
+PASS Davi can’t change their game’s photo agreement — photos_unavailable
+PASS Davi can’t read the tester list — Invalid schema: private
+PASS Davi can’t grant himself a feature — Could not find the function public.grant_feature_tester(feature, player_id) in the schema cache
+PASS Davi can’t write a photo record directly — permission denied for table view_once_photos
+PASS Davi can’t write a Minha curiosidade question — quiz_questions_unavailable
+PASS Ana (a tester for photos, not for Minha curiosidade) can’t write one either — quiz_questions_unavailable
+PASS Ana is told Minha curiosidade isn’t available to her — {"available":false,"per_day":2,"remaining":2,"max_length":250,"option_max_length":80,"receive":true,"resets_at":"2026-12-26T03:00:00+00:00"}
+PASS No Minha curiosidade question exists on the project — 0
+PASS Out of 116 accounts, exactly 3 have photos, the camera and card photos; none Minha curiosidade — {"card_game_photos":3,"personalized_quiz_questions":0,"view_once_photos":3,"private_camera":3}
+PASS Afterwards: the card game interaction is ended and its room closed — 0 open
+  calls by Ben_Test: total 249, busiest minute 176 (get_my_truth_or_dare_games 25, get_truth_or_dare_photo_consent 23, get_truth_or_dare_mode 20, get_truth_or_dare_photos 19, get_truth_or_dare_turns 18, profiles 8, game_rooms 8, get_my_interactions 7), websockets 4, frames 77
+  calls by Davi_Basico: total 199, busiest minute 151 (get_my_truth_or_dare_games 23, get_truth_or_dare_photo_consent 23, get_truth_or_dare_mode 20, get_truth_or_dare_photos 19, get_truth_or_dare_turns 18, profiles 7, game_rooms 6, get_truth_or_dare_couple 5), websockets 2, frames 75
+  request times for Ben_Test: median 176 ms; slowest get_my_truth_or_dare_games 3215 ms, get_discovery_candidates 3100 ms, get_my_matches 3072 ms, get_my_couples 2978 ms, get_my_matches 2020 ms
+  request times for Davi_Basico: median 169 ms; slowest get_my_matches 5188 ms, get_my_quizzes 4651 ms, get_my_truth_or_dare_games 4170 ms, game_rooms 2558 ms, game_invitations 2487 ms
+
+live deliveries: 1 by Realtime, 0 by polling, 0 missed
+35/35 checks passed
+exit 0

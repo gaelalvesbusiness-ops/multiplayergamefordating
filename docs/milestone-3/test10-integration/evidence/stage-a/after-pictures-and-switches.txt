@@ -1,0 +1,18 @@
+2026-12-25 04:43:57.945616|on
+4|4|0
+adult_area|t|f
+ai_companion|f|f
+ai_provider|f|f
+card_game_photos|f|t
+couple_activities|t|f
+couples_mode|t|f
+discovery|t|f
+game_responses|t|f
+personalized_quiz_questions|f|t
+private_camera|f|t
+quiz|t|f
+seduction_cards|t|f
+tic_tac_toe|t|f
+truth_or_dare|t|f
+view_once_photos|f|t
+mock|t

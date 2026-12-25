@@ -4,13 +4,14 @@
 
 ## Situação
 
-| Parte                                                             | Situação                                                                                                                  |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Função no servidor, limites, segurança, privacidade, três idiomas | **Implementado** (Milestone 2, Step 5) e coberto por testes automáticos                                                   |
-| Provedor de teste ("Resposta de teste")                           | **Implementado e verificado neste computador, de ponta a ponta**, em 25 de dezembro (abaixo)                              |
-| Provedor real (Anthropic, Claude)                                 | **Implementado, nunca verificado com um provedor real**: não há assinatura nem chave, e nenhuma foi comprada ou inventada |
-| Ligado para jogadores reais                                       | **Não.** Os interruptores `ai_companion` e `ai_provider` continuam desligados no projeto de produção                      |
-| Texto do consentimento                                            | **Rascunho**: precisa da aprovação do advogado antes de um provedor real ser ligado                                       |
+| Parte                                                             | Situação                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Função no servidor, limites, segurança, privacidade, três idiomas | **Implementado** (Milestone 2, Step 5) e coberto por testes automáticos                                                                                                                                                                                                                                                                                                                                                                                            |
+| Provedor de teste ("Resposta de teste")                           | **Implementado e verificado neste computador, de ponta a ponta**, em 25 de dezembro (abaixo)                                                                                                                                                                                                                                                                                                                                                                       |
+| Provedor real (Anthropic, Claude)                                 | **Implementado, nunca verificado com um provedor real**: não há assinatura nem chave, e nenhuma foi comprada ou inventada                                                                                                                                                                                                                                                                                                                                          |
+| No projeto de TESTE                                               | A função foi publicada lá em **14 de dezembro** (Milestone 2, Step 5) e testada com o provedor de teste e contas inventadas. A Rubi ficou **ligada para as contas de teste**, com o provedor de teste (sem IA de verdade), de 15 de dezembro até **25 de dezembro, às 04h08 UTC (01h08 de Brasília)**, quando foi **desligada** a pedido do responsável. A configuração do provedor de teste foi **mantida** para uso futuro e **não será religada sem aprovação** |
+| Ligado para jogadores reais                                       | **Não.** Os interruptores `ai_companion` e `ai_provider` continuam desligados no projeto de produção, e a função não foi publicada lá                                                                                                                                                                                                                                                                                                                              |
+| Texto do consentimento                                            | **Rascunho**: precisa da aprovação do advogado antes de um provedor real ser ligado                                                                                                                                                                                                                                                                                                                                                                                |
 
 ## Como funciona
 
@@ -41,7 +42,9 @@ Percurso no navegador com contas sintéticas: **16 de 16 verificações aprovada
 
 Mais os testes automáticos de sempre (`tests/aiCompanion.test.ts`, `tests/aiHandler.test.ts`, `tests/aiProviders.test.ts`), que passam.
 
-**Não foi verificado**: num celular, no projeto de TESTE, ou com um provedor real.
+**No projeto de TESTE** (14 e 15 de dezembro, Milestone 2): a função publicada respondeu com o provedor de teste a contas inventadas, com o aviso de consentimento, as respostas marcadas e os dados pessoais barrados (detalhes em `docs/milestone-2/step-5/test-project-validation.md`). Desde 25 de dezembro ela está desligada lá.
+
+**Não foi verificado**: num celular, com um provedor real, ou com a versão 1.0-test.10 do app com a Rubi ligada (os testes da test.10 no projeto de TESTE, em 25 de dezembro, foram feitos com ela desligada).
 
 ## O que você precisa decidir ou fazer
 
@@ -50,9 +53,13 @@ Mais os testes automáticos de sempre (`tests/aiCompanion.test.ts`, `tests/aiHan
 3. **Aprovar com o advogado** o texto do consentimento e o aviso de privacidade, que citam o provedor.
 4. **Autorizar** cada passo abaixo.
 
-## Passos preparados (não executados)
+## Passos
 
-Com a sua autorização, **primeiro no projeto de TESTE**. Os comandos usam `<projeto-de-teste>` no lugar do identificador. **Nunca** coloque a chave num arquivo ou num comando que fique guardado.
+Os comandos usam `<projeto-de-teste>` no lugar do identificador. **Nunca** coloque a chave num arquivo ou num comando que fique guardado.
+
+**Situação no projeto de TESTE em 25 de dezembro:** os passos 1 e 2 **já foram feitos lá** em 14 e 15 de dezembro (Milestone 2), e o banco continua com o provedor de teste (`provider = 'mock'`, respostas de teste permitidas). Só o interruptor `ai_companion` foi desligado, em 25 de dezembro. Os ajustes da função no Supabase (segredos) não foram lidos nem mudados nesta etapa. Para **religar no TESTE**, só com a sua aprovação: `update private.feature_switches set enabled = true, updated_at = now() where name = 'ai_companion';`, e conferir que ela responde com "Resposta de teste".
+
+Para um **projeto novo**, ou para refazer, os passos são estes:
 
 1. **Publicar a função sem provedor** (responde "indisponível" e não chama nada):
 
@@ -73,7 +80,7 @@ Com a sua autorização, **primeiro no projeto de TESTE**. Os comandos usam `<pr
    update private.feature_switches set enabled = true, updated_at = now() where name = 'ai_companion';
    ```
 
-3. **Com um provedor real** (depois dos itens 1 a 3 acima): a chave como segredo `ANTHROPIC_API_KEY`, colada diretamente na página de segredos das Edge Functions no painel do Supabase (assim ela não fica em nenhum arquivo nem no histórico de comandos), `AI_PROVIDER=anthropic`, `AI_MODERATION=classifier`, e no banco `provider = 'anthropic'`, `allow_mock_replies = false` e o interruptor `ai_provider` ligado. Conferir os custos em `private.ai_requests` com o painel do provedor.
+3. **Com um provedor real** (não executado; depois dos itens 1 a 3 de "O que você precisa decidir ou fazer"): a chave como segredo `ANTHROPIC_API_KEY`, colada diretamente na página de segredos das Edge Functions no painel do Supabase (assim ela não fica em nenhum arquivo nem no histórico de comandos), `AI_PROVIDER=anthropic`, `AI_MODERATION=classifier`, e no banco `provider = 'anthropic'`, `allow_mock_replies = false` e o interruptor `ai_provider` ligado. Conferir os custos em `private.ai_requests` com o painel do provedor.
 
 4. **Para desligar na hora**: `update private.feature_switches set enabled = false, updated_at = now() where name in ('ai_companion', 'ai_provider');`
 

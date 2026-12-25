@@ -1,0 +1,51 @@
+2026-12-25 02:58:33.365423|on
+143|144|get_couple_activity_progress
+game_invitations|t
+game_rooms|t
+game_sessions|t
+profiles|t
+public_profiles|t
+tic_tac_toe_games|t
+couple_activities|id,pack_id,focus,level,is_active
+couple_activity_packs|id,sort_order,restricted,is_active
+couple_session_cards|id,session_id,card_number,activity_id,level,status,drawn_by,resolved_by,drawn_at,resolved_at
+couple_sessions|id,couple_id,player_one_id,player_two_id,status,player_one_level,player_two_level,player_one_together_at,player_two_together_at,player_one_packs,player_two_packs,level,card_number,created_at,started_at,ended_at,ended_by,end_reason,updated_at
+couples|id,inviter_id,partner_id,invited_via,invitation_token_hash,status,created_at,expires_at,accepted_at,started_at,closed_at,closed_by,closed_reason,updated_at
+couple_connected|couple couples
+couple_open|couple couples
+require_couple_activities|player uuid
+take_allowance|player uuid, kind text
+0|0|0|0
+essentials|1|f|t|36
+intimate|2|t|f|12
+10|0|0
+ended|9
+linked|1
+adult_area|t|f
+ai_companion|t|f
+ai_provider|f|f
+card_game_photos|f|t
+couple_activities|t|f
+couples_mode|t|f
+discovery|t|f
+game_responses|t|f
+personalized_quiz_questions|f|t
+private_camera|f|t
+quiz|t|f
+seduction_cards|t|f
+tic_tac_toe|t|f
+truth_or_dare|t|f
+view_once_photos|f|t
+Partners can see each other in Modo Casal|SELECT
+Partners can show that they are in Modo Casal|INSERT
+Players can receive their own live updates|SELECT
+Players can see who is in their room|SELECT
+Players can show that they are in their room|INSERT
+couple_activity_packs|couple_activity_packs_id_format|CHECK ((id ~ '^[a-z][a-z_]{0,39}$'::text))
+couple_activity_packs|couple_activity_packs_order_key|UNIQUE (sort_order)
+couple_activity_packs|couple_activity_packs_pkey|PRIMARY KEY (id)
+couple_activities|couple_activities_focus_known|CHECK ((focus = ANY (ARRAY['connection'::text, 'affection'::text, 'communication'::text, 'trust'::text, 'comfort'::text, 'romance'::text])))
+couple_activities|couple_activities_id_format|CHECK (((id ~ '^[a-z][a-z_]{0,39}\.[a-z][a-z0-9_]{0,59}$'::text) AND (split_part(id, '.'::text, 1) = pack_id)))
+couple_activities|couple_activities_level_known|CHECK (((level >= 1) AND (level <= 3)))
+couple_activities|couple_activities_pack_id_fkey|FOREIGN KEY (pack_id) REFERENCES couple_activity_packs(id)
+couple_activities|couple_activities_pkey|PRIMARY KEY (id)

@@ -1,0 +1,79 @@
+app http://localhost:4183
+  languages: Ana pt-BR, Ben en
+PASS 1. Before: Ana and Ben are friends, in no couple, with nothing open between them — {"friends":1,"members":0,"open_couples":0,"quizzes":0,"rooms":0}
+PASS 1. The database is at 49 migrations for this: no progress function, no Kama Sutra pack — {"progress_function":0,"packs":["essentials","intimate"]}
+PASS 1. The app’s catalogue has the 12 Kama Sutra drafts and no restricted activity in this build’s list — 48 open activities
+PASS 2. Ana invites her friend Ben to Modo Casal
+PASS 2. Ben sees the invitation without reloading — realtime: broadcast "couple" 287 ms after the action, on screen after 888 ms
+PASS 2. Ana is told Ben accepted, without reloading — realtime: broadcast "couple" 240 ms after the action, on screen after 1145 ms
+PASS 2. The dashboard opens for Ben by itself once both confirmed — realtime: broadcast "couple" 217 ms after the action, on screen after 831 ms
+PASS 2. The couple is linked and started in the database (from a friendship) — {"id":"33a80e27-770f-47c4-8d1f-2223ab3f2daf","status":"linked","via":"friend","started":true}
+PASS 3. The challenges panel links to the catalogue
+PASS 3. The catalogue opens at /couple/activities — http://localhost:4183/couple/activities
+PASS 3. Its heading
+PASS 3. All 48 open activities, the drafts included
+PASS 3. Before both agree, it says why what they did isn’t shown
+PASS 3. No restricted collection in the catalogue — Íntimo
+PASS 4. Both agree to couples’ challenges
+PASS 4. On this server, a quiet note instead of what they did, and the activities still there
+PASS 4. The progress read is refused only as “function not found” (PGRST202), and no error screen — Ana_Teste: console Failed to load resource: the server responded with a status of 404 () | Ana_Teste: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function
+PASS 5. The Kama Sutra draft collection: 12 activities
+PASS 5. Each of its cards is marked as a draft — 12 marks
+PASS 5. The filter is in the address — http://localhost:4183/couple/activities?pack=kama_sutra
+PASS 5. A draft’s page: its title and the draft notice
+PASS 5. Its draft picture, loaded and marked as a draft
+PASS 5. A restricted activity can’t be opened in this build
+PASS 5. Ben sees the catalogue in his language (en)
+PASS 6. Both joined: the session is active — {"id":"96191b5c-420f-4417-bc7e-ad5d7b6dc32b","status":"active","p1":["essentials"],"p2":["essentials"],"level":1}
+PASS 6. The database kept only the packs it has: essentials, for both (the app also sent kama_sutra) — {"p1":["essentials"],"p2":["essentials"]}
+PASS 6. Activity 1 is drawn from essentials — essentials.small_promise
+PASS 6. Activity 1: Ben sees it without reloading (essentials.small_promise) — realtime: broadcast "couple" 1002 ms after the action, on screen after 1004 ms
+PASS 6. Activity 1 is done in the database — done
+PASS 6. Activity 2 is drawn from essentials — essentials.one_wish_this_week
+PASS 6. Activity 2: Ben sees it without reloading (essentials.one_wish_this_week) — realtime: broadcast "couple" 998 ms after the action, on screen after 1003 ms
+PASS 6. Activity 2 is skipped in the database — skipped
+PASS 6. Activity 3 is drawn from essentials — essentials.hand_lines
+PASS 6. Activity 3: Ben sees it without reloading (essentials.hand_lines) — realtime: broadcast "couple" 1004 ms after the action, on screen after 1008 ms
+PASS 6. Activity 3 is done in the database — done
+PASS 6. None of the activities drawn is from the Kama Sutra drafts — essentials.small_promise, essentials.one_wish_this_week, essentials.hand_lines
+PASS 6. The session ends, with what they did
+PASS 6. The session is ended in the database — ended
+PASS 7. After the session: the same quiet note, the activities still there
+PASS 8. /couple/activities fits 390 px — 0px wider
+PASS 8. /couple/activities/kama_sutra.sesame_and_rice fits 390 px — 0px wider
+PASS 8. /couple/activities fits 662 px — 0px wider
+PASS 8. /couple/activities/kama_sutra.sesame_and_rice fits 662 px — 0px wider
+PASS 8. /couple/activities fits 1280 px — 0px wider
+PASS 8. /couple/activities/kama_sutra.sesame_and_rice fits 1280 px — 0px wider
+PASS No page problem other than the expected “function not found” of the progress read — 20 expected
+PASS Ana undoes the link; Ben is told without reloading — realtime: broadcast "couple" 210 ms after the action, on screen after 1251 ms
+PASS Afterwards: no couple or couple invitation open for Ana or Ben — {"members":0,"open_couples":0,"this_couple":"ended","its_sessions":0}
+  after the link was undone: this couple "ended", its sessions kept: 0
+  calls by Ana_Teste: total 122, busiest minute 84 (get_couple_sessions 27, get_my_couples 16, get_couple_history 6, get_couple_insights 6, get_couple_activity_progress 5, profiles 3, draw_couple_activity 3, resolve_couple_activity 3), websockets 1, frames 59
+  calls by Ben_Test: total 92, busiest minute 66 (get_my_couples 15, get_couple_sessions 11, profiles 4, game_rooms 4, get_my_friends 4, get_couple_history 4, get_couple_insights 4, game_invitations 2), websockets 1, frames 57
+  request times for Ana_Teste: median 177 ms; slowest get_couple_history 1123 ms, get_couple_insights 1121 ms, get_couple_sessions 1121 ms, resolve_couple_activity 1031 ms, resolve_couple_activity 1002 ms
+  request times for Ben_Test: median 178 ms; slowest get_my_interactions 583 ms, get_discovery_status 571 ms, get_my_couples 567 ms, game_invitations 544 ms, get_my_truth_or_dare_games 417 ms
+
+live deliveries: 7 by Realtime, 0 by polling, 0 missed
+48/48 checks passed; 20 page problems
+  problem: Ana_Teste: console Failed to load resource: the server responded with a status of 404 ()
+  problem: Ana_Teste: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function public.get_couple_activity_progress with parameter couple_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.get_couple_activity_progress(c
+  problem: Ana_Teste: console Failed to load resource: the server responded with a status of 404 ()
+  problem: Ana_Teste: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function public.get_couple_activity_progress with parameter couple_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.get_couple_activity_progress(c
+  problem: Ben_Test: console Failed to load resource: the server responded with a status of 404 ()
+  problem: Ben_Test: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function public.get_couple_activity_progress with parameter couple_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.get_couple_activity_progress(c
+  problem: Ben_Test: console Failed to load resource: the server responded with a status of 404 ()
+  problem: Ben_Test: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function public.get_couple_activity_progress with parameter couple_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.get_couple_activity_progress(c
+  problem: Ana_Teste: console Failed to load resource: the server responded with a status of 404 ()
+  problem: Ana_Teste: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function public.get_couple_activity_progress with parameter couple_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.get_couple_activity_progress(c
+  problem: Ana_Teste: console Failed to load resource: the server responded with a status of 404 ()
+  problem: Ana_Teste: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function public.get_couple_activity_progress with parameter couple_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.get_couple_activity_progress(c
+  problem: Ana_Teste: console Failed to load resource: the server responded with a status of 404 ()
+  problem: Ana_Teste: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function public.get_couple_activity_progress with parameter couple_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.get_couple_activity_progress(c
+  problem: Ana_Teste: console Failed to load resource: the server responded with a status of 404 ()
+  problem: Ana_Teste: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function public.get_couple_activity_progress with parameter couple_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.get_couple_activity_progress(c
+  problem: Ana_Teste: console Failed to load resource: the server responded with a status of 404 ()
+  problem: Ana_Teste: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function public.get_couple_activity_progress with parameter couple_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.get_couple_activity_progress(c
+  problem: Ana_Teste: console Failed to load resource: the server responded with a status of 404 ()
+  problem: Ana_Teste: 404 POST /rest/v1/rpc/get_couple_activity_progress -> {"code":"PGRST202","details":"Searched for the function public.get_couple_activity_progress with parameter couple_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.get_couple_activity_progress(c
+exit 0

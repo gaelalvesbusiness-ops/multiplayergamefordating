@@ -4,13 +4,13 @@
 
 ## Situação
 
-| Parte                                                    | Situação                                                                                                                                                              |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| O arquivo `TEST-multiplayergame-1.0-test.10-release.apk` | **Construído e conferido neste computador**: assinado com a chave do projeto, aponta só para o servidor de testes, não tem senhas nem chaves privilegiadas            |
-| As funções da test.10, no servidor montado no computador | **Testadas neste computador**, com celulares e câmera simulados no navegador                                                                                          |
-| A test.10 no servidor de testes de verdade               | **Não verificada.** As funções iguais às da test.9 foram conferidas lá em 24 de dezembro, com os arquivos da test.9. A test.10 lá precisa da aprovação do responsável |
-| A test.10 num celular de verdade                         | **Não testada.** Não havia celular disponível para o desenvolvedor. O seu teste será o primeiro                                                                       |
-| Instalar a test.10 por cima de uma versão anterior       | **Não testado** num celular                                                                                                                                           |
+| Parte                                                    | Situação                                                                                                                                                                                                                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O arquivo `TEST-multiplayergame-1.0-test.10-release.apk` | **Construído e conferido neste computador**: assinado com a chave do projeto, aponta só para o servidor de testes, não tem senhas nem chaves privilegiadas                                                                                                                            |
+| As funções da test.10, no servidor montado no computador | **Testadas neste computador**, com celulares e câmera simulados no navegador                                                                                                                                                                                                          |
+| A test.10 no servidor de testes de verdade               | **Verificada em 25 de dezembro**, com a aprovação do responsável, com os arquivos de dentro da test.10 e navegadores do computador (não celulares): 6 roteiros, 215 verificações, todas aprovadas. Sem a mudança do servidor para o "O que fizeram" do catálogo, que não foi aplicada |
+| A test.10 num celular de verdade                         | **Não testada.** Não havia celular disponível para o desenvolvedor. O seu teste será o primeiro                                                                                                                                                                                       |
+| Instalar a test.10 por cima de uma versão anterior       | **Não testado** num celular                                                                                                                                                                                                                                                           |
 
 Por isso, a test.10 **ainda não está pronta para ser considerada aprovada**: ela precisa do seu teste nos celulares.
 
@@ -85,6 +85,6 @@ Mande pelo canal combinado do projeto. **Não mande senhas** em mensagens.
 ## O que ainda não foi feito
 
 - Nenhum teste num celular de verdade.
-- Nenhum teste da test.10 no servidor de testes de verdade.
+- O "O que fizeram" do catálogo no servidor de testes de verdade: a mudança do servidor não foi aplicada.
 - Nenhuma versão para iPhone.
 - Nenhuma versão para a Play Store: a test.10 é só para teste e não pode ser enviada à loja.

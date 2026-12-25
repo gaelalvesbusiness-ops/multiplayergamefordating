@@ -1,0 +1,53 @@
+PASS Ana_Teste: photos, camera and card photos; not Minha curiosidade; the ordinary features on — as expected
+PASS Ben_Test: photos, camera and card photos; not Minha curiosidade; the ordinary features on — as expected
+PASS Carla_Prueba: photos, camera and card photos; not Minha curiosidade; the ordinary features on — as expected
+PASS Davi_Basico: none of the four restricted features; the ordinary features on — as expected
+  languages: Ana pt-BR, Ben en
+PASS Profile lists the camera check of the test app
+PASS The camera check opens, and says it runs in a browser here (not a phone)
+  game 87f1be56-3d89-4382-9c54-3e2218003913
+PASS Ben_Test sees the invitation without reloading
+PASS Ana_Teste (pt-BR): the photo notice is offered, and “agree” waits for its box
+PASS Ben_Test (en): the photo notice is offered, and “agree” waits for its box
+PASS Photos are on once both agree, on both screens
+PASS Ana_Teste (pt-BR): four levels, and level 4 can be chosen — 4 levels
+PASS Ben_Test (en): four levels, and level 4 can be chosen — 4 levels
+PASS The game starts at level 4 — {"status":"active","level":4}
+PASS The view-once photo is on this game’s wheel — ["truth","dare","surprise","special","partner_choice","view_once_photo"]
+PASS Turn 1 at level 4 (surprise.eyes_closed_picture_a_smile): Ben_Test sees Ana_Teste’s written answer live — realtime: broadcast "truth_or_dare" 291 ms after the action, on screen after 886 ms
+PASS Turn 1: the answer is stored once — 1 stored
+  Ana_Teste (pt-BR) spun the photo on turn 19
+PASS Ana_Teste (pt-BR) is asked for a photo
+PASS Ben_Test (en) is told a photo is coming
+PASS The private camera turns on, and says so (Chrome’s made-up camera)
+PASS Switching camera works
+PASS The preview shows how it will be seen
+PASS The photo is stored, waiting, with its picture — {"status":"waiting","width":1280,"height":1280,"byte_size":13311,"expires_in_hours":24,"has_picture":true,"delete_after":"2026-12-26T04:19:01.360888+00:00","keep_minutes":null,"jpeg":true,"exif":false}
+PASS Made smaller, a JPEG without Exif — 1280×1280, 13311 bytes
+PASS Unopened, it would be deleted after 24 hours — 24 h
+PASS After sending, the camera is off — 0 live video elements
+PASS The sender can’t open their own photo — photo_not_found
+PASS Ben_Test (en) sees “Ana_Teste sent a photo” without reloading — realtime: broadcast "truth_or_dare" 393 ms after the action, on screen after 804 ms
+PASS The photo opens
+PASS The viewer says it’s the only time
+PASS Opened: hidden, kept 10 minutes for a report, then deleted — {"status":"opened","width":1280,"height":1280,"byte_size":13311,"expires_in_hours":24,"has_picture":true,"delete_after":"2026-12-25T04:29:08.007583+00:00","keep_minutes":10,"jpeg":true,"exif":false}
+PASS Opening it again gives no picture — {"status":"opened","image":null,"width":1280,"height":1280}
+PASS The recipient’s screen no longer offers it
+  segments: surprise, surprise, surprise, dare, special, truth, special, special, dare, truth, dare, truth, surprise, surprise, special, dare, truth, surprise, view_once_photo
+PASS A written answer was sent and seen live — 1
+PASS The wheel landed on the photo and it went through — surprise, surprise, surprise, dare, special, truth, special, special, dare, truth, dare, truth, surprise, surprise, special, dare, truth, surprise, view_once_photo
+PASS Ben_Test (en) can withdraw from photos during the game
+PASS The game’s photo status, as Ana reads it: available to both, Ben no longer agreed — {"available":true,"age_checked":true,"my_agreed":true,"partner_agreed":false,"notice_version":"2026-12-22-draft"}
+PASS The photo is off this game’s wheel — ["truth","dare","surprise","special","partner_choice"]
+PASS Ana_Teste (pt-BR)’s screen stops showing photos as on, without reloading — 2568 ms
+PASS Sending a photo after withdrawing is refused — invalid_request
+PASS Afterwards: the game is closed, nothing left open — ended
+  for the clean-up check later: game 87f1be56-3d89-4382-9c54-3e2218003913, photo 6a3b3df7-d63d-4a53-b316-69f03355d389, picture to be deleted after 2026-12-25T04:29:08.007583+00:00
+  calls by Ana_Teste (pt-BR): total 373, busiest minute 177 (get_my_truth_or_dare_games 28, get_truth_or_dare_photo_consent 28, get_truth_or_dare_photos 28, get_truth_or_dare_mode 26, get_truth_or_dare_turns 26, profiles 14, game_rooms 4, game_invitations 3), websockets 4, frames 99
+  calls by Ben_Test (en): total 370, busiest minute 175 (get_my_truth_or_dare_games 28, get_truth_or_dare_photo_consent 27, get_truth_or_dare_photos 27, get_truth_or_dare_mode 26, get_truth_or_dare_turns 26, profiles 14, game_rooms 5, game_invitations 3), websockets 4, frames 99
+  request times for Ana_Teste (pt-BR): median 155 ms; slowest get_my_interactions 679 ms, game_rooms 614 ms, game_rooms 608 ms, get_feature_availability 583 ms, get_my_quizzes 578 ms
+  request times for Ben_Test (en): median 153 ms; slowest get_my_truth_or_dare_games 660 ms, get_my_truth_or_dare_games 642 ms, get_my_interactions 625 ms, get_truth_or_dare_turns 594 ms, get_my_couples 569 ms
+
+live deliveries: 2 by Realtime, 0 by polling, 0 missed
+40/40 checks passed
+exit 0

@@ -1,0 +1,6 @@
+{"upToDate":false,"dryRun":true,"migrations":["20270101120000_add_couple_activity_catalogue.sql"],"seeds":[],"roles":[],"message":"Finished supabase db push.","target":{"kind":"linked","project_ref":"ciagvzclbkjyucjjtzco","environment":"unverified"}}
+Target: project ciagvzclbkjyucjjtzco
+Initialising login role...
+DRY RUN: migrations will *not* be pushed to the database.
+Would push these migrations:
+ • 20270101120000_add_couple_activity_catalogue.sql

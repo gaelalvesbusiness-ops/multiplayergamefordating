@@ -1,0 +1,45 @@
+  languages: Ben pt-BR, Carla en
+  Carla's open reports about Ben before: 1
+PASS Carla_Prueba sees “Ben_Test wants to play cards with you.” without reloading — realtime: broadcast "interactions" 304 ms after the action, on screen after 828 ms
+PASS Both are in the same private card room — 66f1f5f6-5bad-4e29-9766-f5c5da7b018e
+PASS Ben_Test can choose Provocative (level 3: strong age check renewed, guidelines accepted)
+PASS Carla_Prueba can choose Provocative (level 3: strong age check renewed, guidelines accepted)
+PASS Game 1: Cartas da Sedução at Provocative (3) — {"status":"active","level":3}
+PASS Ben_Test is offered the photo agreement, with its notice
+PASS Carla_Prueba is offered the photo agreement, with its notice
+PASS Game 1: “Photos are on in this game.” on both screens
+PASS Card 1 (provocative.seduction_style:a): Carla_Prueba sees Ben_Test’s written answer live — realtime: broadcast "room" 301 ms after the action, on screen after 915 ms
+PASS Card 1: the answer is stored once — 1
+  turn 7: romance.perfect_date (option a), done by Ben
+PASS Ben_Test is offered the optional photo, with what it’s for
+PASS Carla_Prueba isn’t (she isn’t doing the card)
+PASS The app’s camera turns on (Chrome’s made-up camera)
+PASS The preview says how Carla will see it
+PASS One photo, for this card and turn, waiting, with its picture — [{"id":"d9bce70c-5836-48b4-966b-7a17a9246011","status":"waiting","card_id":"romance.perfect_date","turn":7,"sender":"89cdb244-e6b9-46b4-88a7-9238467c0c0e","report_id":null,"has_picture":true}]
+PASS The camera is off after sending
+PASS Sending gives no points and doesn’t end the turn
+PASS Carla_Prueba is told “Ben_Test sent a photo” without reloading — realtime: broadcast "room" 368 ms after the action, on screen after 789 ms
+PASS Carla sees it, once
+PASS The photo is opened — {"id":"d9bce70c-5836-48b4-966b-7a17a9246011","status":"opened","card_id":"romance.perfect_date","turn":7,"sender":"89cdb244-e6b9-46b4-88a7-9238467c0c0e","report_id":null,"has_picture":true}
+PASS Opening it again gives no picture — {"status":"opened","image":null,"width":1280,"height":1280}
+PASS Ben can’t open his own photo — photo_not_found
+PASS Carla can report the photo she received
+PASS “Also block” is left unticked
+PASS Carla is told the moderation team will review it
+PASS The photo joins Carla’s open report about Ben: no new report — {"before":1,"after":1,"photo_report":"ac8fb37a-c937-4c25-af6e-52f6f64b3a75"}
+PASS A reported photo is kept for the review (its picture stays, hidden) — {"id":"d9bce70c-5836-48b4-966b-7a17a9246011","status":"opened","card_id":"romance.perfect_date","turn":7,"sender":"89cdb244-e6b9-46b4-88a7-9238467c0c0e","report_id":"ac8fb37a-c937-4c25-af6e-52f6f64b3a75","has_picture":true}
+PASS No block between them
+PASS The game goes on for both
+PASS Done: +1, the option’s points only (nothing for the photo) — 0 → 1
+  cards drawn: provocative.seduction_style, romance.romantic_memory, provocative.slowly, romance.song_for_you, provocative.boldest_date, provocative.confession, romance.perfect_date (1 game)
+PASS A card photo went from Ben to Carla
+PASS A written card answer was sent and seen live
+PASS Afterwards: the card game interaction is ended and its room closed — ended, 0 open
+  calls by Ben_Test: total 172, busiest minute 133 (get_card_game 35, game_rooms 13, get_friend 12, get_my_interactions 9, game_invitations 7, profiles 7, get_discovery_status 6, get_my_couples 6), websockets 4, frames 62
+  calls by Carla_Prueba: total 162, busiest minute 129 (get_card_game 35, game_rooms 14, get_friend 13, get_my_interactions 9, game_invitations 8, profiles 7, get_discovery_status 6, get_my_matches 6), websockets 4, frames 66
+  request times for Ben_Test: median 175 ms; slowest get_discovery_candidates 866 ms, get_my_truth_or_dare_games 821 ms, get_my_interactions 764 ms, get_my_truth_or_dare_games 760 ms, game_rooms 707 ms
+  request times for Carla_Prueba: median 178 ms; slowest get_discovery_candidates 948 ms, get_my_truth_or_dare_games 937 ms, game_invitations 936 ms, game_rooms 936 ms, get_my_interactions 926 ms
+
+live deliveries: 3 by Realtime, 0 by polling, 0 missed
+33/33 checks passed
+exit 0

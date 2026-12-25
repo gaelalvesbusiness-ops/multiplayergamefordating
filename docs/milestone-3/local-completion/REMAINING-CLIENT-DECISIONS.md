@@ -36,12 +36,12 @@ As instruções estão em `ANDROID-TESTING-INSTRUCTIONS.md`.
 
 ## 4. Recursos que esperam uma escolha ou uma conta
 
-| O quê                                                                                              | Tipo                | Onde                                                                       |
-| -------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------- |
-| Companheira Rubi: provedor de IA, modelo, limites, conta paga, chave e limite de gasto             | Decisão + Conta     | `AI-COMPANION-CONFIGURATION.md`. Hoje ela não responde a ninguém           |
-| Moderação: quem modera, se o console entra em alguma versão, se moderadores veem fotos denunciadas | Decisão + Aprovação | `MODERATION-ADMIN-GUIDE.md`. Hoje só existe no computador de quem programa |
-| iPhone: assinatura do Apple Developer Program, repositório e conta no Codemagic                    | Conta               | `IOS-SETUP-GUIDE.md`                                                       |
-| iPhone: ter ou não um app de teste separado ligado ao projeto de TESTE                             | Decisão             | `IOS-SETUP-GUIDE.md`                                                       |
+| O quê                                                                                              | Tipo                | Onde                                                                                                                      |
+| -------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Companheira Rubi: provedor de IA, modelo, limites, conta paga, chave e limite de gasto             | Decisão + Conta     | `AI-COMPANION-CONFIGURATION.md`. Desligada também no servidor de testes desde 25 de dezembro: hoje não responde a ninguém |
+| Moderação: quem modera, se o console entra em alguma versão, se moderadores veem fotos denunciadas | Decisão + Aprovação | `MODERATION-ADMIN-GUIDE.md`. Hoje só existe no computador de quem programa                                                |
+| iPhone: assinatura do Apple Developer Program, repositório e conta no Codemagic                    | Conta               | `IOS-SETUP-GUIDE.md`                                                                                                      |
+| iPhone: ter ou não um app de teste separado ligado ao projeto de TESTE                             | Decisão             | `IOS-SETUP-GUIDE.md`                                                                                                      |
 
 ## 5. Antes de qualquer usuário real (produção)
 

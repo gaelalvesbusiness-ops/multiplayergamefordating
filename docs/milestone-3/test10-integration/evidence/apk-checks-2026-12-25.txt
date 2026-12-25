@@ -1,0 +1,44 @@
+# Delivery APK checks, 2026-12-25 03:11 UTC (local only)
+## sha256
+cf75615a6ccd3fe774389f1a66afcb82540efddefdcab7f7f68459f704c6907f *C:/Users/root/Documents/multifulgame-client-delivery-1.0-test.10/TEST-multiplayergame-1.0-test.10-release.apk
+## apksigner verify --print-certs -v
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/C:/Users/root/AppData/Local/Android/Sdk/build-tools/36.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Multiplayergame for dating
+Signer #1 certificate SHA-256 digest: 34ae556ae68f3bd62ae59d2e9625ecc4761b618ba4f8c347975bacd0a7cf3f0d
+Signer #1 certificate SHA-1 digest: 54dbc2a79dc5f30301faefee1f9e0ce0aa6437d6
+Signer #1 certificate MD5 digest: 70f38de0c58f063b9597210a9c889b2b
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 4096
+Signer #1 public key SHA-256 digest: aa0e261a0a5f7dc50620fff529f95d3ad639a8c670b06187fbe1c9d20bb51028
+Signer #1 public key SHA-1 digest: 8e3bc959246612a8d177d116111ffd680cb169e4
+Signer #1 public key MD5 digest: a70269c0350e01c9c0046783111ca75b
+## aapt2 dump badging (selected lines)
+package: name='com.multiplayergamefordating.app.test' versionCode='10' versionName='1.0-test.10' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'37'
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='com.multiplayergamefordating.app.test.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'TEST · Multiplayergame for dating'
+## same signer as test.9-r3 (upgrade in place)
+test.9-r3 Signer #1 certificate SHA-256 digest: 34ae556ae68f3bd62ae59d2e9625ecc4761b618ba4f8c347975bacd0a7cf3f0d
+## packaged web files (assets/public): project references and keys
+files: 71
+TEST project ref, files: 2
+live project ref, files: 0
+'sb_secret_' occurrences: 2 (all prefix checks:)
+assets/public/assets/supabase-Ehq7xy8I.js:e.trim();return n.startsWith(`sb_secret_`)?!0:
+assets/public/assets/supabase-iuko2SLi.js:publishable_`)||e.startsWith(`sb_secret_`),Qi=
+long sb_secret_ key-like strings: 0
+service_role JWT-like strings: 0

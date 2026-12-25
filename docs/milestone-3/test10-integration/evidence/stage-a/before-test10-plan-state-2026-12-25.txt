@@ -1,0 +1,38 @@
+2026-12-25 04:12:03.592382|on
+couple|(an account outside the five) + Carla_Prueba|linked
+couple|Ana_Teste + Ben_Test|ended
+couple|Ana_Teste + Ben_Test|ended
+couple|Ana_Teste + Ben_Test|ended
+couple|Ana_Teste + Ben_Test|ended
+couple|Ana_Teste + Ben_Test|ended
+couple|Ana_Teste + Ben_Test|ended
+couple|Ana_Teste + Ben_Test|ended
+couple|Ana_Teste + Ben_Test|ended
+couple|Ana_Teste + Ben_Test|ended
+match|Ana_Teste + Carla_Prueba|active
+match|Ben_Test + Carla_Prueba|active
+match|Davi_Basico + Ben_Test|active
+open quiz|Ana_Teste + Ben_Test|completed
+open quiz|Ana_Teste + Ben_Test|completed
+open quiz|Ana_Teste + Carla_Prueba|completed
+open quiz|Ana_Teste + Carla_Prueba|completed
+open quiz|Ana_Teste + Carla_Prueba|completed
+open quiz|Ben_Test + Carla_Prueba|completed
+open quiz|Ben_Test + Carla_Prueba|completed
+open quiz|Ben_Test + Carla_Prueba|active
+open truth_or_dare|Ben_Test + Carla_Prueba|completed
+open truth_or_dare|Ben_Test + Carla_Prueba|completed
+open truth_or_dare|Ben_Test + Carla_Prueba|completed
+open truth_or_dare|Ben_Test + Carla_Prueba|completed
+open truth_or_dare|Ben_Test + Carla_Prueba|completed
+Ana_Teste|high|passed||t
+Ana_Teste|high|passed||t
+Ana_Teste|high|passed||t
+Ben_Test|high|passed||t
+Ben_Test|high|passed||t
+Ben_Test|high|passed||t
+Carla_Prueba|high|passed||t
+Carla_Prueba|high|passed||t
+Carla_Prueba|high|passed||t
+Davi_Basico|basic|passed||f
+tutra|high|passed||f

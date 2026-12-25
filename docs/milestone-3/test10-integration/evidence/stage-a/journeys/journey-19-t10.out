@@ -1,0 +1,64 @@
+PASS The served build is the test.10 release APK’s (main file index-Dmpx_8xL.js)
+PASS /: opens (now at /) — 757 characters
+PASS /login: opens (now at /login) — 218 characters
+PASS /register: opens (now at /register) — 515 characters
+PASS /forgot-password: opens (now at /forgot-password) — 206 characters
+PASS /reset-password: opens (now at /reset-password) — 311 characters
+PASS /invite: opens (now at /invite) — 232 characters
+PASS /couple/invite: opens (now at /couple/invite) — 172 characters
+  Davi and Ben's match: found
+PASS /start: opens (now at /discover) — 402 characters
+  (38 reads this minute: waiting 36 s for the next)
+PASS /discover: opens (now at /discover) — 402 characters
+PASS /matches: opens (now at /matches) — 449 characters
+  (38 reads this minute: waiting 55 s for the next)
+PASS /play: opens (now at /play) — 1443 characters
+PASS /play/tic-tac-toe: opens (now at /play/tic-tac-toe) — 275 characters
+  (40 reads this minute: waiting 55 s for the next)
+PASS /friends: opens (now at /friends) — 575 characters
+PASS /profile: opens (now at /profile) — 1878 characters
+  (43 reads this minute: waiting 55 s for the next)
+PASS /invitations: opens (now at /invitations) — 533 characters
+PASS /companion: opens (now at /companion) — 1449 characters
+  (42 reads this minute: waiting 55 s for the next)
+PASS /area: opens (now at /area) — 1485 characters
+PASS /quiz: opens (now at /quiz) — 322 characters
+  (39 reads this minute: waiting 55 s for the next)
+PASS /quiz/new: opens (now at /quiz/new) — 1228 characters
+PASS /quiz/questions: opens (now at /quiz/questions) — 619 characters
+  (36 reads this minute: waiting 42 s for the next)
+PASS /truth-or-dare: opens (now at /truth-or-dare) — 471 characters
+PASS /truth-or-dare/new: opens (now at /truth-or-dare/new) — 589 characters
+  (39 reads this minute: waiting 55 s for the next)
+PASS /couple: opens (now at /couple) — 1149 characters
+PASS /couple/challenges: opens (now at /couple/challenges) — 232 characters
+  (42 reads this minute: waiting 55 s for the next)
+PASS /camera-check: opens (now at /camera-check) — 445 characters
+PASS /couple/activities: opens (now at /couple/activities) — 11020 characters
+  (37 reads this minute: waiting 55 s for the next)
+PASS /couple/activities/essentials.three_good_things: opens (now at /couple/activities/essentials.three_good_things) — 491 characters
+PASS /couple/activities/kama_sutra.sesame_and_rice: opens (now at /couple/activities/kama_sutra.sesame_and_rice) — 1106 characters
+  (42 reads this minute: waiting 55 s for the next)
+PASS /matches/84c9cb3e-96bb-4d79-b2bf-08b136f2bca8: opens (now at /matches/84c9cb3e-96bb-4d79-b2bf-08b136f2bca8) — 1699 characters
+PASS /matches/84c9cb3e-96bb-4d79-b2bf-08b136f2bca8/conversation: opens (now at /matches/84c9cb3e-96bb-4d79-b2bf-08b136f2bca8/conversation) — 779 characters
+  (40 reads this minute: waiting 55 s for the next)
+PASS /matches/84c9cb3e-96bb-4d79-b2bf-08b136f2bca8/gestures: opens (now at /matches/84c9cb3e-96bb-4d79-b2bf-08b136f2bca8/gestures) — 584 characters
+PASS /rooms/00000000-0000-4000-8000-000000000000: a clear message, no error screen (now at /rooms/00000000-0000-4000-8000-000000000000) — 192 characters
+  (45 reads this minute: waiting 55 s for the next)
+PASS /quiz/00000000-0000-4000-8000-000000000000: a clear message, no error screen (now at /quiz/00000000-0000-4000-8000-000000000000) — 196 characters
+PASS /truth-or-dare/00000000-0000-4000-8000-000000000000: a clear message, no error screen (now at /truth-or-dare/00000000-0000-4000-8000-000000000000) — 189 characters
+  (38 reads this minute: waiting 55 s for the next)
+PASS /area/experiences/00000000-0000-4000-8000-000000000000: a clear message, no error screen (now at /area/experiences/00000000-0000-4000-8000-000000000000) — 186 characters
+PASS /matches/00000000-0000-4000-8000-000000000000: a clear message, no error screen (now at /matches/00000000-0000-4000-8000-000000000000) — 189 characters
+  (38 reads this minute: waiting 55 s for the next)
+PASS /style-guide: shows “not found” — 181 characters
+PASS /dev/avatar-preview: shows “not found” — 181 characters
+  (35 reads this minute: waiting 48 s for the next)
+PASS /dev/moderation: shows “not found” — 181 characters
+PASS /no-such-page: shows “not found” — 181 characters
+  calls by Davi_Basico: total 668, busiest minute 76 (game_rooms 16, game_invitations 8, get_discovery_status 8, get_my_matches 8, get_my_couples 6, get_my_truth_or_dare_games 6, get_my_quizzes 6, get_my_interactions 6), websockets 34, frames 64
+  request times for Davi_Basico: median 206 ms; slowest game_invitations 9404 ms, game_rooms 6498 ms, game_rooms 6422 ms, get_feature_availability 6422 ms, get_discovery_status 6422 ms
+
+live deliveries: 0 by Realtime, 0 by polling, 0 missed
+41/41 checks passed
+exit 0
