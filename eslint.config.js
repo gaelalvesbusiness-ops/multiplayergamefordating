@@ -9,13 +9,15 @@ import tseslint from 'typescript-eslint'
 export default defineConfig([
   // The native projects hold a copy of the built app, and code of their own. The Edge Functions'
   // entry points run on Deno and are checked with deno check (docs/milestone-2/step-5); the code
-  // they share, in supabase/functions/_shared, is checked here.
+  // they share, in supabase/functions/_shared, is checked here. The evidence folders in docs hold
+  // scripts kept exactly as they ran once against the test project: records, not code to change.
   globalIgnores([
     'dist',
     'android',
     'ios',
     'src/types/database.ts',
     'supabase/functions/*/index.ts',
+    'docs/**/evidence/**',
   ]),
   js.configs.recommended,
   {

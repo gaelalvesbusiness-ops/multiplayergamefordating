@@ -4,3 +4,5 @@ node_modules
 android
 ios
 package-lock.json
+# Scripts and outputs kept exactly as they ran once against the test project: records.
+docs/**/evidence/**
