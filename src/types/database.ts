@@ -1389,6 +1389,15 @@ export type Database = {
           turn_number: number
         }[]
       }
+      get_couple_activity_progress: {
+        Args: { couple_id: string }
+        Returns: {
+          activity_id: string
+          done_count: number
+          last_done_at: string
+          skipped_count: number
+        }[]
+      }
       get_couple_history: {
         Args: { couple_id: string }
         Returns: {

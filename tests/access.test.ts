@@ -96,8 +96,9 @@ test('every function players can run needs a login, and has a fixed search path'
   // Verdade ou Desafio, 24 for Modo Casal and its couples challenges (2 of them in Verdade ou
   // Desafio), 7 for view-once photos, 7 for Cartas da Sedução, 5 for its view-once photos, 6
   // for answers sent in the game, 8 for questions players write for the quiz and 1 for whether a
-  // quiz can be skipped (designated testers).
-  assert.equal(functions.length, 147)
+  // quiz can be skipped (designated testers), and 1 for what a couple has done in the catalogue of
+  // couples challenges.
+  assert.equal(functions.length, 148)
   for (const { name, anyone, fixed } of functions) {
     assert.equal(anyone, false, name)
     assert.equal(fixed, true, name)

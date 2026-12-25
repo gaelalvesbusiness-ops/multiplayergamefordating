@@ -3,29 +3,67 @@ import {
   ACTIVITY_LEVEL_CONTENT,
   ACTIVITY_LEVELS,
   DIFFICULTY_CONTENT,
+  packOfActivity,
+  shownDraftIllustration,
   shownIllustration,
   type Activity,
 } from '@/content/coupleActivities'
 import { useTranslation } from '@/hooks/useTranslation'
 import { cn } from '@/lib/cn'
 import { ACTIVITY_ILLUSTRATION_FILES } from './activityIllustrationFiles'
+import { DRAFT_ILLUSTRATION_FILES } from './draftIllustrationFiles'
+
+const PICTURE =
+  'aspect-4/3 w-full rounded-[calc(var(--radius-card)-6px)] bg-velvet-900 object-cover'
 
 /**
- * An activity's picture, once one is approved and in the build (illustrations.ts). Nothing
- * otherwise: never a stand-in.
+ * An activity's picture, once one is approved and in the build (illustrations.ts). In a build that
+ * shows drafts, a draft pack's activity shows its draft picture instead, always marked as a draft.
+ * Nothing otherwise: never a stand-in.
  */
 export function ActivityIllustration({ activity }: { activity: Activity }) {
-  const { language } = useTranslation()
+  const { t, language } = useTranslation()
   const picture = shownIllustration(activity, ACTIVITY_ILLUSTRATION_FILES, language)
-  if (!picture) return null
+  if (picture) {
+    return (
+      <img
+        src={picture.src}
+        alt={picture.alt}
+        loading="lazy"
+        decoding="async"
+        className={PICTURE}
+      />
+    )
+  }
+  const draft = shownDraftIllustration(
+    activity,
+    packOfActivity(activity)?.draft === true,
+    DRAFT_ILLUSTRATION_FILES,
+    language,
+  )
+  if (!draft) return null
   return (
-    <img
-      src={picture.src}
-      alt={picture.alt}
-      loading="lazy"
-      decoding="async"
-      className="aspect-4/3 w-full rounded-[calc(var(--radius-card)-6px)] bg-velvet-900 object-cover"
-    />
+    <figure className="relative">
+      <img src={draft.src} alt={draft.alt} loading="lazy" decoding="async" className={PICTURE} />
+      <figcaption className="absolute top-3 left-3 rounded-full bg-velvet-950/85 px-3 py-1 text-xs font-semibold tracking-wide text-champagne ring-1 ring-champagne/40">
+        {t('couples.catalogue.draftPicture')}
+      </figcaption>
+    </figure>
+  )
+}
+
+/** The mark on everything of a draft pack, awaiting the client's review. */
+export function DraftBadge({ className }: { className?: string }) {
+  const { t } = useTranslation()
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center rounded-full bg-champagne/25 px-2.5 py-0.5 text-xs font-bold tracking-wide text-ink uppercase ring-1 ring-champagne/70',
+        className,
+      )}
+    >
+      {t('couples.catalogue.draft')}
+    </span>
   )
 }
 

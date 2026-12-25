@@ -667,6 +667,11 @@ test('every function players can call has been decided for suspended players', a
     'get_couple_sessions(uuid)': ['select * from get_couple_sessions($1)', [couple], RESTRICTED],
     'get_couple_history(uuid)': ['select * from get_couple_history($1)', [couple], RESTRICTED],
     'get_couple_insights(uuid)': ['select * from get_couple_insights($1)', [couple], RESTRICTED],
+    'get_couple_activity_progress(uuid)': [
+      'select * from get_couple_activity_progress($1)',
+      [couple],
+      RESTRICTED,
+    ],
   }
   // Answers, but shows nobody.
   const hidden = ['get_friend(uuid)']

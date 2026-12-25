@@ -38,6 +38,10 @@ export const paths = {
   coupleInvite: '/couple/invite',
   /** A session of couples challenges. */
   coupleChallenges: '/couple/challenges',
+  /** Every couples activity, to read before a session, with what the two have done. */
+  coupleCatalogue: '/couple/activities',
+  /** One activity of the catalogue, with the filters it was opened with in its query. */
+  coupleActivity: '/couple/activities/:activityId',
   friends: '/friends',
   profile: '/profile',
   login: '/login',
@@ -60,6 +64,11 @@ export function roomPath(roomId: string): string {
 
 export function experiencePath(experienceId: string): string {
   return paths.experience.replace(':experienceId', experienceId)
+}
+
+/** An activity of Modo Casal's catalogue, keeping the catalogue's filters (`query`). */
+export function coupleActivityPath(activityId: string, query = ''): string {
+  return paths.coupleActivity.replace(':activityId', encodeURIComponent(activityId)) + query
 }
 
 export function quizPath(sessionId: string): string {

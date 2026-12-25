@@ -545,3 +545,40 @@ function statusOf({
 function unknown(): { data: null; failure: Failure } {
   return { data: null, failure: { code: 'unknown', message: translate('failures.unknown') } }
 }
+
+// --- The catalogue -----------------------------------------------------------------------------
+
+/** How often the two have done or skipped an activity in their sessions. */
+export interface CoupleActivityProgress {
+  activityId: string
+  doneCount: number
+  skippedCount: number
+  /** When they last did it; null if they only ever skipped it. */
+  lastDoneAt: string | null
+}
+
+/**
+ * For the catalogue: what the two have done or skipped, by activity. `missing` when the database
+ * doesn't have it yet (20270101120000_add_couple_activity_catalogue.sql isn't applied): the
+ * catalogue then shows the activities without what was done.
+ */
+export async function getCoupleActivityProgress(
+  coupleId: string,
+): Promise<Result<CoupleActivityProgress[] | 'missing'>> {
+  const { data, error, status } = await getSupabase().rpc('get_couple_activity_progress', {
+    couple_id: coupleId,
+  })
+  if (error) {
+    if (isMissingFromDatabase(error)) return { data: 'missing', failure: null }
+    return { data: null, failure: toFailure(error, status) }
+  }
+  return {
+    data: data.map((row) => ({
+      activityId: row.activity_id,
+      doneCount: row.done_count,
+      skippedCount: row.skipped_count,
+      lastDoneAt: row.last_done_at ?? null,
+    })),
+    failure: null,
+  }
+}

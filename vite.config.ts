@@ -5,7 +5,12 @@ import { parseEnv } from 'node:util'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { hasCameraCheck, NATIVE_TEST_BUILD_MODE, replacedInBuild } from './src/lib/nativeBuild.ts'
+import {
+  hasCameraCheck,
+  NATIVE_TEST_BUILD_MODE,
+  replacedInBuild,
+  showsDrafts,
+} from './src/lib/nativeBuild.ts'
 import { localHeaders, pageHeaders } from './src/lib/securityHeaders.ts'
 import { isSecretSupabaseKey } from './src/lib/supabaseKey.ts'
 
@@ -14,7 +19,8 @@ export default defineConfig(({ mode, command }) => {
   stopIfSecretKeyIsPublic(env)
   if (command === 'build') warnIfNotConfigured(env)
   if (mode === NATIVE_TEST_BUILD_MODE) stopIfTestBuildUsesProductionProject(env)
-  const replaced = replacedInBuild(mode)
+  // Drafts awaiting the client's review: see src/lib/nativeBuild.ts.
+  const replaced = replacedInBuild(mode, showsDrafts(mode, command, process.env))
   // The deployed site's headers, with the camera allowed on the app's own pages: see
   // src/lib/securityHeaders.ts. Only for these two servers, which run on this computer.
   const headers = localHeaders(
@@ -104,7 +110,9 @@ function warnIfNotConfigured(env: Record<string, string>) {
 /**
  * For the Android and iOS apps (`npm run build:native`, and the camera test build): what an app
  * must not contain, such as Modo Casal's restricted packs, and in the store build the view-once
- * photos, is replaced by a stand-in, so none of it is in the build. See src/lib/nativeBuild.ts.
+ * photos, is replaced by a stand-in, so none of it is in the build. In every build that doesn't
+ * show drafts, the website's included, the drafts awaiting the client's review are replaced too.
+ * See src/lib/nativeBuild.ts.
  */
 function leaveOutOfNativeBuilds(mode: string, files: Readonly<Record<string, string>>): Plugin {
   const root = import.meta.dirname
@@ -117,7 +125,7 @@ function leaveOutOfNativeBuilds(mode: string, files: Readonly<Record<string, str
     enforce: 'pre',
     apply: 'build',
     buildStart() {
-      this.info(`Native build (${mode}): leaving out ${Object.keys(files).join(', ')}`)
+      this.info(`Build (${mode}): leaving out ${Object.keys(files).join(', ')}`)
     },
     async resolveId(source, importer, options) {
       const found = await this.resolve(source, importer, { ...options, skipSelf: true })

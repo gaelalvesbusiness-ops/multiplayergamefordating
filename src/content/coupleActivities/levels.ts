@@ -1,4 +1,10 @@
-import type { ActivityDifficulty, ActivityFocus, ActivityLevel, Texts } from './types.ts'
+import type {
+  ActivityDifficulty,
+  ActivityFocus,
+  ActivityLevel,
+  ActivityNeed,
+  Texts,
+} from './types.ts'
 
 interface LevelContent {
   name: Texts
@@ -69,4 +75,112 @@ export const FOCUS_CONTENT: Record<ActivityFocus, { name: Texts }> = {
   trust: { name: { 'pt-BR': 'Confiança', en: 'Trust', es: 'Confianza' } },
   comfort: { name: { 'pt-BR': 'Conforto', en: 'Comfort', es: 'Bienestar' } },
   romance: { name: { 'pt-BR': 'Romance', en: 'Romance', es: 'Romance' } },
+}
+
+/**
+ * What each need means, in the catalogue. Every activity also needs the two partners together, in
+ * the same place, and a restricted pack's need both to be verified adults: TOGETHER and
+ * VERIFIED_ADULTS say so.
+ */
+export const NEED_CONTENT: Record<ActivityNeed, { name: Texts }> = {
+  privacy: {
+    name: {
+      'pt-BR': 'Um lugar reservado, só os dois',
+      en: 'A private place, just the two of you',
+      es: 'Un lugar reservado, solo ustedes dos',
+    },
+  },
+  space: {
+    name: {
+      'pt-BR': 'Espaço para ficar de pé e se mover',
+      en: 'Room to stand and move',
+      es: 'Espacio para estar de pie y moverse',
+    },
+  },
+  music: {
+    name: { 'pt-BR': 'Uma música para tocar', en: 'A song to play', es: 'Una canción para poner' },
+  },
+  paper: { name: { 'pt-BR': 'Papel e caneta', en: 'Pen and paper', es: 'Papel y bolígrafo' } },
+  cushions: {
+    name: {
+      'pt-BR': 'Um sofá, almofadas ou uma manta',
+      en: 'A sofa, cushions or a blanket',
+      es: 'Un sofá, cojines o una manta',
+    },
+  },
+  candle: {
+    name: {
+      'pt-BR': 'Uma vela ou luz suave',
+      en: 'A candle or soft light',
+      es: 'Una vela o luz suave',
+    },
+  },
+  drinks: { name: { 'pt-BR': 'Algo para beber', en: 'Something to drink', es: 'Algo de tomar' } },
+  lotion: {
+    name: {
+      'pt-BR': 'Um creme, se quiserem',
+      en: 'A lotion, if you like',
+      es: 'Una crema, si quieren',
+    },
+  },
+  scarf: { name: { 'pt-BR': 'Um lenço macio', en: 'A soft scarf', es: 'Un pañuelo suave' } },
+  bath: {
+    name: {
+      'pt-BR': 'Banheira ou chuveiro, e uma toalha',
+      en: 'A bath or shower, and a towel',
+      es: 'Bañera o ducha, y una toalla',
+    },
+  },
+  comb: {
+    name: { 'pt-BR': 'Um pente ou uma escova', en: 'A comb or brush', es: 'Un peine o un cepillo' },
+  },
+  scents: {
+    name: {
+      'pt-BR': 'Aromas da cozinha: café, canela, uma fruta',
+      en: 'Kitchen scents: coffee, cinnamon, a fruit',
+      es: 'Aromas de la cocina: café, canela, una fruta',
+    },
+  },
+  sky: {
+    name: {
+      'pt-BR': 'Uma janela ou um lugar com vista do céu',
+      en: 'A window or somewhere you can see the sky',
+      es: 'Una ventana o un lugar con vista al cielo',
+    },
+  },
+  small_things: {
+    name: {
+      'pt-BR': 'Flores, fitas ou papel colorido',
+      en: 'Flowers, ribbon or coloured paper',
+      es: 'Flores, cintas o papel de colores',
+    },
+  },
+  photo: {
+    name: {
+      'pt-BR': 'Uma foto dos dois',
+      en: 'A photo of the two of you',
+      es: 'Una foto de los dos',
+    },
+  },
+  planning: {
+    name: {
+      'pt-BR': 'Combinar algo para os próximos dias',
+      en: 'Something to plan for the days ahead',
+      es: 'Algo que acordar para los próximos días',
+    },
+  },
+}
+
+/** What every activity needs. */
+export const TOGETHER: Texts = {
+  'pt-BR': 'Os dois juntos, no mesmo lugar',
+  en: 'The two of you, together in the same place',
+  es: 'Los dos juntos, en el mismo lugar',
+}
+
+/** What a restricted pack's activities need too. */
+export const VERIFIED_ADULTS: Texts = {
+  'pt-BR': 'Os dois verificados como adultos na área 18+',
+  en: 'Both verified as adults in the 18+ area',
+  es: 'Los dos verificados como adultos en el área 18+',
 }

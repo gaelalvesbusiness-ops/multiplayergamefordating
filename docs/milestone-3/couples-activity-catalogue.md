@@ -1,6 +1,60 @@
 # The couples activity catalogue ("Kama Sutra")
 
-24 December 2026. **The requirement is not complete.** The client asked for an illustrated catalogue of couples activities, in the spirit of a Kama Sutra. Their preference: realistic illustrations and suitable suggestions in the main app, and explicit content kept for a separate web experience, assessed on its own. This page says what's built, what was added today, and **exactly what content and artwork are still needed**. No illustration, position or new activity was written or drawn, and no artwork was copied from anywhere.
+Updated 25 December 2026. **The requirement is not complete: everything new below is a draft awaiting the client's review, and nothing is client-approved.** The client asked for an illustrated catalogue of couples activities, in the spirit of a Kama Sutra. Their preference: realistic illustrations and suitable suggestions in the main app, and explicit content kept for a separate web experience, assessed on its own. This page says what's built, what was added on 24 and 25 December, and **what the client still has to decide, write or approve**. No artwork was copied from anywhere, and nothing explicit was written or drawn.
+
+## Added on 25 December (local only, in no build sent to anyone)
+
+All of it is on this computer, on branch `milestone-3-completion`. Migration 50 is on no project.
+
+**A catalogue to browse**, from Modo Casal's challenges panel ("See the activity catalogue"), at `/couple/activities` (`src/pages/CoupleCataloguePage.tsx`):
+
+- every open activity, each with its theme, collection, intensity, difficulty, estimated minutes and a "Draft" mark where it applies;
+- filters for collection, theme, intensity, difficulty and (when the server can say) what the couple has done; they're kept in the address, so going back keeps them;
+- each activity on a page of its own (`/couple/activities/<id>`): description, picture if any, steps, what it needs, where it comes from, how many times it was done or skipped and when it was last done, and previous/next within the filtered list ("2 of 12");
+- restricted packs are never listed, and a restricted activity can't be opened by its address;
+- it needs the couples challenges' switch (`couple_activities`), like the panel. Without migration 50 the list still works, with a quiet note that progress isn't shown by this server yet.
+
+**Details for every activity, all 48 existing ones included:** `minutes` (2 to 60) and `needs` (16 kinds: privacy, space, music, paper, cushions, a candle, drinks, lotion, a scarf, a bath, a comb, scents, the sky, small things, a photo, planning). **These are proposals for the client to review, like the difficulties.** The words of the needs are in `NEED_CONTENT` (`levels.ts`), in three languages.
+
+**A draft "Kama Sutra" collection of 12 activities** (`src/content/coupleActivities/packs/kamaSutra.ts`, `kama_sutra`), two per theme, levels 1 and 2 only:
+
+- inspired by the Kama Sutra's non-sexual parts (its 64 arts, courtship, embraces named after plants, quarrels and making up): drawing portraits, finishing a verse, scents with eyes closed, combing hair, a garland as a gift, looking at the sky; **no sexual position and nothing explicit**; the test that refuses explicit, graphic or gendered words reads their steps and inspiration too;
+- each has three steps and a line saying where it comes from, in Portuguese, English and Spanish;
+- `draft: true`: shown only where drafts are shown (below), marked "Draft" on its card and page with a notice that it isn't reviewed or approved, and **never drawn in a session**: migration 50 inserts the pack with `is_active = false`.
+
+**12 draft pictures**, one per draft activity (`src/assets/couple-activities-drafts/kama_sutra/*.webp`):
+
+- original, drawn in code by `scripts/couple-activity-drafts.ts` (SVG, rendered to WebP by Chrome): an arch, burgundy, ruby and gold, symbolic motifs (moons, vines, a comb, a garland, two cups), **no bodies at all**;
+- 1200 × 900, 30 to 54 KB each; each with a description in three languages;
+- each carries the words "RASCUNHO · AGUARDA APROVAÇÃO DO CLIENTE" in the picture, and the app adds "Draft illustration, not yet approved" above it;
+- `approved: false`. They aren't the realistic illustrations the client asked for. They show the layout and style until the client approves pictures or commissions an illustrator. SVG and PNG copies are in the local completion folder.
+
+**Where drafts are shown** (`showsDrafts` in `src/lib/nativeBuild.ts`):
+
+| Build                                                  | Draft collection and pictures              |
+| ------------------------------------------------------ | ------------------------------------------ |
+| `npm run dev`                                          | Shown                                      |
+| TEST apps (`native-test`)                              | Shown (only on the TEST project's servers) |
+| A website preview with `MULTIFULGAME_SHOW_DRAFTS=true` | Shown                                      |
+| `npm run build` (the website)                          | **Absent** from the files                  |
+| Store apps (`native`)                                  | **Absent** from the files                  |
+
+Absent means the files are replaced at build time (`packs/leftOut.ts` and `draftIllustrationFiles.leftOut.ts`), as the restricted pack is in the store apps. Checked on 25 December: the store and website builds contain none of the drafts' words or pictures, only the id `kama_sutra`.
+
+**Migration 50** (`20270101120000_add_couple_activity_catalogue.sql`, on no project):
+
+- the draft pack and its 12 activities, off (`is_active = false`);
+- `get_couple_activity_progress(couple_id)`: for each activity, how many times the couple did and skipped it, and when it was last done. Only for the two partners of an open couple, both of whom agreed to the challenges, while the switch is on and neither is suspended; it counts towards the `conversation` allowance. It returns counts only, no words.
+
+**Tests** (all pass: 659 unit and database tests, 12 browser tests, `npm run check`):
+
+- `tests/coupleActivitiesContent.test.ts`: 60 activities; every one has minutes and needs; the drafts have steps and inspiration in three languages; the database and the app agree, and the draft pack is off;
+- `tests/coupleActivityCatalogue.test.ts`: no approved picture exists; the 12 draft pictures are 1200 × 900 WebP under 200 KB with no stray file; when a draft picture shows; the catalogue's filters and order;
+- `tests/coupleActivityProgress.test.ts` (new): the counts; who is refused (a stranger, a logged-out visitor, a partner who hasn't joined, the switch off, a suspended player); the draft pack never drawn, even when both apps send it;
+- `tests/nativeBuild.test.ts`: drafts only in the development server, the TEST apps and previews that ask for them;
+- `tests/restrictions.test.ts`, `tests/access.test.ts`, `tests/featureSwitches.test.ts`: the new function and pack added to their exact lists.
+
+**Browser journeys on the local backend** (`multifulgame-local-backend/journeys/journey-catalogue.mjs`): 38 of 38 on a database with 49 migrations (as the TEST project is), and 43 of 43 with migration 50, in English and Portuguese, at 390, 662 and 1280 px wide.
 
 ## What already exists, and was reused
 
@@ -42,6 +96,8 @@ The catalogue today: **36 activities in the essentials pack** (levels 1 and 2), 
   - nothing shows without approval, a file, or for a restricted pack.
 
 ## What is still needed before this requirement is complete
+
+**0. The client's review of the 25 December drafts:** the 12 draft activities (keep, change or drop each), their 12 pictures (as a style, or to be replaced), and the proposed minutes and needs of all 60. [KAMA-SUTRA-CONTENT-REVIEW.md](local-completion/KAMA-SUTRA-CONTENT-REVIEW.md) lists them, in Portuguese. Once approved, a new migration turns the pack on (`is_active = true`), `draft` comes off in the app, and each approved picture moves to `src/assets/couple-activities/` with `approved: true`.
 
 **1. The client's decision on what the catalogue is.** Two different things fit "Kama Sutra":
 
@@ -85,4 +141,4 @@ For new activities, one file each, named by its id.
 
 **5. A phone test** of the cards with pictures, once there are pictures.
 
-**Classification:** awaiting client content approval (the decision, the content, the 48 difficulties) and external work (the illustrator). The code for it is done and tested on this computer. It needs test.9 to be seen on a phone.
+**Classification:** awaiting client content approval (the decision, the drafts, the difficulties, minutes and needs) and external work (the illustrator, if realistic pictures are wanted). The code is done and tested on this computer. The catalogue and the drafts need test.10 and migration 50 on the TEST project (which needs the owner's approval) to be seen on a phone with progress; without migration 50, test.10 shows the catalogue without progress.

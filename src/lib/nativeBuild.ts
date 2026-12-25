@@ -12,10 +12,17 @@
  * vite.config.ts replaces each file listed for the build with its stand-in. The website keeps
  * everything, and the database still decides whether each feature is switched on.
  *
+ * **Drafts** awaiting the client's review (DRAFT_FILES: Modo Casal's draft packs and their draft
+ * pictures) are kept only by the builds that show drafts (showsDrafts): the development server, the
+ * camera test build (the TEST apps), and a website build asked for with MULTIFULGAME_SHOW_DRAFTS
+ * set to `true` (the TEST and local previews). Every other build leaves them out, and the store
+ * build always does.
+ *
  * Paths are from the project's root. Imported by vite.config.ts and the tests too, so imports
  * here are relative, with their extension.
  */
 import {
+  DRAFT_PACK_FILES,
   LEFT_OUT_OF_NATIVE_BUILDS,
   LEFT_OUT_STUB,
   NATIVE_BUILD_MODE,
@@ -35,9 +42,18 @@ const LEFT_OUT_OF_EVERY_NATIVE_BUILD: Readonly<Record<string, string>> = {
   'src/content/seductionCards/packs/webOnly.ts': 'src/content/seductionCards/packs/leftOut.ts',
 }
 
+/** Drafts awaiting the client's review, and what takes their place where drafts aren't shown. */
+export const DRAFT_FILES: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(DRAFT_PACK_FILES.map((file) => [file, LEFT_OUT_STUB])),
+  'src/components/couples/draftIllustrationFiles.ts':
+    'src/components/couples/draftIllustrationFiles.leftOut.ts',
+}
+
 /** Each file the store build leaves out, and the file that takes its place. */
 export const REPLACED_IN_NATIVE_BUILDS: Readonly<Record<string, string>> = {
   ...LEFT_OUT_OF_EVERY_NATIVE_BUILD,
+  // Drafts are never in a build that goes to a store.
+  ...DRAFT_FILES,
   // View-once photos and the private camera: there's no automatic image moderation yet (it needs
   // a paid provider), which the stores expect of pictures players send each other, and the store
   // builds don't ask for the camera.
@@ -48,11 +64,38 @@ export const REPLACED_IN_NATIVE_BUILDS: Readonly<Record<string, string>> = {
 export const REPLACED_IN_NATIVE_TEST_BUILDS: Readonly<Record<string, string>> =
   LEFT_OUT_OF_EVERY_NATIVE_BUILD
 
-/** What a build in `mode` leaves out, or null for the website's builds, which keep everything. */
-export function replacedInBuild(mode: string): Readonly<Record<string, string>> | null {
+/** The environment variable that asks a website build to keep the drafts. */
+export const SHOW_DRAFTS_VARIABLE = 'MULTIFULGAME_SHOW_DRAFTS'
+
+/**
+ * Whether a build keeps the drafts awaiting the client's review: the development server, the
+ * camera test build, and a website build with MULTIFULGAME_SHOW_DRAFTS set to `true`. Never the
+ * store build, whatever is set.
+ */
+export function showsDrafts(
+  mode: string,
+  command: 'serve' | 'build',
+  variables: Readonly<Record<string, string | undefined>>,
+): boolean {
+  if (mode === NATIVE_BUILD_MODE) return false
+  if (command === 'serve' || mode === NATIVE_TEST_BUILD_MODE) return true
+  return variables[SHOW_DRAFTS_VARIABLE] === 'true'
+}
+
+/**
+ * What a build in `mode` leaves out, or null for a website build that keeps everything: one that
+ * shows drafts (`drafts`). The store build leaves the drafts out whatever `drafts` says.
+ */
+export function replacedInBuild(
+  mode: string,
+  drafts = false,
+): Readonly<Record<string, string>> | null {
   if (mode === NATIVE_BUILD_MODE) return REPLACED_IN_NATIVE_BUILDS
-  if (mode === NATIVE_TEST_BUILD_MODE) return REPLACED_IN_NATIVE_TEST_BUILDS
-  return null
+  const replaced = {
+    ...(mode === NATIVE_TEST_BUILD_MODE ? REPLACED_IN_NATIVE_TEST_BUILDS : {}),
+    ...(drafts ? {} : DRAFT_FILES),
+  }
+  return Object.keys(replaced).length > 0 ? replaced : null
 }
 
 /**

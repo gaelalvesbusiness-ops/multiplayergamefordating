@@ -1,4 +1,4 @@
-import { Check, Hourglass, Play, Sparkles } from 'lucide-react'
+import { BookOpen, Check, Hourglass, Play, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
@@ -25,7 +25,8 @@ const POINTS = ['together', 'level', 'skip', 'intimate'] as const
 
 /**
  * Couples challenges on the dashboard: agreeing to them (both must), each partner's private
- * themes, and starting or going back to a session. Withdrawing is always here.
+ * themes, and starting or going back to a session. Withdrawing is always here, and so is the way
+ * to the activity catalogue.
  */
 export function CoupleChallengesPanel({
   couple,
@@ -63,6 +64,15 @@ export function CoupleChallengesPanel({
       ) : (
         <Agree couple={couple} />
       )}
+      <ButtonLink
+        variant="secondary"
+        size="sm"
+        to={paths.coupleCatalogue}
+        className="justify-self-start"
+      >
+        <BookOpen aria-hidden className="size-4.5" />
+        {t('couples.catalogue.open')}
+      </ButtonLink>
     </CoupleSection>
   )
 }

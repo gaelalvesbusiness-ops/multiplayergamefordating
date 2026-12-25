@@ -20,6 +20,8 @@ export default {
       focus: 'connection',
       level: 1,
       difficulty: 1,
+      minutes: 10,
+      needs: [],
       title: { 'pt-BR': 'Três coisas boas', en: 'Three good things', es: 'Tres cosas buenas' },
       text: {
         'pt-BR':
@@ -33,6 +35,8 @@ export default {
       focus: 'connection',
       level: 1,
       difficulty: 2,
+      minutes: 3,
+      needs: [],
       title: {
         'pt-BR': 'Um minuto de olhar',
         en: 'One minute of eye contact',
@@ -50,6 +54,8 @@ export default {
       focus: 'connection',
       level: 1,
       difficulty: 1,
+      minutes: 10,
+      needs: [],
       title: { 'pt-BR': 'Primeira impressão', en: 'First impressions', es: 'Primera impresión' },
       text: {
         'pt-BR':
@@ -63,6 +69,8 @@ export default {
       focus: 'connection',
       level: 2,
       difficulty: 2,
+      minutes: 5,
+      needs: [],
       title: { 'pt-BR': 'Respirar juntos', en: 'Breathing together', es: 'Respirar juntos' },
       text: {
         'pt-BR':
@@ -76,6 +84,8 @@ export default {
       focus: 'connection',
       level: 2,
       difficulty: 2,
+      minutes: 15,
+      needs: ['music'],
       title: { 'pt-BR': 'Trilha a dois', en: 'A soundtrack for two', es: 'Banda sonora para dos' },
       text: {
         'pt-BR':
@@ -89,6 +99,8 @@ export default {
       focus: 'connection',
       level: 2,
       difficulty: 2,
+      minutes: 15,
+      needs: ['paper'],
       title: { 'pt-BR': 'O mapa de vocês', en: 'The map of us', es: 'El mapa de ustedes' },
       text: {
         'pt-BR':
@@ -104,6 +116,8 @@ export default {
       focus: 'affection',
       level: 1,
       difficulty: 1,
+      minutes: 2,
+      needs: [],
       title: { 'pt-BR': 'Abraço demorado', en: 'A long hug', es: 'Un abrazo largo' },
       text: {
         'pt-BR':
@@ -117,6 +131,8 @@ export default {
       focus: 'affection',
       level: 1,
       difficulty: 1,
+      minutes: 5,
+      needs: [],
       title: {
         'pt-BR': 'Troca de elogios',
         en: 'Trading compliments',
@@ -134,6 +150,8 @@ export default {
       focus: 'affection',
       level: 1,
       difficulty: 1,
+      minutes: 5,
+      needs: [],
       title: {
         'pt-BR': 'As linhas da mão',
         en: 'The lines of a hand',
@@ -151,6 +169,8 @@ export default {
       focus: 'affection',
       level: 2,
       difficulty: 1,
+      minutes: 2,
+      needs: [],
       title: { 'pt-BR': 'Testa com testa', en: 'Forehead to forehead', es: 'Frente con frente' },
       text: {
         'pt-BR': 'Encostem as testas, fechem os olhos e fiquem paradinhos assim por um minuto.',
@@ -163,6 +183,8 @@ export default {
       focus: 'affection',
       level: 2,
       difficulty: 1,
+      minutes: 10,
+      needs: ['cushions'],
       title: { 'pt-BR': 'Cafuné', en: 'Head in your lap', es: 'Caricias en el pelo' },
       text: {
         'pt-BR':
@@ -176,6 +198,8 @@ export default {
       focus: 'affection',
       level: 2,
       difficulty: 1,
+      minutes: 5,
+      needs: ['music', 'space'],
       title: { 'pt-BR': 'Dança na cozinha', en: 'A kitchen slow dance', es: 'Baile en la cocina' },
       text: {
         'pt-BR':
@@ -191,6 +215,8 @@ export default {
       focus: 'communication',
       level: 1,
       difficulty: 2,
+      minutes: 15,
+      needs: [],
       title: {
         'pt-BR': 'O melhor e o mais difícil',
         en: 'The best and the hardest',
@@ -208,6 +234,8 @@ export default {
       focus: 'communication',
       level: 1,
       difficulty: 2,
+      minutes: 10,
+      needs: [],
       title: { 'pt-BR': 'Escuta espelho', en: 'Mirror listening', es: 'Escucha espejo' },
       text: {
         'pt-BR':
@@ -221,6 +249,8 @@ export default {
       focus: 'communication',
       level: 1,
       difficulty: 1,
+      minutes: 5,
+      needs: ['planning'],
       title: {
         'pt-BR': 'Um pedido da semana',
         en: 'One wish for this week',
@@ -238,6 +268,8 @@ export default {
       focus: 'communication',
       level: 2,
       difficulty: 2,
+      minutes: 15,
+      needs: [],
       title: {
         'pt-BR': 'Como você se sente amado',
         en: 'How you feel loved',
@@ -255,6 +287,8 @@ export default {
       focus: 'communication',
       level: 2,
       difficulty: 3,
+      minutes: 15,
+      needs: ['paper'],
       title: {
         'pt-BR': 'Bilhete em voz alta',
         en: 'A note read aloud',
@@ -272,6 +306,8 @@ export default {
       focus: 'communication',
       level: 2,
       difficulty: 3,
+      minutes: 10,
+      needs: [],
       title: { 'pt-BR': 'De zero a dez', en: 'From zero to ten', es: 'De cero a diez' },
       text: {
         'pt-BR':
@@ -287,6 +323,8 @@ export default {
       focus: 'trust',
       level: 1,
       difficulty: 2,
+      minutes: 10,
+      needs: ['space'],
       title: { 'pt-BR': 'Passeio guiado', en: 'A guided walk', es: 'Paseo guiado' },
       text: {
         'pt-BR':
@@ -300,6 +338,8 @@ export default {
       focus: 'trust',
       level: 1,
       difficulty: 2,
+      minutes: 10,
+      needs: [],
       title: { 'pt-BR': 'Pouca gente sabe', en: 'Few people know', es: 'Poca gente lo sabe' },
       text: {
         'pt-BR': 'Cada um conta uma coisa sobre si que pouca gente sabe. Pode ser algo leve.',
@@ -312,6 +352,8 @@ export default {
       focus: 'trust',
       level: 1,
       difficulty: 2,
+      minutes: 5,
+      needs: ['planning'],
       title: { 'pt-BR': 'Uma pequena promessa', en: 'A small promise', es: 'Una pequeña promesa' },
       text: {
         'pt-BR':
@@ -325,6 +367,8 @@ export default {
       focus: 'trust',
       level: 2,
       difficulty: 3,
+      minutes: 5,
+      needs: ['space'],
       title: { 'pt-BR': 'Pode se apoiar', en: 'Lean on me', es: 'Apóyate en mí' },
       text: {
         'pt-BR':
@@ -338,6 +382,8 @@ export default {
       focus: 'trust',
       level: 2,
       difficulty: 3,
+      minutes: 15,
+      needs: ['privacy'],
       title: { 'pt-BR': 'Uma preocupação', en: 'One worry', es: 'Una preocupación' },
       text: {
         'pt-BR':
@@ -351,6 +397,8 @@ export default {
       focus: 'trust',
       level: 2,
       difficulty: 2,
+      minutes: 10,
+      needs: [],
       title: {
         'pt-BR': 'Quando me senti seguro',
         en: 'When I felt safe',
@@ -370,6 +418,8 @@ export default {
       focus: 'comfort',
       level: 1,
       difficulty: 2,
+      minutes: 15,
+      needs: ['cushions'],
       title: {
         'pt-BR': 'Cantinho aconchegante',
         en: 'The cosiest corner',
@@ -387,6 +437,8 @@ export default {
       focus: 'comfort',
       level: 1,
       difficulty: 1,
+      minutes: 10,
+      needs: ['drinks'],
       title: {
         'pt-BR': 'Do jeitinho que gosta',
         en: 'Just how you like it',
@@ -404,6 +456,8 @@ export default {
       focus: 'comfort',
       level: 1,
       difficulty: 1,
+      minutes: 5,
+      needs: [],
       title: { 'pt-BR': 'O sinal de vocês', en: 'Your signal', es: 'Su señal' },
       text: {
         'pt-BR':
@@ -417,6 +471,8 @@ export default {
       focus: 'comfort',
       level: 2,
       difficulty: 1,
+      minutes: 10,
+      needs: ['lotion'],
       title: { 'pt-BR': 'Massagem nas mãos', en: 'A hand massage', es: 'Masaje de manos' },
       text: {
         'pt-BR':
@@ -430,6 +486,8 @@ export default {
       focus: 'comfort',
       level: 2,
       difficulty: 1,
+      minutes: 10,
+      needs: ['cushions', 'lotion'],
       title: { 'pt-BR': 'Pés no colo', en: 'Feet in your lap', es: 'Pies en el regazo' },
       text: {
         'pt-BR':
@@ -443,6 +501,8 @@ export default {
       focus: 'comfort',
       level: 2,
       difficulty: 1,
+      minutes: 3,
+      needs: ['cushions'],
       title: { 'pt-BR': 'Silêncio a dois', en: 'Quiet, together', es: 'Silencio para dos' },
       text: {
         'pt-BR':
@@ -458,6 +518,8 @@ export default {
       focus: 'romance',
       level: 1,
       difficulty: 3,
+      minutes: 20,
+      needs: ['planning'],
       title: {
         'pt-BR': 'Primeiro encontro, de novo',
         en: 'First date, again',
@@ -475,6 +537,8 @@ export default {
       focus: 'romance',
       level: 1,
       difficulty: 1,
+      minutes: 3,
+      needs: ['drinks'],
       title: { 'pt-BR': 'Um brinde a nós', en: 'A toast to us', es: 'Un brindis por nosotros' },
       text: {
         'pt-BR': 'Levantem qualquer copo e cada um faz um brinde curtinho aos dois.',
@@ -487,6 +551,8 @@ export default {
       focus: 'romance',
       level: 1,
       difficulty: 1,
+      minutes: 10,
+      needs: ['photo'],
       title: { 'pt-BR': 'Foto com história', en: 'A photo with a story', es: 'Foto con historia' },
       text: {
         'pt-BR':
@@ -500,6 +566,8 @@ export default {
       focus: 'romance',
       level: 2,
       difficulty: 2,
+      minutes: 15,
+      needs: ['candle'],
       title: { 'pt-BR': 'À luz de velas', en: 'By candlelight', es: 'A la luz de las velas' },
       text: {
         'pt-BR':
@@ -513,6 +581,8 @@ export default {
       focus: 'romance',
       level: 2,
       difficulty: 2,
+      minutes: 10,
+      needs: ['paper', 'planning'],
       title: { 'pt-BR': 'Bilhete escondido', en: 'A hidden love note', es: 'Una nota escondida' },
       text: {
         'pt-BR':
@@ -526,6 +596,8 @@ export default {
       focus: 'romance',
       level: 2,
       difficulty: 1,
+      minutes: 2,
+      needs: [],
       title: { 'pt-BR': 'Beijo na mão', en: 'A kiss on the hand', es: 'Un beso en la mano' },
       text: {
         'pt-BR':

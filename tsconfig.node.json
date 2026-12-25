@@ -17,5 +17,11 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["vite.config.ts", "capacitor.config.ts", "tests", "supabase/functions/_shared"]
+  "include": [
+    "vite.config.ts",
+    "capacitor.config.ts",
+    "tests",
+    "scripts",
+    "supabase/functions/_shared"
+  ]
 }

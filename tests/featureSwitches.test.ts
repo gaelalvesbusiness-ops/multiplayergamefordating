@@ -41,7 +41,7 @@ const available = async (player: string) =>
     ).map(({ feature, available }) => [feature, available]),
   )
 
-test('on a new database every switch is off, and the restricted pack too', async () => {
+test('on a new database every switch is off, and the restricted and draft packs too', async () => {
   const switches = await db.owner<{ name: string; enabled: boolean }>(
     'select name, enabled from private.feature_switches order by name',
   )
@@ -65,6 +65,8 @@ test('on a new database every switch is off, and the restricted pack too', async
   assert.deepEqual(await db.owner('select id, is_active from couple_activity_packs order by id'), [
     { id: 'essentials', is_active: true },
     { id: 'intimate', is_active: false },
+    // Migration 50's Kama Sutra draft, awaiting the client's review: never drawn in a session.
+    { id: 'kama_sutra', is_active: false },
   ])
   // A verified adult is offered none of them.
   assert.deepEqual(

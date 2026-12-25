@@ -8,12 +8,15 @@ import { parseEnv } from 'node:util'
 import { test } from 'node:test'
 import viteConfig from '../vite.config.ts'
 import {
+  DRAFT_FILES,
   hasCameraCheck,
   NATIVE_BUILD_MODE,
   NATIVE_TEST_BUILD_MODE,
   REPLACED_IN_NATIVE_BUILDS,
   REPLACED_IN_NATIVE_TEST_BUILDS,
   replacedInBuild,
+  SHOW_DRAFTS_VARIABLE,
+  showsDrafts,
 } from '../src/lib/nativeBuild.ts'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -22,13 +25,25 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8')
 const PHOTOS = 'src/components/viewOncePhotos/index.tsx'
 const INTIMATE = 'src/content/coupleActivities/packs/intimate.ts'
 const WEB_ONLY_CARDS = 'src/content/seductionCards/packs/webOnly.ts'
+// Drafts awaiting the client's review: Modo Casal's draft pack and its draft pictures.
+const KAMA_SUTRA_DRAFT = 'src/content/coupleActivities/packs/kamaSutra.ts'
+const DRAFT_PICTURES = 'src/components/couples/draftIllustrationFiles.ts'
 
-test('the store build leaves out the photos and the restricted and web-only packs, the camera test build only the packs', () => {
+test('the store build leaves out the photos, the drafts and the restricted and web-only packs, the camera test build only the packs', () => {
   assert.equal(NATIVE_BUILD_MODE, 'native')
   assert.equal(NATIVE_TEST_BUILD_MODE, 'native-test')
   assert.deepEqual(
     Object.keys(REPLACED_IN_NATIVE_BUILDS).sort(),
-    [INTIMATE, PHOTOS, WEB_ONLY_CARDS].sort(),
+    [INTIMATE, PHOTOS, WEB_ONLY_CARDS, KAMA_SUTRA_DRAFT, DRAFT_PICTURES].sort(),
+  )
+  assert.deepEqual(Object.keys(DRAFT_FILES).sort(), [KAMA_SUTRA_DRAFT, DRAFT_PICTURES].sort())
+  assert.equal(
+    REPLACED_IN_NATIVE_BUILDS[KAMA_SUTRA_DRAFT],
+    'src/content/coupleActivities/packs/leftOut.ts',
+  )
+  assert.equal(
+    REPLACED_IN_NATIVE_BUILDS[DRAFT_PICTURES],
+    'src/components/couples/draftIllustrationFiles.leftOut.ts',
   )
   assert.equal(REPLACED_IN_NATIVE_BUILDS[PHOTOS], 'src/components/viewOncePhotos/leftOut.tsx')
   assert.deepEqual(
@@ -40,11 +55,46 @@ test('the store build leaves out the photos and the restricted and web-only pack
     'src/content/seductionCards/packs/leftOut.ts',
   )
   assert.equal(replacedInBuild('native'), REPLACED_IN_NATIVE_BUILDS)
-  assert.equal(replacedInBuild('native-test'), REPLACED_IN_NATIVE_TEST_BUILDS)
-  // The website's builds keep everything: the database decides what's switched on.
-  for (const mode of ['production', 'development', 'testproject']) {
-    assert.equal(replacedInBuild(mode), null, mode)
+  // The store build never has the drafts, even if asked to.
+  assert.equal(replacedInBuild('native', true), REPLACED_IN_NATIVE_BUILDS)
+  // The camera test build (the TEST apps) keeps the drafts when it shows them, as it always does.
+  assert.deepEqual(replacedInBuild('native-test', true), REPLACED_IN_NATIVE_TEST_BUILDS)
+  assert.deepEqual(replacedInBuild('native-test', false), {
+    ...REPLACED_IN_NATIVE_TEST_BUILDS,
+    ...DRAFT_FILES,
+  })
+  // The website's builds keep everything but the drafts: the database decides what's switched
+  // on. Asked to show the drafts (TEST and local previews), they keep those too.
+  for (const mode of ['production', 'development', 'testproject', 'localbackend']) {
+    assert.deepEqual(replacedInBuild(mode), DRAFT_FILES, mode)
+    assert.deepEqual(replacedInBuild(mode, false), DRAFT_FILES, mode)
+    assert.equal(replacedInBuild(mode, true), null, mode)
   }
+})
+
+test('drafts are only in the development server, the TEST apps and previews asked for them', () => {
+  assert.equal(SHOW_DRAFTS_VARIABLE, 'MULTIFULGAME_SHOW_DRAFTS')
+  const asked = { [SHOW_DRAFTS_VARIABLE]: 'true' }
+  // The development server and the camera test build: always.
+  assert.equal(showsDrafts('development', 'serve', {}), true)
+  assert.equal(showsDrafts('native-test', 'build', {}), true)
+  // The store build: never, even asked.
+  assert.equal(showsDrafts('native', 'build', {}), false)
+  assert.equal(showsDrafts('native', 'build', asked), false)
+  assert.equal(showsDrafts('native', 'serve', asked), false)
+  // The website's builds: only when asked, with exactly `true`.
+  for (const mode of ['production', 'testproject', 'localbackend']) {
+    assert.equal(showsDrafts(mode, 'build', {}), false, mode)
+    assert.equal(showsDrafts(mode, 'build', asked), true, mode)
+    for (const value of ['1', 'yes', 'TRUE', '', 'false']) {
+      assert.equal(showsDrafts(mode, 'build', { [SHOW_DRAFTS_VARIABLE]: value }), false, value)
+    }
+  }
+  // vite.config.ts decides with the same function, from the environment.
+  assert.match(
+    read('vite.config.ts'),
+    /replacedInBuild\(mode, showsDrafts\(mode, command, process\.env\)\)/,
+  )
 })
 
 function exportedNames(file: string): string[] {
@@ -71,6 +121,11 @@ test('each file left out has a stand-in, with the same exports', () => {
     assert.ok(existsSync(join(ROOT, stub)), stub)
   }
   assert.deepEqual(exportedNames(PHOTOS), exportedNames(REPLACED_IN_NATIVE_BUILDS[PHOTOS] ?? ''))
+  assert.deepEqual(
+    exportedNames(DRAFT_PICTURES),
+    exportedNames(REPLACED_IN_NATIVE_BUILDS[DRAFT_PICTURES] ?? ''),
+  )
+  assert.deepEqual(exportedNames(DRAFT_PICTURES), ['DRAFT_ILLUSTRATION_FILES'])
 })
 
 function sourceFiles(folder: string): string[] {

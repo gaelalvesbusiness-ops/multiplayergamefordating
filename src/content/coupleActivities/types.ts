@@ -69,9 +69,43 @@ export function isActivityDifficulty(value: unknown): value is ActivityDifficult
 }
 
 /**
+ * What an activity needs besides the two partners, together in the same place (which every
+ * activity needs). Shown in the catalogue, never used to draw. The values given today are a
+ * proposal awaiting the client's review, like the difficulties.
+ */
+export const ACTIVITY_NEEDS = [
+  'privacy',
+  'space',
+  'music',
+  'paper',
+  'cushions',
+  'candle',
+  'drinks',
+  'lotion',
+  'scarf',
+  'bath',
+  'comb',
+  'scents',
+  'sky',
+  'small_things',
+  'photo',
+  'planning',
+] as const
+
+export type ActivityNeed = (typeof ACTIVITY_NEEDS)[number]
+
+export function isActivityNeed(value: unknown): value is ActivityNeed {
+  return typeof value === 'string' && (ACTIVITY_NEEDS as readonly string[]).includes(value)
+}
+
+/** The longest an activity may say it takes, in minutes: anything longer is planned for later. */
+export const LONGEST_ACTIVITY_MINUTES = 60
+
+/**
  * A picture for an activity's card (illustrations.ts). The file is
  * `src/assets/couple-activities/<pack>/<activity id>.webp`. The app shows it only once it's
- * approved and the file is there; until then the card has no picture, never a stand-in.
+ * approved and the file is there; until then the card has no picture, never a stand-in. A draft
+ * pack's pictures are drafts too: see `ActivityPack.draft`.
  */
 export interface ActivityIllustration {
   /** What it shows, for players who can't see it. */
@@ -92,7 +126,15 @@ export interface Activity {
   title: Texts
   /** What to do: for both partners, in the same place. */
   text: Texts
-  /** None yet: no illustration has been made or approved. */
+  /** About how long it takes, in minutes, from 1 to LONGEST_ACTIVITY_MINUTES. */
+  minutes: number
+  /** What it needs besides the two of you, in the same place: often nothing. */
+  needs: ActivityNeed[]
+  /** How to do it, step by step, for the catalogue. Without them, the text says it all. */
+  steps?: Texts[]
+  /** Where the idea comes from, when it adapts a source: a draft pack's always say. */
+  inspiration?: Texts
+  /** None approved yet: only a draft pack's activities have pictures, drafts like the pack. */
   illustration?: ActivityIllustration
 }
 
@@ -105,6 +147,13 @@ export interface ActivityPack {
    * the Android and iOS builds (nativeBuild.ts).
    */
   restricted: boolean
+  /**
+   * Newly drafted and awaiting the client's review: shown only in the builds that show drafts
+   * (src/lib/nativeBuild.ts: the development server, the TEST apps and previews), always marked
+   * as a draft, and never in the store build or the website's own. Its row in the database is
+   * off, so it's never drawn, until the client has approved it and it stops being a draft.
+   */
+  draft?: true
   name: Texts
   description: Texts
   /** Empty in a build the pack was left out of. */

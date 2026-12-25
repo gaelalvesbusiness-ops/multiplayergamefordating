@@ -92,6 +92,8 @@ export const router = createBrowserRouter([
                   { path: paths.truthOrDareGame, lazy: screens.truthOrDareGame },
                   { path: paths.couple, lazy: screens.couple },
                   { path: paths.coupleChallenges, lazy: screens.coupleChallenges },
+                  { path: paths.coupleCatalogue, lazy: screens.coupleCatalogue },
+                  { path: paths.coupleActivity, lazy: screens.coupleActivity },
                 ],
               },
             ],

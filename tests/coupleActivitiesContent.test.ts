@@ -1,6 +1,8 @@
 // Modo Casal's couples challenges (src/content/coupleActivities): packs, activities, levels and
 // focuses, in every language; what the Android and iOS builds leave out; and the database's
-// catalogue (add_couples_mode.sql), which must be the same.
+// catalogue (add_couples_mode.sql, then add_couple_activity_catalogue.sql), which must be the
+// same. The Kama Sutra pack is a draft awaiting the client's review: off in the database and left
+// out of every build that doesn't show drafts.
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
 import { after, test } from 'node:test'
@@ -8,17 +10,26 @@ import {
   ACTIVITY_FOCUSES,
   ACTIVITY_LEVEL_CONTENT,
   ACTIVITY_LEVELS,
+  ACTIVITY_NEEDS,
   ALL_ACTIVITIES,
   findActivity,
   FOCUS_CONTENT,
   HIGHEST_ACTIVITY_LEVEL,
+  isActivityNeed,
+  LONGEST_ACTIVITY_MINUTES,
+  NEED_CONTENT,
   OPEN_ACTIVITY_LEVEL,
   PACK_IDS,
   PACKS,
+  packOfActivity,
+  TOGETHER,
+  VERIFIED_ADULTS,
+  type Activity,
   type ActivityPack,
   type Texts,
 } from '../src/content/coupleActivities/index.ts'
 import {
+  DRAFT_PACK_FILES,
   LEFT_OUT_OF_NATIVE_BUILDS,
   LEFT_OUT_STUB,
   NATIVE_BUILD_MODE,
@@ -67,8 +78,18 @@ function assertComplete(texts: Texts, where: string, limit: number) {
   }
 }
 
-test('the packs: essentials for everyone, and intimate, restricted, at level 3 only', () => {
-  assert.deepEqual(PACK_IDS, ['essentials', 'intimate'])
+/** Every text an activity has: its title, its text, its steps and where it comes from. */
+function textsOf(activity: Activity): Texts[] {
+  return [
+    activity.title,
+    activity.text,
+    ...(activity.steps ?? []),
+    ...(activity.inspiration ? [activity.inspiration] : []),
+  ]
+}
+
+test('the packs: essentials for everyone, intimate, restricted, at level 3 only, and the Kama Sutra draft', () => {
+  assert.deepEqual(PACK_IDS, ['essentials', 'intimate', 'kama_sutra'])
   for (const pack of PACKS) {
     assert.match(pack.id, PACK_ID)
     assertComplete(pack.name, pack.id, 30)
@@ -78,9 +99,17 @@ test('the packs: essentials for everyone, and intimate, restricted, at level 3 o
       assert.equal(activity.level > OPEN_ACTIVITY_LEVEL, pack.restricted, activity.id)
     }
   }
-  const [essentials, intimate] = PACKS
+  const [essentials, intimate, kamaSutra] = PACKS
   assert.equal(essentials.restricted, false)
   assert.equal(intimate.restricted, true)
+  // Only the new pack is a draft: the reviewed ones aren't marked.
+  assert.equal(essentials.draft, undefined)
+  assert.equal(intimate.draft, undefined)
+  assert.equal(kamaSutra.draft, true)
+  assert.equal(kamaSutra.restricted, false)
+  assert.equal(essentials.activities.length, 36)
+  assert.equal(intimate.activities.length, 12)
+  assert.equal(kamaSutra.activities.length, 12)
   // Three activities for each focus at each open level, and two for each at level 3.
   for (const focus of ACTIVITY_FOCUSES) {
     for (const level of [1, 2]) {
@@ -91,8 +120,13 @@ test('the packs: essentials for everyone, and intimate, restricted, at level 3 o
       )
     }
     assert.equal(intimate.activities.filter((a) => a.focus === focus).length, 2, focus)
+    // Two for each focus in the draft, at the open levels only.
+    assert.equal(kamaSutra.activities.filter((a) => a.focus === focus).length, 2, focus)
   }
-  assert.equal(ALL_ACTIVITIES.length, 48)
+  for (const activity of kamaSutra.activities) {
+    assert.ok(activity.level <= OPEN_ACTIVITY_LEVEL, activity.id)
+  }
+  assert.equal(ALL_ACTIVITIES.length, 60)
   assert.equal(HIGHEST_ACTIVITY_LEVEL, 3)
 })
 
@@ -117,6 +151,10 @@ test('every activity, level and focus is complete in every language', () => {
   for (const activity of ALL_ACTIVITIES) {
     assertComplete(activity.title, activity.id, 30)
     assertComplete(activity.text, activity.id, 180)
+    for (const [index, step] of (activity.steps ?? []).entries()) {
+      assertComplete(step, `${activity.id} step ${index + 1}`, 150)
+    }
+    if (activity.inspiration) assertComplete(activity.inspiration, activity.id, 140)
   }
   for (const level of ACTIVITY_LEVELS) {
     assertComplete(ACTIVITY_LEVEL_CONTENT[level].name, `level ${level}`, 20)
@@ -132,12 +170,47 @@ test('every activity, level and focus is complete in every language', () => {
 test('nothing is explicit, graphic, about nudity or drinking, or gendered', () => {
   for (const activity of ALL_ACTIVITIES) {
     for (const code of LANGUAGE_CODES) {
-      for (const text of [activity.title[code], activity.text[code]]) {
+      // Steps and sources included.
+      for (const text of textsOf(activity).map((texts) => texts[code])) {
         assert.doesNotMatch(text, NEVER, `${activity.id} (${code})`)
         assert.doesNotMatch(text, GENDERED[code], `${activity.id} (${code}) is gendered`)
       }
     }
   }
+})
+
+test('each activity says how long it takes and what it needs; a draft’s, how to do it and where it comes from', () => {
+  for (const activity of ALL_ACTIVITIES) {
+    assert.ok(Number.isInteger(activity.minutes), activity.id)
+    assert.ok(activity.minutes >= 1 && activity.minutes <= LONGEST_ACTIVITY_MINUTES, activity.id)
+    assert.ok(Array.isArray(activity.needs), activity.id)
+    for (const need of activity.needs) assert.ok(isActivityNeed(need), `${activity.id}: ${need}`)
+    assert.equal(new Set(activity.needs).size, activity.needs.length, `${activity.id}: twice`)
+    // A restricted pack's activities are always for a private place.
+    if (packOfActivity(activity)?.restricted && activity.id !== 'intimate.pause_word') {
+      assert.ok(activity.needs.includes('privacy'), activity.id)
+    }
+    // Steps, if any: two to five.
+    if (activity.steps) assert.ok(activity.steps.length >= 2 && activity.steps.length <= 5)
+    if (packOfActivity(activity)?.draft) {
+      assert.equal(activity.steps?.length, 3, `${activity.id} has three steps`)
+      assert.ok(activity.inspiration, `${activity.id} says where it comes from`)
+      // Every draft adapts the Kama Sutra, and says so in every language.
+      for (const code of LANGUAGE_CODES) {
+        assert.match(activity.inspiration[code], /Kama Sutra/, `${activity.id} (${code})`)
+      }
+    }
+  }
+  // Every need is named in every language, and so is what every activity needs.
+  assert.deepEqual(Object.keys(NEED_CONTENT).sort(), [...ACTIVITY_NEEDS].sort())
+  for (const need of ACTIVITY_NEEDS) assertComplete(NEED_CONTENT[need].name, need, 60)
+  assertComplete(TOGETHER, 'together', 60)
+  assertComplete(VERIFIED_ADULTS, 'verified adults', 60)
+  // Every need is used, so none is there for nothing.
+  assert.deepEqual(
+    [...new Set(ALL_ACTIVITIES.flatMap((activity) => activity.needs))].sort(),
+    [...ACTIVITY_NEEDS].sort(),
+  )
 })
 
 test('no activity is there twice, in any language', () => {
@@ -170,7 +243,20 @@ test('every restricted pack is left out of the Android and iOS builds, by a pack
   assert.deepEqual(restricted, [`${PACKS_FOLDER}/intimate.ts`])
 })
 
-test('the database’s catalogue is the app’s, and a restricted pack starts off', async () => {
+test('every draft pack is left out of every build that doesn’t show drafts, and only those', async () => {
+  const files = readdirSync(PACKS_FOLDER).filter((name) => name !== 'leftOut.ts')
+  const drafts: string[] = []
+  for (const name of files) {
+    const pack = ((await import(`../${PACKS_FOLDER}/${name}`)) as { default: ActivityPack }).default
+    if (pack.draft) drafts.push(`${PACKS_FOLDER}/${name}`)
+    // A draft is never restricted: a restricted draft would need both lists.
+    if (pack.draft) assert.equal(pack.restricted, false, name)
+  }
+  assert.deepEqual([...DRAFT_PACK_FILES].sort(), drafts.sort())
+  assert.deepEqual(drafts, [`${PACKS_FOLDER}/kamaSutra.ts`])
+})
+
+test('the database’s catalogue is the app’s, and a restricted or draft pack starts off', async () => {
   const packs = await db.owner<{ id: string; restricted: boolean; is_active: boolean }>(
     'select id, restricted, is_active from couple_activity_packs order by sort_order',
   )
@@ -179,8 +265,13 @@ test('the database’s catalogue is the app’s, and a restricted pack starts of
     PACKS.map((pack) => ({
       id: pack.id,
       restricted: pack.restricted,
-      is_active: !pack.restricted,
+      is_active: !pack.restricted && !pack.draft,
     })),
+  )
+  // The draft is off, so nothing of it can be drawn.
+  assert.deepEqual(
+    await db.owner('select id from couple_activity_packs where not is_active order by id'),
+    [{ id: 'intimate' }, { id: 'kama_sutra' }],
   )
   const activities = await db.owner<{
     id: string

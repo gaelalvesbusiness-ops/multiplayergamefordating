@@ -28,6 +28,8 @@ export default {
       focus: 'connection',
       level: 3,
       difficulty: 2,
+      minutes: 15,
+      needs: ['privacy', 'cushions'],
       title: { 'pt-BR': 'Só nós dois', en: 'Just the two of us', es: 'Solo nosotros dos' },
       text: {
         'pt-BR':
@@ -41,6 +43,8 @@ export default {
       focus: 'connection',
       level: 3,
       difficulty: 1,
+      minutes: 3,
+      needs: ['privacy'],
       title: {
         'pt-BR': 'Respiração de perto',
         en: 'Close enough to breathe',
@@ -58,6 +62,8 @@ export default {
       focus: 'affection',
       level: 3,
       difficulty: 2,
+      minutes: 10,
+      needs: ['privacy'],
       title: {
         'pt-BR': 'Beijos a convite',
         en: 'Kisses by invitation',
@@ -75,6 +81,8 @@ export default {
       focus: 'affection',
       level: 3,
       difficulty: 1,
+      minutes: 5,
+      needs: ['privacy'],
       title: {
         'pt-BR': 'Escrito nas costas',
         en: 'Written on your back',
@@ -92,6 +100,8 @@ export default {
       focus: 'communication',
       level: 3,
       difficulty: 3,
+      minutes: 15,
+      needs: ['privacy'],
       title: { 'pt-BR': 'Sim, não, talvez', en: 'Yes, no, maybe', es: 'Sí, no, tal vez' },
       text: {
         'pt-BR':
@@ -105,6 +115,8 @@ export default {
       focus: 'communication',
       level: 3,
       difficulty: 2,
+      minutes: 10,
+      needs: ['privacy'],
       title: { 'pt-BR': 'Em três palavras', en: 'In three words', es: 'En tres palabras' },
       text: {
         'pt-BR':
@@ -118,6 +130,8 @@ export default {
       focus: 'trust',
       level: 3,
       difficulty: 3,
+      minutes: 10,
+      needs: ['privacy', 'scarf'],
       title: { 'pt-BR': 'De olhos vendados', en: 'Blindfolded', es: 'Con los ojos vendados' },
       text: {
         'pt-BR':
@@ -131,6 +145,8 @@ export default {
       focus: 'trust',
       level: 3,
       difficulty: 1,
+      minutes: 5,
+      needs: [],
       title: { 'pt-BR': 'A palavra de pausa', en: 'The pause word', es: 'La palabra de pausa' },
       text: {
         'pt-BR':
@@ -144,6 +160,8 @@ export default {
       focus: 'comfort',
       level: 3,
       difficulty: 1,
+      minutes: 15,
+      needs: ['privacy', 'lotion'],
       title: {
         'pt-BR': 'Massagem nos ombros',
         en: 'A shoulder massage',
@@ -161,6 +179,8 @@ export default {
       focus: 'comfort',
       level: 3,
       difficulty: 3,
+      minutes: 30,
+      needs: ['privacy', 'bath', 'music'],
       title: { 'pt-BR': 'Ritual do banho', en: 'A warm bath ritual', es: 'Ritual del baño' },
       text: {
         'pt-BR':
@@ -174,6 +194,8 @@ export default {
       focus: 'romance',
       level: 3,
       difficulty: 1,
+      minutes: 5,
+      needs: ['privacy', 'music'],
       title: { 'pt-BR': 'Dança colada', en: 'Dancing close', es: 'Baile pegados' },
       text: {
         'pt-BR':
@@ -187,6 +209,8 @@ export default {
       focus: 'romance',
       level: 3,
       difficulty: 2,
+      minutes: 10,
+      needs: ['privacy'],
       title: { 'pt-BR': 'O primeiro beijo', en: 'The first kiss', es: 'El primer beso' },
       text: {
         'pt-BR':
