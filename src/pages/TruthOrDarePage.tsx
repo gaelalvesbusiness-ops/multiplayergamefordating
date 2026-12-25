@@ -134,7 +134,7 @@ function GameSummary({ game }: { game: TruthOrDareGame }) {
   return (
     <div className="flex min-w-0 flex-1 gap-4">
       <div className={`${portraitFrame} w-14 shrink-0 self-start sm:w-16`}>
-        <AvatarPicture avatar={findAvatar(game.partner.avatarId)} />
+        <AvatarPicture avatar={findAvatar(game.partner.avatarId)} playerId={game.partner.id} />
       </div>
       <div className="grid min-w-0 flex-1 content-start gap-1">
         <p className="text-sm font-semibold text-ink-muted">

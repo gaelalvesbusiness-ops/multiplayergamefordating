@@ -495,7 +495,10 @@ function InviteList({ info, themes }: { info: AreaInfo; themes: ExperienceTheme[
                 className="flex flex-wrap items-center gap-3 rounded-card bg-ivory-tint p-3 ring-1 ring-ivory-edge"
               >
                 <div className={cn(portraitFrame, 'w-14 shrink-0')}>
-                  <AvatarPicture avatar={findAvatar(match.player.avatarId)} />
+                  <AvatarPicture
+                    avatar={findAvatar(match.player.avatarId)}
+                    playerId={match.player.id}
+                  />
                 </div>
                 <div className="grid min-w-0 flex-1 basis-40 gap-1.5">
                   <span className="font-semibold wrap-anywhere">{match.player.username}</span>

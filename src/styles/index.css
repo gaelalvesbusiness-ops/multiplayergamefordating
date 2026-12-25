@@ -268,10 +268,32 @@
   );
 }
 
+/*
+ * The back of the cards. A card design the player bought in the shop replaces it, on their own
+ * screen only: the app puts the design's id on <html> (data-card-design, lib/cardDesign.ts).
+ */
 @utility card-back {
   background:
-    url('../assets/card-back.svg') center / 1.25rem,
-    linear-gradient(150deg, var(--color-crimson), var(--color-wine) 55%, var(--color-velvet-800));
+    var(--card-back-pattern, url('../assets/card-back.svg')) center / 1.25rem,
+    var(
+      --card-back-fill,
+      linear-gradient(150deg, var(--color-crimson), var(--color-wine) 55%, var(--color-velvet-800))
+    );
+}
+
+[data-card-design='card_back_noir'] {
+  --card-back-pattern: url('../assets/card-designs/noir.svg');
+  --card-back-fill: linear-gradient(150deg, #1d1416, #0c0809 60%, #050304);
+}
+
+[data-card-design='card_back_rubi'] {
+  --card-back-pattern: url('../assets/card-designs/rubi.svg');
+  --card-back-fill: linear-gradient(150deg, var(--color-scarlet), #7a0e22 55%, #3a0610);
+}
+
+[data-card-design='card_back_champagne'] {
+  --card-back-pattern: url('../assets/card-designs/champagne.svg');
+  --card-back-fill: linear-gradient(150deg, #f1dfb6, var(--color-champagne) 55%, #a8864a);
 }
 
 /*

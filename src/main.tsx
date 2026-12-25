@@ -2,7 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import { AuthProvider } from '@/components/auth/AuthProvider'
+import { CardDesignSync } from '@/components/CardDesignSync'
 import { LanguageSync } from '@/components/LanguageSync'
+import { PushSync } from '@/components/PushSync'
 import { startingLanguage } from '@/i18n/preference'
 import { setLanguage } from '@/i18n/translate'
 import { isNativeApp } from '@/lib/platform'
@@ -30,6 +32,8 @@ void setLanguage(startingLanguage())
       <StrictMode>
         <AuthProvider>
           <LanguageSync />
+          <CardDesignSync />
+          <PushSync />
           <RouterProvider router={router} />
         </AuthProvider>
       </StrictMode>,

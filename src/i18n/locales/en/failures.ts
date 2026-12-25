@@ -166,6 +166,29 @@ export default {
     invalid_choice: 'Choose one of the options.',
     too_many_responses: 'You’ve sent a lot of answers today. Try again tomorrow.',
     response_not_found: 'We couldn’t find that answer.',
+    // The shop.
+    shop_unavailable: 'The shop isn’t available right now.',
+    shop_not_configured:
+      'Purchases aren’t available right now. Nothing was charged by us. Try again later.',
+    store_unavailable:
+      'The store didn’t answer. If you were charged, open the shop later: your purchase will be there.',
+    unknown_product: 'That item isn’t sold any more.',
+    unknown_item: 'That item isn’t sold any more.',
+    item_not_owned: 'You don’t own that item.',
+    purchase_not_valid:
+      'The store couldn’t confirm that purchase. If you were charged, contact the store for a refund.',
+    purchase_belongs_to_another_account:
+      'That purchase belongs to another account. Log in with the account that made it.',
+    test_store_refused: 'Test purchases are only for the test accounts.',
+    purchase_cancelled: 'The purchase was cancelled. Nothing was charged.',
+    billing_unavailable: 'Purchases aren’t available on this device.',
+    purchase_pending:
+      'Your purchase is waiting for payment. It appears here once the store confirms it.',
+    avatar_creator_unavailable: 'The avatar creator isn’t available right now.',
+    invalid_avatar_look: 'That avatar can’t be saved. Choose its parts again.',
+    too_many_players: 'Too many players at once. Try again.',
+    push_unavailable: 'Notifications aren’t available right now.',
+    invalid_push_device: 'This phone couldn’t be registered for notifications. Try again.',
   },
   auth: {
     invalid_credentials: 'That email and password don’t match. Check them and try again.',

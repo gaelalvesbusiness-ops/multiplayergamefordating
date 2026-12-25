@@ -171,6 +171,30 @@ export default {
     invalid_choice: 'Elige una de las opciones.',
     too_many_responses: 'Ya enviaste muchas respuestas hoy. Inténtalo de nuevo mañana.',
     response_not_found: 'No encontramos esa respuesta.',
+    // La tienda.
+    shop_unavailable: 'La tienda no está disponible ahora.',
+    shop_not_configured:
+      'Las compras no están disponibles ahora. No te cobramos nada. Inténtalo más tarde.',
+    store_unavailable:
+      'La tienda no respondió. Si te cobraron, abre la tienda más tarde: tu compra estará ahí.',
+    unknown_product: 'Ese artículo ya no está a la venta.',
+    unknown_item: 'Ese artículo ya no está a la venta.',
+    item_not_owned: 'No tienes ese artículo.',
+    purchase_not_valid:
+      'La tienda no confirmó esa compra. Si te cobraron, pide el reembolso a la tienda.',
+    purchase_belongs_to_another_account:
+      'Esa compra es de otra cuenta. Entra con la cuenta que la hizo.',
+    test_store_refused: 'Las compras de prueba son solo para las cuentas de prueba.',
+    purchase_cancelled: 'La compra se canceló. No se cobró nada.',
+    billing_unavailable: 'Las compras no están disponibles en este dispositivo.',
+    purchase_pending:
+      'Tu compra está esperando el pago. Aparecerá aquí cuando la tienda la confirme.',
+    avatar_creator_unavailable: 'El creador de avatar no está disponible ahora.',
+    invalid_avatar_look: 'No se pudo guardar ese avatar. Elige sus partes de nuevo.',
+    too_many_players: 'Demasiados jugadores a la vez. Inténtalo de nuevo.',
+    push_unavailable: 'Las notificaciones no están disponibles ahora.',
+    invalid_push_device:
+      'No se pudo registrar este teléfono para notificaciones. Inténtalo de nuevo.',
   },
   auth: {
     invalid_credentials: 'El correo y la contraseña no coinciden. Revísalos e inténtalo de nuevo.',

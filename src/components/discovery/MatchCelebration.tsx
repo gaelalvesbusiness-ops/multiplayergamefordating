@@ -82,7 +82,11 @@ function Celebration({
         >
           &amp;
         </span>
-        <Portrait avatarId={match.player.avatarId} className="rotate-3" />
+        <Portrait
+          avatarId={match.player.avatarId}
+          playerId={match.player.id}
+          className="rotate-3"
+        />
       </div>
       <div>
         <h2
@@ -117,15 +121,24 @@ function OwnPortrait({ userId }: { userId: string }) {
   return (
     <Portrait
       avatarId={state.status === 'ready' ? state.profile.avatarId : null}
+      playerId={userId}
       className="-rotate-3"
     />
   )
 }
 
-function Portrait({ avatarId, className }: { avatarId: string | null; className?: string }) {
+function Portrait({
+  avatarId,
+  playerId,
+  className,
+}: {
+  avatarId: string | null
+  playerId: string
+  className?: string
+}) {
   return (
     <div className={cn(portraitFrame, 'w-28 shrink-0 sm:w-32', className)}>
-      <AvatarPicture avatar={findAvatar(avatarId)} />
+      <AvatarPicture avatar={findAvatar(avatarId)} playerId={playerId} />
     </div>
   )
 }

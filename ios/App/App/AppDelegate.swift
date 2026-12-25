@@ -22,4 +22,22 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> UIInterfaceOrientationMask {
         ApplicationDelegateProxy.shared.application(application, supportedInterfaceOrientationsFor: window)
     }
+
+    // Push notifications (@capacitor/push-notifications): hands the phone's APNs token, or the
+    // reason there is none, to the app. Only asked for once the player turns notifications on,
+    // and only in builds made with VITE_PUSH_CONFIGURED=true; it also needs the Push
+    // Notifications capability in Xcode (docs/milestone-2/remaining-features/push-notifications.md).
+    func application(
+        _ application: UIApplication,
+        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+    ) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(
+        _ application: UIApplication,
+        didFailToRegisterForRemoteNotificationsWithError error: Error
+    ) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
 }

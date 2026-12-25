@@ -124,7 +124,7 @@ export function NewQuizPage() {
                 onChange={() => setPartnerId(partner.id)}
               >
                 <div className={`${portraitFrame} w-12 shrink-0`}>
-                  <AvatarPicture avatar={findAvatar(partner.avatarId)} />
+                  <AvatarPicture avatar={findAvatar(partner.avatarId)} playerId={partner.id} />
                 </div>
                 <span className="grid min-w-0 gap-0.5">
                   <span className="font-semibold wrap-anywhere">{partner.username}</span>

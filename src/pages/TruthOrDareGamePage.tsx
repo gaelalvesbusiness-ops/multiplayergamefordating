@@ -165,7 +165,7 @@ function GameHeader({ game }: { game: TruthOrDareGame }) {
   return (
     <div className="flex items-center gap-4">
       <div className={`${portraitFrame} w-14 shrink-0 sm:w-16`}>
-        <AvatarPicture avatar={findAvatar(game.partner.avatarId)} />
+        <AvatarPicture avatar={findAvatar(game.partner.avatarId)} playerId={game.partner.id} />
       </div>
       <div className="grid min-w-0 flex-1 gap-0.5">
         <p className="text-sm font-semibold text-velvet-200">
@@ -413,7 +413,7 @@ function InvitationHeader({ game, title }: { game: TruthOrDareGame; title: strin
   return (
     <div className="flex gap-4">
       <div className={`${portraitFrame} w-16 shrink-0 self-start sm:w-20`}>
-        <AvatarPicture avatar={findAvatar(game.partner.avatarId)} />
+        <AvatarPicture avatar={findAvatar(game.partner.avatarId)} playerId={game.partner.id} />
       </div>
       <div className="grid min-w-0 content-start gap-2">
         <p className="flex items-center gap-2 text-sm font-semibold text-crimson">

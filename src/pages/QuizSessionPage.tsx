@@ -184,7 +184,7 @@ function InvitationHeader({ quiz, title }: { quiz: QuizSession; title: string })
   return (
     <div className="flex gap-4">
       <div className={`${portraitFrame} w-16 shrink-0 self-start sm:w-20`}>
-        <AvatarPicture avatar={findAvatar(quiz.partner.avatarId)} />
+        <AvatarPicture avatar={findAvatar(quiz.partner.avatarId)} playerId={quiz.partner.id} />
       </div>
       <div className="grid min-w-0 content-start gap-2">
         <CategoryHeading category={quiz.category} />

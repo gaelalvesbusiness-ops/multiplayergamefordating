@@ -15,6 +15,7 @@ export const screens = {
   resetPassword: async () => ({ Component: (await account()).ResetPasswordPage }),
 
   area: async () => ({ Component: (await player()).AreaPage }),
+  avatarCreator: async () => ({ Component: (await player()).AvatarCreatorPage }),
   couple: async () => ({ Component: (await couple()).CouplePage }),
   coupleInvite: async () => ({ Component: (await couple()).CoupleInvitePage }),
   coupleChallenges: async () => ({ Component: (await couple()).CoupleSessionPage }),
@@ -38,6 +39,7 @@ export const screens = {
   quizSession: async () => ({ Component: (await quiz()).QuizSessionPage }),
   requireProfile: async () => ({ Component: (await player()).RequireProfile }),
   room: async () => ({ Component: (await player()).RoomPage }),
+  shop: async () => ({ Component: (await player()).ShopPage }),
   start: async () => ({ Component: (await player()).StartPage }),
   ticTacToe: async () => ({ Component: (await player()).TicTacToePage }),
   truthOrDare: async () => ({ Component: (await truthOrDare()).TruthOrDarePage }),

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { PasswordField } from '@/components/ui/PasswordField'
+import { useFeatures } from '@/hooks/useFeatures'
 import { useForm } from '@/hooks/useForm'
 import { useTranslation } from '@/hooks/useTranslation'
 import { paths } from '@/routes/paths'
@@ -42,6 +43,7 @@ export function DeleteAccount({ email }: { email: string }) {
 
 function DeleteAccountForm({ email, onKeep }: { email: string; onKeep: () => void }) {
   const { t } = useTranslation()
+  const { features } = useFeatures()
   const navigate = useNavigate()
 
   const form = useForm({
@@ -74,6 +76,8 @@ function DeleteAccountForm({ email, onKeep }: { email: string; onKeep: () => voi
           {t('auth.deleteAccount.title')}
         </h3>
         <p className="mt-1">{t('auth.deleteAccount.warning')}</p>
+        {/* The stores keep billing a subscription until it's cancelled there. */}
+        {features?.shop && <p className="mt-2">{t('shop.notes.deletion')}</p>}
       </div>
 
       <PasswordField

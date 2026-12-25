@@ -7,6 +7,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import {
   hasCameraCheck,
+  hasTestPurchases,
   NATIVE_TEST_BUILD_MODE,
   replacedInBuild,
   showsDrafts,
@@ -37,6 +38,8 @@ export default defineConfig(({ mode, command }) => {
     define: {
       // The camera check screen, in the development server and the camera test build only.
       __CAMERA_CHECK__: JSON.stringify(hasCameraCheck(mode, command)),
+      // The shop's test store, with no money: never in the store build (src/lib/nativeBuild.ts).
+      __TEST_PURCHASES__: JSON.stringify(hasTestPurchases(mode, command, process.env)),
     },
     server: { headers },
     preview: { headers },

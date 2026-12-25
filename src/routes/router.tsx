@@ -88,6 +88,8 @@ export const router = createBrowserRouter([
               { path: paths.play, lazy: screens.play },
               { path: paths.friends, lazy: screens.friends },
               { path: paths.profile, lazy: screens.profile },
+              { path: paths.shop, lazy: screens.shop },
+              { path: paths.avatarCreator, lazy: screens.avatarCreator },
               {
                 lazy: screens.requireProfile,
                 children: [

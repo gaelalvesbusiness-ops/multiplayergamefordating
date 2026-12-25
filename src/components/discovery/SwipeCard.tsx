@@ -140,7 +140,7 @@ export function SwipeCard({ candidate, isRandom, leaving, onSwipe, onLeft }: Swi
       className="relative cursor-grab touch-pan-y select-none [--drag:0] active:cursor-grabbing"
     >
       <figure className={cn(portraitFrame, 'pointer-events-none')}>
-        <AvatarPicture avatar={findAvatar(candidate.avatarId)} />
+        <AvatarPicture avatar={findAvatar(candidate.avatarId)} playerId={candidate.id} />
         <figcaption className={cn(portraitCaption, 'pt-16')}>
           <span className="block text-2xl">{candidate.username}</span>
           <PlayerFacts

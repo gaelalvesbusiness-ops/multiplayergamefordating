@@ -35,6 +35,13 @@ import { isMissingFromDatabase, toFailure, type Result } from './failures'
  *   the same place (Verdade ou Desafio and Cartas da Sedução). Off, both are played aloud.
  * - `personalizedQuizQuestions`: Minha curiosidade, questions players write for Entre Nós, and
  *   skipping any question of a quiz. Both players need this app or a later one (quizQuestions.ts).
+ * - `shop`: the shop, with Premium, card designs, avatar packs and theme packs, is switched on and
+ *   the player isn't suspended. What they own stays theirs either way (shop.ts).
+ * - `avatarCreator`: the avatar creator is switched on and the player isn't suspended. Off, every
+ *   player shows their portrait, and saved looks wait (avatarLooks.ts).
+ * - `pushNotifications`: notifications on the phone for new matches, invitations and messages are
+ *   switched on and the player isn't suspended. The phone app still needs a build that can
+ *   receive them, and the player's permission (push.ts).
  */
 export interface Features {
   ticTacToe: boolean
@@ -51,6 +58,9 @@ export interface Features {
   seductionCardCamera: boolean
   gameResponses: boolean
   personalizedQuizQuestions: boolean
+  shop: boolean
+  avatarCreator: boolean
+  pushNotifications: boolean
 }
 
 export const NO_FEATURES: Features = {
@@ -68,6 +78,9 @@ export const NO_FEATURES: Features = {
   seductionCardCamera: false,
   gameResponses: false,
   personalizedQuizQuestions: false,
+  shop: false,
+  avatarCreator: false,
+  pushNotifications: false,
 }
 
 export async function getFeatures(): Promise<Result<Features>> {
@@ -92,6 +105,9 @@ export async function getFeatures(): Promise<Result<Features>> {
       seductionCardCamera: isOn('seduction_card_camera'),
       gameResponses: isOn('game_responses'),
       personalizedQuizQuestions: isOn('personalized_quiz_questions'),
+      shop: isOn('shop'),
+      avatarCreator: isOn('avatar_creator'),
+      pushNotifications: isOn('push_notifications'),
     },
     failure: null,
   }

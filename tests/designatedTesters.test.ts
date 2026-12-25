@@ -205,7 +205,7 @@ test('players can neither see nor change who is a tester', async () => {
     'select * from get_feature_availability()',
   )
   assert.deepEqual(Object.keys(rows[0]).sort(), ['available', 'feature'])
-  assert.equal(rows.length, 14)
+  assert.equal(rows.length, 17)
 })
 
 test('only the four switches take testers, and a grant needs a real account', async () => {

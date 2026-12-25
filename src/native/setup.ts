@@ -3,6 +3,7 @@ import { Keyboard } from '@capacitor/keyboard'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { readAppLink } from '@/lib/appLink'
 import { APP_PAUSED_EVENT, APP_RESUMED_EVENT } from '@/lib/platform'
+import { openTappedNotifications } from '@/lib/push'
 import { getSupabase } from '@/lib/supabase'
 import { paths } from '@/routes/paths'
 import type { router as appRouter } from '@/routes/router'
@@ -15,6 +16,8 @@ type Router = typeof appRouter
  */
 export function setUpNativeApp(router: Router) {
   void openAppLinks(router)
+  // Only in builds that can receive notifications (src/lib/push.ts).
+  void openTappedNotifications(() => void router.navigate(paths.matches))
   handleBackButton()
   followKeyboard()
   followAppState()

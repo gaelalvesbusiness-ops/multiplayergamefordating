@@ -219,7 +219,7 @@ function FriendCard({ friend, onGone, onNotice }: FriendCardProps) {
       <Card className="grid gap-4 p-4 sm:p-5">
         <div className="flex gap-4">
           <div className={`${portraitFrame} w-16 shrink-0 self-start sm:w-20`}>
-            <AvatarPicture avatar={findAvatar(friend.avatarId)} />
+            <AvatarPicture avatar={findAvatar(friend.avatarId)} playerId={friend.id} />
           </div>
           <div className="grid min-w-0 flex-1 content-start gap-1">
             <h3 className="font-display text-xl font-semibold wrap-anywhere">{username}</h3>

@@ -104,6 +104,7 @@ function MatchDetails({ match }: { match: Match }) {
         <PlayerCard
           username={player.username}
           avatarId={player.avatarId}
+          playerId={player.id}
           className="mx-auto w-56 md:w-full"
         />
       </div>

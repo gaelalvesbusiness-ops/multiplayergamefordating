@@ -10,6 +10,7 @@ import viteConfig from '../vite.config.ts'
 import {
   DRAFT_FILES,
   hasCameraCheck,
+  hasTestPurchases,
   NATIVE_BUILD_MODE,
   NATIVE_TEST_BUILD_MODE,
   REPLACED_IN_NATIVE_BUILDS,
@@ -17,6 +18,7 @@ import {
   replacedInBuild,
   SHOW_DRAFTS_VARIABLE,
   showsDrafts,
+  TEST_PURCHASES_VARIABLE,
 } from '../src/lib/nativeBuild.ts'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -95,6 +97,34 @@ test('drafts are only in the development server, the TEST apps and previews aske
     read('vite.config.ts'),
     /replacedInBuild\(mode, showsDrafts\(mode, command, process\.env\)\)/,
   )
+})
+
+test('test purchases are only in the development server, the TEST apps and previews asked for them', () => {
+  assert.equal(TEST_PURCHASES_VARIABLE, 'MULTIFULGAME_TEST_PURCHASES')
+  const asked = { [TEST_PURCHASES_VARIABLE]: 'true' }
+  assert.equal(hasTestPurchases('development', 'serve', {}), true)
+  assert.equal(hasTestPurchases('native-test', 'build', {}), true)
+  // The store build buys from the stores, even asked.
+  assert.equal(hasTestPurchases('native', 'build', {}), false)
+  assert.equal(hasTestPurchases('native', 'build', asked), false)
+  assert.equal(hasTestPurchases('native', 'serve', asked), false)
+  for (const mode of ['production', 'testproject', 'localbackend']) {
+    assert.equal(hasTestPurchases(mode, 'build', {}), false, mode)
+    assert.equal(hasTestPurchases(mode, 'build', asked), true, mode)
+    for (const value of ['1', 'yes', 'TRUE', '', 'false']) {
+      assert.equal(
+        hasTestPurchases(mode, 'build', { [TEST_PURCHASES_VARIABLE]: value }),
+        false,
+        value,
+      )
+    }
+  }
+  assert.match(
+    read('vite.config.ts'),
+    /__TEST_PURCHASES__: JSON\.stringify\(hasTestPurchases\(mode, command, process\.env\)\)/,
+  )
+  // Drafts don't bring test purchases with them, nor the reverse.
+  assert.equal(hasTestPurchases('production', 'build', { [SHOW_DRAFTS_VARIABLE]: 'true' }), false)
 })
 
 function exportedNames(file: string): string[] {

@@ -1361,6 +1361,23 @@ export type Database = {
           verified_until: string
         }[]
       }
+      get_avatar_creator: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          item_id: string
+          part_id: string
+          slot: string
+          sort_order: number
+          unlocked: boolean
+        }[]
+      }
+      get_avatar_looks: {
+        Args: { players: string[] }
+        Returns: {
+          look: Json
+          player_id: string
+        }[]
+      }
       get_blocked_players: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1537,6 +1554,13 @@ export type Database = {
           started_at: string
         }[]
       }
+      get_my_cosmetics: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          card_design: string
+        }[]
+      }
+      get_my_avatar_look: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_couples: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1626,6 +1650,17 @@ export type Database = {
           username: string
         }[]
       }
+      get_my_purchases: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          auto_renews: boolean
+          expires_at: string
+          item_id: string
+          purchased_at: string
+          status: string
+          store: string
+        }[]
+      }
       get_my_quiz_questions: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1713,6 +1748,15 @@ export type Database = {
           turn_status: string
         }[]
       }
+      get_push_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          devices: number
+          invitations: boolean
+          matches: boolean
+          messages: boolean
+        }[]
+      }
       get_quiz_answers: {
         Args: { session_id: string }
         Returns: {
@@ -1760,6 +1804,23 @@ export type Database = {
           online: boolean
           shares_language: boolean
           username: string
+        }[]
+      }
+      get_shop: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          apple_product_id: string
+          from_premium: boolean
+          google_base_plan_id: string
+          google_product_id: string
+          included_in_premium: boolean
+          item_id: string
+          kind: string
+          labels: Json
+          on_sale: boolean
+          owned: boolean
+          owned_until: string
+          sort_order: number
         }[]
       }
       get_truth_or_dare_couple: {
@@ -2008,6 +2069,7 @@ export type Database = {
         Args: { game_id: string; move_number: number; square: number }
         Returns: undefined
       }
+      register_push_device: { Args: { platform: string; token: string }; Returns: undefined }
       remove_couple_partner: { Args: { couple_id: string }; Returns: string }
       remove_friend: { Args: { player_id: string }; Returns: undefined }
       remove_match: { Args: { match_id: string }; Returns: undefined }
@@ -2084,6 +2146,7 @@ export type Database = {
         Returns: string
       }
       restart_game: { Args: { session_id: string }; Returns: undefined }
+      save_avatar_look: { Args: { look?: Json }; Returns: undefined }
       send_card_game_photo: {
         Args: { image: string; session_id: string; turn_number: number }
         Returns: string
@@ -2126,6 +2189,7 @@ export type Database = {
           sent_at: string
         }[]
       }
+      set_card_design: { Args: { design?: string }; Returns: undefined }
       set_card_game_photos: {
         Args: {
           agree: boolean
@@ -2151,6 +2215,10 @@ export type Database = {
       }
       set_experience_preferences: {
         Args: { open_to_invitations: boolean; themes: string[] }
+        Returns: undefined
+      }
+      set_push_preferences: {
+        Args: { invitations: boolean; matches: boolean; messages: boolean }
         Returns: undefined
       }
       set_quiz_question_preference: { Args: { receive: boolean }; Returns: undefined }
@@ -2209,6 +2277,7 @@ export type Database = {
         }[]
       }
       unblock_player: { Args: { target: string }; Returns: undefined }
+      unregister_push_device: { Args: { token: string }; Returns: undefined }
       update_discovery_settings: {
         Args: { changes: Json }
         Returns: {

@@ -1,17 +1,22 @@
+import { ShoppingBag } from 'lucide-react'
 import { useState } from 'react'
 import { AccountCard } from '@/components/auth/AccountCard'
 import { LoadFailure } from '@/components/LoadFailure'
 import { LoadingScreen } from '@/components/LoadingScreen'
 import { PageHeader } from '@/components/PageHeader'
+import { NotificationSettings } from '@/components/profile/NotificationSettings'
 import { ProfileForm } from '@/components/profile/ProfileForm'
 import { PlayerSettings } from '@/components/profile/PlayerSettings'
 import { ProfileLayout } from '@/components/profile/ProfileLayout'
 import { SafetySettings } from '@/components/safety/SafetySettings'
-import { Button } from '@/components/ui/Button'
+import { Button, ButtonLink } from '@/components/ui/Button'
+import { LinkCard } from '@/components/ui/LinkCard'
 import { SuccessNotice } from '@/components/ui/SuccessNotice'
 import { TextLink } from '@/components/ui/TextLink'
 import { useAuth } from '@/hooks/useAuth'
+import { useAvatarLook } from '@/hooks/useAvatarLook'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useFeatures } from '@/hooks/useFeatures'
 import { isFinished, useProfile } from '@/hooks/useProfile'
 import { useTranslation } from '@/hooks/useTranslation'
 import { paths } from '@/routes/paths'
@@ -38,6 +43,8 @@ export function ProfilePage() {
 function PlayerProfile({ userId }: { userId: string }) {
   const { t } = useTranslation()
   const { state, retry, setProfile } = useProfile(userId)
+  const { features } = useFeatures()
+  const ownLook = useAvatarLook(userId)
   const [editing, setEditing] = useState<'profile' | 'avatar' | null>(null)
   const [lastEdited, setLastEdited] = useState<'profile' | 'avatar' | null>(null)
   const [justSaved, setJustSaved] = useState(false)
@@ -80,7 +87,7 @@ function PlayerProfile({ userId }: { userId: string }) {
   return (
     <div className="grid gap-6">
       {justSaved && <SuccessNotice>{t('profile.saved')}</SuccessNotice>}
-      <ProfileLayout username={profile.username} avatarId={profile.avatarId}>
+      <ProfileLayout username={profile.username} avatarId={profile.avatarId} playerId={userId}>
         <div className="grid gap-4 sm:flex">
           {/* The form replaces these buttons, so bring focus back to the one that opened it. */}
           <Button autoFocus={lastEdited === 'profile'} onClick={() => startEditing('profile')}>
@@ -93,9 +100,24 @@ function PlayerProfile({ userId }: { userId: string }) {
           >
             {t('profile.changeAvatar')}
           </Button>
+          {features?.avatarCreator && (
+            <ButtonLink variant="secondary" to={paths.avatarCreator}>
+              {ownLook ? t('avatarCreator.edit') : t('avatarCreator.create')}
+            </ButtonLink>
+          )}
         </div>
+        {features?.shop && (
+          <LinkCard
+            to={paths.shop}
+            title={t('shop.link.title')}
+            description={t('shop.link.description')}
+            icon={ShoppingBag}
+            accent="text-crimson"
+          />
+        )}
         <AccountCard />
         <PlayerSettings userId={userId} />
+        <NotificationSettings userId={userId} />
         <SafetySettings />
         {/* Test builds only: compiled out of every other build. */}
         {__CAMERA_CHECK__ && (

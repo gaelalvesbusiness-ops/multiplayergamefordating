@@ -2,6 +2,7 @@
 // texts, and the compiler checks that none is missing (see ../../types.ts).
 import aiConsent from './aiConsent.ts'
 import area from './area.ts'
+import avatarCreator from './avatarCreator.ts'
 import auth from './auth.ts'
 import cardGame from './cardGame.ts'
 import common from './common.ts'
@@ -15,6 +16,7 @@ import interactions from './interactions.ts'
 import matches from './matches.ts'
 import messages from './messages.ts'
 import nav from './nav.ts'
+import notifications from './notifications.ts'
 import photos from './photos.ts'
 import profile from './profile.ts'
 import quiz from './quiz.ts'
@@ -22,6 +24,7 @@ import responses from './responses.ts'
 import safety from './safety.ts'
 import seductionCards from './seductionCards.ts'
 import settings from './settings.ts'
+import shop from './shop.ts'
 import ticTacToe from './ticTacToe.ts'
 import truthOrDare from './truthOrDare.ts'
 import validation from './validation.ts'
@@ -29,6 +32,7 @@ import validation from './validation.ts'
 export default {
   aiConsent,
   area,
+  avatarCreator,
   auth,
   cardGame,
   common,
@@ -42,6 +46,7 @@ export default {
   matches,
   messages,
   nav,
+  notifications,
   photos,
   profile,
   quiz,
@@ -49,6 +54,7 @@ export default {
   safety,
   seductionCards,
   settings,
+  shop,
   ticTacToe,
   truthOrDare,
   validation,

@@ -54,7 +54,7 @@ export function PartnerHero({
       <div className="relative flex items-center gap-5">
         <div className="relative shrink-0">
           <div className={`${portraitFrame} w-24 sm:w-28`}>
-            <AvatarPicture avatar={findAvatar(partner.avatarId)} />
+            <AvatarPicture avatar={findAvatar(partner.avatarId)} playerId={partner.id} />
           </div>
           <span
             aria-hidden

@@ -249,7 +249,7 @@ function Talk({ match, kind }: { match: Match; kind: TalkKind }) {
             flirting ? 'w-12 shrink-0 sm:w-20' : 'w-16 shrink-0 sm:w-20',
           )}
         >
-          <AvatarPicture avatar={findAvatar(player.avatarId)} />
+          <AvatarPicture avatar={findAvatar(player.avatarId)} playerId={player.id} />
         </div>
         <div className="min-w-0">
           <h1

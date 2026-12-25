@@ -950,7 +950,9 @@ test('older app builds see an experience as a kind they skip, and one more featu
     // the private camera's, from harden_view_once_photos.sql, Cartas da Sedução's, from
     // add_seduction_cards.sql, its photos' and camera's, from add_photos_to_card_game.sql, and
     // answers in the game, from add_game_responses.sql, and questions players write for the quiz,
-    // from add_personalized_quiz_questions.sql, which older builds skip too.
+    // from add_personalized_quiz_questions.sql, the shop’s, from add_shop.sql, the avatar
+    // creator’s, from add_avatar_creator.sql, and push notifications’, from
+    // add_push_notifications.sql, which older builds skip too.
     [
       'tic_tac_toe',
       'ai_companion',
@@ -966,6 +968,9 @@ test('older app builds see an experience as a kind they skip, and one more featu
       'seduction_card_camera',
       'game_responses',
       'personalized_quiz_questions',
+      'shop',
+      'avatar_creator',
+      'push_notifications',
     ],
   )
 })

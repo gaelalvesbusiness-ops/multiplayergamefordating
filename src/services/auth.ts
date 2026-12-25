@@ -1,5 +1,6 @@
 import type { User } from '@supabase/supabase-js'
 import { finishAuthLink } from '@/lib/authLink'
+import { forgetPushOnLogOut } from '@/lib/push'
 import { returnLink } from '@/lib/platform'
 import { getSupabase } from '@/lib/supabase'
 import { paths } from '@/routes/paths'
@@ -47,8 +48,12 @@ export async function logIn(email: string, password: string): AuthResult {
   return toFailure(error)
 }
 
-/** Logs out this device only. It's cleared even if the server can't be reached. */
+/**
+ * Logs out this device only. It's cleared even if the server can't be reached. First, this phone
+ * stops receiving the player's notifications, if they turned them on here (src/lib/push.ts).
+ */
 export async function logOut(): AuthResult {
+  await forgetPushOnLogOut()
   const { error } = await getSupabase().auth.signOut({ scope: 'local' })
   return toFailure(error)
 }

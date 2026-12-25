@@ -171,6 +171,30 @@ export default {
     invalid_choice: 'Escolha uma das opções.',
     too_many_responses: 'Você já enviou muitas respostas hoje. Tente de novo amanhã.',
     response_not_found: 'Não encontramos essa resposta.',
+    // A loja.
+    shop_unavailable: 'A loja não está disponível agora.',
+    shop_not_configured:
+      'As compras não estão disponíveis agora. Nada foi cobrado por nós. Tente mais tarde.',
+    store_unavailable:
+      'A loja não respondeu. Se houve cobrança, abra a loja mais tarde: sua compra vai estar lá.',
+    unknown_product: 'Esse item não está mais à venda.',
+    unknown_item: 'Esse item não está mais à venda.',
+    item_not_owned: 'Você não tem esse item.',
+    purchase_not_valid:
+      'A loja não confirmou essa compra. Se houve cobrança, peça o reembolso à loja.',
+    purchase_belongs_to_another_account:
+      'Essa compra é de outra conta. Entre com a conta que fez a compra.',
+    test_store_refused: 'Compras de teste são só para as contas de teste.',
+    purchase_cancelled: 'A compra foi cancelada. Nada foi cobrado.',
+    billing_unavailable: 'Compras não estão disponíveis neste aparelho.',
+    purchase_pending:
+      'Sua compra está aguardando o pagamento. Ela aparece aqui quando a loja confirmar.',
+    avatar_creator_unavailable: 'O criador de avatar não está disponível agora.',
+    invalid_avatar_look: 'Não foi possível salvar esse avatar. Escolha as partes de novo.',
+    too_many_players: 'Jogadores demais de uma vez. Tente de novo.',
+    push_unavailable: 'As notificações não estão disponíveis agora.',
+    invalid_push_device:
+      'Não foi possível registrar este celular para notificações. Tente de novo.',
   },
   auth: {
     invalid_credentials: 'O e-mail e a senha não conferem. Confira e tente de novo.',

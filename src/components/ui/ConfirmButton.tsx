@@ -11,6 +11,8 @@ interface ConfirmButtonProps {
   confirmLabel: string
   keepLabel: string
   onConfirm: () => Promise<void>
+  /** The first button's look: a text button by default, or an outlined one. */
+  variant?: 'quiet' | 'secondary'
 }
 
 /** For things that can't be undone: pressing the button asks before doing it. */
@@ -21,6 +23,7 @@ export function ConfirmButton({
   confirmLabel,
   keepLabel,
   onConfirm,
+  variant = 'quiet',
 }: ConfirmButtonProps) {
   const warningId = useId()
   const [asking, setAsking] = useState(false)
@@ -30,11 +33,12 @@ export function ConfirmButton({
   if (!asking) {
     return (
       <Button
-        variant="quiet"
+        variant={variant}
         size="sm"
         // The buttons replace each other, so move focus along with them.
         autoFocus={hasAsked}
-        className="sm:-ml-4 sm:justify-self-start"
+        // A text button lines its words up with the text above it.
+        className={variant === 'quiet' ? 'sm:-ml-4 sm:justify-self-start' : 'justify-self-start'}
         onClick={() => setAsking(true)}
       >
         {label}

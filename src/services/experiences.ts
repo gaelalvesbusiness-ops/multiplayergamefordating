@@ -354,8 +354,14 @@ export function isOpenExperience(experience: Pick<Experience, 'status'>): boolea
   return experience.status === 'pending' || experience.status === 'accepted'
 }
 
-/** A theme's name and description in the player's language, or another if it has none. */
-export function themeLabel(theme: ExperienceTheme, language: Language): ThemeLabel {
+/**
+ * A theme's name and description in the player's language, or another if it has none. The shop's
+ * items have their labels in the same form (shop.ts).
+ */
+export function themeLabel(
+  theme: Pick<ExperienceTheme, 'id' | 'labels'>,
+  language: Language,
+): ThemeLabel {
   return (
     theme.labels[language] ??
     theme.labels.en ??
@@ -364,7 +370,7 @@ export function themeLabel(theme: ExperienceTheme, language: Language): ThemeLab
   )
 }
 
-function toLabels(labels: unknown): Partial<Record<Language, ThemeLabel>> {
+export function toLabels(labels: unknown): Partial<Record<Language, ThemeLabel>> {
   const found: Partial<Record<Language, ThemeLabel>> = {}
   if (!labels || typeof labels !== 'object') return found
   for (const language of ['pt-BR', 'en', 'es'] as const) {

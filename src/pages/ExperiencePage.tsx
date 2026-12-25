@@ -293,10 +293,13 @@ function ExperienceView({
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex shrink-0 -space-x-4">
             <div className={`${portraitFrame} w-16 sm:w-20`}>
-              <AvatarPicture avatar={findAvatar(myAvatar)} />
+              <AvatarPicture avatar={findAvatar(myAvatar)} playerId={user?.id} />
             </div>
             <div className={`${portraitFrame} w-16 sm:w-20`}>
-              <AvatarPicture avatar={findAvatar(match?.player.avatarId ?? null)} />
+              <AvatarPicture
+                avatar={findAvatar(match?.player.avatarId ?? null)}
+                playerId={match?.player.id}
+              />
             </div>
           </div>
           <div className="min-w-0 flex-1">

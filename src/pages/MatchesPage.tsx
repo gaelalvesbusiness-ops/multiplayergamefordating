@@ -176,7 +176,10 @@ function MatchList({ matches }: { matches: Match[] }) {
           <li key={match.id}>
             <Card className="flex h-full gap-4 p-4 sm:p-4">
               <div className={`${portraitFrame} w-20 shrink-0 self-start sm:w-24`}>
-                <AvatarPicture avatar={findAvatar(match.player.avatarId)} />
+                <AvatarPicture
+                  avatar={findAvatar(match.player.avatarId)}
+                  playerId={match.player.id}
+                />
               </div>
               <div className="grid min-w-0 flex-1 content-start gap-2">
                 <div className="flex flex-wrap items-center gap-2">

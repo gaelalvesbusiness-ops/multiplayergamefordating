@@ -315,6 +315,9 @@ test('every function players can call has been decided for suspended players', a
   await db.setSwitch('card_game_photos')
   await db.setSwitch('personalized_quiz_questions')
   await db.setSwitch('moderation_console')
+  await db.setSwitch('shop')
+  await db.setSwitch('avatar_creator')
+  await db.setSwitch('push_notifications')
   const sam = await db.addMember('Sam_F', { languages: ['pt'] })
   // Sam moderates too, so the console refuses Sam for the suspension, not for not moderating.
   await db.owner(
@@ -716,7 +719,8 @@ test('every function players can call has been decided for suspended players', a
     ],
   }
   // Answers, but shows nobody.
-  const hidden = ['get_friend(uuid)']
+  // The avatar creator's looks: a suspended player sees only their own (avatarCreator.test.ts).
+  const hidden = ['get_friend(uuid)', 'get_avatar_looks(uuid[])']
   // The player's own things, which reach nobody else.
   const own = [
     'get_discovery_status()',
@@ -750,6 +754,22 @@ test('every function players can call has been decided for suspended players', a
     // theirs that's waiting.
     'get_quiz_question_status()',
     'delete_quiz_question(uuid)',
+    // The shop: what they've bought stays theirs, and so does choosing a card design they own.
+    // They aren't offered anything new to buy (get_feature_availability).
+    'get_shop()',
+    'get_my_purchases()',
+    'get_my_cosmetics()',
+    'set_card_design(text)',
+    // Their own look in the avatar creator, which nobody else sees while they're suspended.
+    'get_avatar_creator()',
+    'get_my_avatar_look()',
+    'save_avatar_look(jsonb)',
+    // Their phones and preferences for push notifications. Nothing is sent to them meanwhile
+    // (pushNotifications.test.ts).
+    'register_push_device(text,text)',
+    'unregister_push_device(text)',
+    'get_push_settings()',
+    'set_push_preferences(boolean,boolean,boolean)',
   ]
   // Keeping safe works for everyone: blocking, reporting, removing a match, and saying no to,
   // or stopping, an interaction.
@@ -831,18 +851,31 @@ test('every function players can call has been decided for suspended players', a
   await db.closeRoom(sam, room)
   await db.as(sam, 'select * from get_blocked_players()')
   await db.as(sam, 'select * from get_my_reports()')
+  await db.as(sam, 'select * from get_shop()')
+  await db.as(sam, 'select * from get_my_purchases()')
+  await db.as(sam, 'select * from get_my_cosmetics()')
+  await db.as(sam, 'select set_card_design(null)')
+  await db.as(sam, 'select * from get_avatar_creator()')
+  await db.as(sam, 'select save_avatar_look(null)')
+  await db.as(sam, 'select * from get_push_settings()')
+  await db.as(sam, 'select set_push_preferences(true, true, false)')
+  await db.as(sam, `select unregister_push_device('none-registered-here-000')`)
+  assert.deepEqual(await db.as(sam, 'select * from get_avatar_looks($1::uuid[])', [[ana, bo]]), [])
   assert.deepEqual(await db.as(sam, 'select * from get_feature_availability() order by feature'), [
     { feature: 'adult_area', available: false },
     { feature: 'ai_companion', available: false },
+    { feature: 'avatar_creator', available: false },
     { feature: 'couple_activities', available: false },
     { feature: 'couples_mode', available: false },
     { feature: 'game_responses', available: false },
     { feature: 'personalized_quiz_questions', available: false },
     { feature: 'private_camera', available: false },
+    { feature: 'push_notifications', available: false },
     { feature: 'quiz', available: false },
     { feature: 'seduction_card_camera', available: false },
     { feature: 'seduction_card_photos', available: false },
     { feature: 'seduction_cards', available: false },
+    { feature: 'shop', available: false },
     { feature: 'tic_tac_toe', available: false },
     { feature: 'truth_or_dare', available: false },
     { feature: 'view_once_photos', available: false },

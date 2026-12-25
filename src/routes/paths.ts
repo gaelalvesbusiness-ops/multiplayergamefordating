@@ -44,6 +44,10 @@ export const paths = {
   coupleActivity: '/couple/activities/:activityId',
   friends: '/friends',
   profile: '/profile',
+  /** The shop: Premium, card designs, avatar packs and theme packs. */
+  shop: '/profile/shop',
+  /** The avatar creator. */
+  avatarCreator: '/profile/avatar',
   login: '/login',
   register: '/register',
   forgotPassword: '/forgot-password',

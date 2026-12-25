@@ -106,3 +106,24 @@ export function replacedInBuild(
 export function hasCameraCheck(mode: string, command: 'serve' | 'build'): boolean {
   return command === 'serve' || mode === NATIVE_TEST_BUILD_MODE
 }
+
+/** The environment variable that asks a website build to offer test purchases. */
+export const TEST_PURCHASES_VARIABLE = 'MULTIFULGAME_TEST_PURCHASES'
+
+/**
+ * Whether a build buys from the shop's test store, with no money, rather than from Google Play
+ * or the App Store: the development server, the camera test build (the TEST apps), and a website
+ * build asked for with MULTIFULGAME_TEST_PURCHASES set to `true` (the TEST previews). The store
+ * build never does. Other website builds offer nothing to buy: purchases are made in the apps.
+ * The test store still answers only the synthetic test accounts, and only while the shop's
+ * function and the database both allow it (supabase/functions/_shared/shop).
+ */
+export function hasTestPurchases(
+  mode: string,
+  command: 'serve' | 'build',
+  variables: Readonly<Record<string, string | undefined>>,
+): boolean {
+  if (mode === NATIVE_BUILD_MODE) return false
+  if (command === 'serve' || mode === NATIVE_TEST_BUILD_MODE) return true
+  return variables[TEST_PURCHASES_VARIABLE] === 'true'
+}

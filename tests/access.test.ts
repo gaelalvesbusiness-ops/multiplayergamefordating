@@ -43,6 +43,7 @@ const TABLES = [
   'quiz_questions',
   'quiz_sessions',
   'seduction_cards',
+  'shop_items',
   'tic_tac_toe_games',
   'tic_tac_toe_moves',
   'truth_or_dare_games',
@@ -97,8 +98,10 @@ test('every function players can run needs a login, and has a fixed search path'
   // Desafio), 7 for view-once photos, 7 for Cartas da Sedução, 5 for its view-once photos, 6
   // for answers sent in the game, 8 for questions players write for the quiz and 1 for whether a
   // quiz can be skipped (designated testers), 1 for what a couple has done in the catalogue of
-  // couples challenges, and 7 for the moderators' console (each refuses anyone not a moderator).
-  assert.equal(functions.length, 155)
+  // couples challenges, 7 for the moderators' console (each refuses anyone not a moderator),
+  // 7 for the shop: 4 for players and 3 that only its Edge Function can run, 4 for the avatar
+  // creator, and 6 for push notifications: 4 for players and 2 that only its Edge Function can run.
+  assert.equal(functions.length, 172)
   for (const { name, anyone, fixed } of functions) {
     assert.equal(anyone, false, name)
     assert.equal(fixed, true, name)
@@ -234,7 +237,7 @@ test('players cannot run the functions behind the scenes', async () => {
   }
 })
 
-test('only the secret key can run the AI companion’s server functions', async () => {
+test('only the secret key can run the server functions of the AI companion, the shop and push notifications', async () => {
   const player = await db.addPlayer()
   const calls: [string, unknown[]][] = [
     [
@@ -244,6 +247,14 @@ test('only the secret key can run the AI companion’s server functions', async 
     ['select ai_finish_turn(gen_random_uuid(), 1, $1, false, 0, 0, 0)', ['hello']],
     ['select ai_fail_turn(gen_random_uuid(), 1, $1, 0)', ['timeout']],
     ['select ai_record_blocked($1, gen_random_uuid(), $2)', [player, 'personal_info']],
+    ['select * from shop_settings_for_service()', []],
+    [
+      "select shop_record_purchase($1, 'premium_monthly', 'test', 'test-1', null, 'test', 'active', now(), null, null)",
+      [player],
+    ],
+    ["select shop_update_purchase('test', 'test-1', null, 'refunded', null, null)", []],
+    ['select * from push_claim(10)', []],
+    ["select push_report(1, true, '{}')", []],
   ]
   for (const someone of [player, null]) {
     for (const [sql, values] of calls) {
@@ -264,6 +275,11 @@ test('only the secret key can run the AI companion’s server functions', async 
       'ai_fail_turn(uuid,integer,text,bigint)',
       'ai_finish_turn(uuid,integer,text,boolean,integer,integer,bigint)',
       'ai_record_blocked(uuid,uuid,text)',
+      'push_claim(integer)',
+      'push_report(bigint,boolean,text[])',
+      'shop_record_purchase(uuid,text,text,text,text,text,text,timestamp with time zone,timestamp with time zone,boolean)',
+      'shop_settings_for_service()',
+      'shop_update_purchase(text,text,text,text,timestamp with time zone,boolean)',
     ],
   )
 })

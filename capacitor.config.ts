@@ -26,6 +26,16 @@ const config: CapacitorConfig = {
       launchAutoHide: true,
       launchShowDuration: 3000,
     },
+    NativePurchases: {
+      // A purchase is finished in the store only after the shop's server has checked and
+      // recorded it (src/lib/billing.ts), so none is lost if the app closes in between.
+      autoFinishTransactions: false,
+    },
+    PushNotifications: {
+      // A notification that arrives while the app is open still shows, as it would outside it.
+      // Only builds made with VITE_PUSH_CONFIGURED=true ask for them (src/lib/push.ts).
+      presentationOptions: ['sound', 'banner', 'list'],
+    },
     SystemBars: {
       // Light icons on the dark background. Capacitor keeps the page clear of the bars
       // and the keyboard; the page's env(safe-area-inset-*) handles the rest.
