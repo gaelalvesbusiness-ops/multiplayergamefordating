@@ -20,7 +20,7 @@ export interface Avatar {
   description: MessageKey
 }
 
-/** The classic look's pictures, the only look so far (avatarStyles.ts). */
+/** The classic look's pictures (avatarStyles.ts). */
 const CLASSIC: Record<AvatarId, string> = {
   amber,
   basil,
@@ -36,7 +36,7 @@ const CLASSIC: Record<AvatarId, string> = {
   luna,
 }
 
-// Other looks' pictures, src/assets/avatars/styles/<look>/<id>.webp. None yet.
+// Other looks' pictures, src/assets/avatars/styles/<look>/<id>.webp: premium-3d.
 const STYLE_FILES = import.meta.glob<string>('../assets/avatars/styles/*/*.webp', {
   eager: true,
   query: '?url',

@@ -4,10 +4,10 @@
  * card), Discover, matches, flirting, friends, the card games, Entre Nós, Verdade ou Desafio and
  * Modo Casal. So the look changes everywhere at once, and two looks are never mixed.
  *
- * Today there is one look, `classic`: the 12 illustrated characters players have chosen from
- * since the first milestone. The client is choosing a new one (the developer's page
- * /dev/avatar-preview; docs/milestone-3/avatar-style-integration.md). Once it's chosen and its
- * pictures are approved:
+ * Two looks exist. `classic` is the 12 illustrated characters players chose from since the first
+ * milestone. `premium-3d` is the cast the client agreed with on 25 December 2026, reported by the
+ * owner (docs/milestone-3/avatar-concept-design/; the pictures come from
+ * scripts/premium-avatars.ts). To change the look again:
  *
  * 1. its 12 pictures go in `src/assets/avatars/styles/<look>/<avatar id>.webp`, one for each id in
  *    AVATAR_IDS, 4:5, at least 640 × 800 px;
@@ -42,10 +42,11 @@ export type AvatarId = (typeof AVATAR_IDS)[number]
 export const CLASSIC_AVATAR_STYLE = 'classic'
 
 /**
- * The look every screen shows. Classic until the client approves the final direction and its
- * pictures are in.
+ * The look every screen shows: the premium cast since 25 December 2026. Setting it back to
+ * CLASSIC_AVATAR_STYLE brings the classic pictures back everywhere.
  */
-export const SELECTED_AVATAR_STYLE: string = CLASSIC_AVATAR_STYLE
+export const PREMIUM_AVATAR_STYLE = 'premium-3d'
+export const SELECTED_AVATAR_STYLE: string = PREMIUM_AVATAR_STYLE
 
 /** Where other looks' pictures go, from the project's root: `<folder>/<look>/<id>.webp`. */
 export const AVATAR_STYLES_FOLDER = 'src/assets/avatars/styles'
