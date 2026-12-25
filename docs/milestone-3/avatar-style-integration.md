@@ -70,3 +70,26 @@ Each picture should be:
 No database change is needed.
 
 **Classification:** awaiting client content approval (the style) and external work (the pictures). The integration code is done and tested on this computer; it's in test.9 and changes nothing visible there.
+
+## Added on 25 December: vector concept drafts (nothing in the app)
+
+`scripts/avatar-concepts.ts` draws, in code, a concept for each of the 12 avatar ids, in the burgundy-and-gold presentation:
+
+- **Concepts 01 and 02 are the initial ones:** `amber` (feminine) and `basil` (masculine), each with a portrait (4:5) and a full-body picture (2:3).
+- **Concepts 03 to 12 are provisional:** portraits in the same direction.
+- **Each keeps what identifies its classic avatar** (hair, beard, glasses, scarf), so a player's saved choice still looks like the same person.
+- **All are adults and fully clothed,** with "RASCUNHO" on every picture.
+
+They are flat vector drafts of the direction (cast, clothes, colours, framing), not the final finish, and the client hasn't approved any of them.
+
+- **Output:** `node scripts/avatar-concepts.ts --out <folder>`. It refuses any folder inside `src/`.
+- **What it writes:**
+  - SVG sources;
+  - PNG portraits (1080 × 1350) and full-body pictures (1024 × 1536);
+  - WebP at 640 × 800, 13–21 KB, in the format the app needs but not in it;
+  - three boards;
+  - `inventario.json`, with every file's size and SHA-256.
+- **This run:** `C:\Users\root\Documents\multifulgame-current-milestone-local-completion\AVATAR-CONCEPTS\`.
+- **For the client:** [local-completion/AVATAR-CONCEPT-REVIEW.md](local-completion/AVATAR-CONCEPT-REVIEW.md), in Portuguese.
+
+`SELECTED_AVATAR_STYLE` stays `classic`, and `src/assets/avatars/styles/` stays empty. No reference images from the client were found on this computer.
